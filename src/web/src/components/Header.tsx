@@ -1,0 +1,64 @@
+import { BarChart3, Compass, Layers, Wallet } from 'lucide-react'
+import type { TabKey, Win5PredictionData } from '../types/win5'
+import { formatManYen, PHASE_LABELS } from '../lib/format'
+
+interface HeaderProps {
+  activeTab: TabKey
+  onSelectTab: (tab: TabKey) => void
+  prediction: Win5PredictionData | null
+}
+
+const TABS: Array<{ key: TabKey; label: string; icon: typeof Compass }> = [
+  { key: 'command', label: '① WIN5司令室', icon: Compass },
+  { key: 'detail', label: '② レース別・勝ち切り分析', icon: Layers },
+  { key: 'backtest', label: '③ バックテスト & モデル監査', icon: BarChart3 },
+  { key: 'live', label: '④ 実戦成績・収支管理', icon: Wallet },
+]
+
+export function Header({ activeTab, onSelectTab, prediction }: HeaderProps) {
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <div className="header-top">
+          <div className="brand-group">
+            <h1 className="brand-title">
+              <span className="brand-mark">W5</span>
+              ジェミWIN
+            </h1>
+            <span className="brand-sub">JRA WIN5専用 1着特化AI＆傾斜配分オプティマイザ</span>
+          </div>
+
+          {prediction && (
+            <div className="header-meta">
+              <span className="meta-chip mono">{prediction.event_date}</span>
+              <span className="meta-chip">
+                {PHASE_LABELS[prediction.phase] ?? prediction.phase}
+              </span>
+              {prediction.carry_over_in_yen > 0 && (
+                <span className="meta-chip carryover mono">
+                  CO {formatManYen(prediction.carry_over_in_yen)}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <nav className="tab-nav" aria-label="メインナビゲーション">
+          {TABS.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              id={`tab-btn-${key}`}
+              type="button"
+              className={`tab-btn ${activeTab === key ? 'active' : ''}`}
+              onClick={() => onSelectTab(key)}
+              aria-current={activeTab === key ? 'page' : undefined}
+            >
+              <Icon size={15} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+    </header>
+  )
+}

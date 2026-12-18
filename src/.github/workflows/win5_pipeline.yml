@@ -1,0 +1,144 @@
+name: ジェミWIN 自動運用パイプライン (WIN5)
+
+on:
+  schedule:
+    # 金曜夕 17:30 JST (08:30 UTC): 枠順確定・初期予想
+    - cron: '30 8 * * 5'
+    # 土曜夜 21:00 JST (12:00 UTC): 前日予想更新
+    - cron: '0 12 * * 6'
+    # 日曜 13:40 JST (04:40 UTC): WIN1発走前の直前オッズ反映・最終フォーメーション確定
+    - cron: '40 4 * * 0'
+    # 日曜夜 21:30 JST (12:30 UTC): WIN5公式結果取得・実績＆シードDB更新
+    - cron: '30 12 * * 0'
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: '実行フェーズ'
+        required: true
+        default: 'sunday_final'
+        type: choice
+        options:
+          - friday_initial
+          - saturday_preview
+          - sunday_final
+          - sunday_result
+      budget_yen:
+        description: '標準予算上限（円）'
+        required: false
+        default: '3200'
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: jemi-win-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run-win5-pipeline:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SEED_TAG: db-seed
+      SEED_ASSET: jemi_win_seed.db.gz
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine execution phase & budget
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PHASE="${{ github.event.inputs.phase }}"
+            BUDGET="${{ github.event.inputs.budget_yen }}"
+          else
+            case "${{ github.event.schedule }}" in
+              "30 8 * * 5")  PHASE="friday_initial" ;;
+              "0 12 * * 6")  PHASE="saturday_preview" ;;
+              "40 4 * * 0")  PHASE="sunday_final" ;;
+              "30 12 * * 0") PHASE="sunday_result" ;;
+              *)             PHASE="sunday_final" ;;
+            esac
+            BUDGET="3200"
+          fi
+          echo "phase=${PHASE}" >> "$GITHUB_OUTPUT"
+          echo "budget=${BUDGET}" >> "$GITHUB_OUTPUT"
+          echo "Resolved phase=${PHASE}, budget=${BUDGET}"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Restore SQLite DB from GitHub Release (db-seed)
+        run: |
+          mkdir -p data
+          if gh release download "$SEED_TAG" --pattern "$SEED_ASSET" --dir data --clobber; then
+            echo "Downloaded $SEED_ASSET from Release $SEED_TAG"
+            jemi-win --db data/jemi_win.db db-unpack --src "data/$SEED_ASSET"
+          else
+            echo "Release $SEED_TAG not found yet; initializing fresh SQLite DB"
+            jemi-win --db data/jemi_win.db status
+          fi
+
+      - name: Execute WIN5 automation cycle (${{ steps.meta.outputs.phase }})
+        run: |
+          jemi-win --db data/jemi_win.db run-cycle \
+            --phase "${{ steps.meta.outputs.phase }}" \
+            --budget "${{ steps.meta.outputs.budget }}" \
+            --out-dir docs/data
+
+      - name: Dry-run safety verification (buy_sokupat_jemi_win.py)
+        run: |
+          python scripts/buy_sokupat_jemi_win.py \
+            --plan balance \
+            --budget "${{ steps.meta.outputs.budget }}" \
+            --prediction docs/data/win5_prediction.json
+
+      - name: Setup Node.js & build Web Dashboard to docs/
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build production dashboard
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Repack & publish updated seed DB to Release (sunday_result only)
+        if: steps.meta.outputs.phase == 'sunday_result'
+        run: |
+          jemi-win --db data/jemi_win.db db-pack --out "data/$SEED_ASSET"
+          if gh release view "$SEED_TAG" >/dev/null 2>&1; then
+            gh release upload "$SEED_TAG" "data/$SEED_ASSET" --clobber
+          else
+            gh release create "$SEED_TAG" "data/$SEED_ASSET" \
+              --title "ジェミWIN SQLite シードDB (db-seed)" \
+              --notes "自動更新されるJRA WIN5公式データ＋馬別過去走履歴の圧縮SQLiteシードDB"
+          fi
+
+      - name: Commit & push updated docs/ (GitHub Pages)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ data/reports/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(win5): update ${{ steps.meta.outputs.phase }} prediction & dashboard"
+            git push
+          fi

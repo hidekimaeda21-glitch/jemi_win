@@ -17,6 +17,8 @@ data/*.db.gz
 data/*.db-wal
 data/*.db-shm
 data/cache/
+data/sokupat_debug/
+data/sokupat_purchase_lock.json
 *.log
 
 # Frontend (Phase 2)
