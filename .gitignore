@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Database & raw caches (keep reports tracked; .db.gz uploaded via Release db-seed)
+data/*.db
+data/*.db.gz
+data/*.db-wal
+data/*.db-shm
+data/cache/
+*.log
+
+# Frontend (Phase 2)
+web/node_modules/
+web/dist/
+
+# Secrets / local env
+.env
+.env.local
+secrets/
