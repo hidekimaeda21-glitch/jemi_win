@@ -1,9 +1,9 @@
 """Upcoming JRA WIN5 auto-ingestor from netkeiba (with live/expected odds & past-race history).
 
 Designed for `friday_initial`, `saturday_preview`, `sunday_final`, and manual
-`workflow_dispatch` runs so `run-cycle` always fetches the nearest upcoming WIN5
-target date relative to execution date in JST (e.g., running on 2026-12-19 in
-`saturday_preview` targets 2026-12-20).
+`workflow_dispatch` runs so `run-cycle` always fetches the nearest upcoming
+(not-yet-started) WIN5 target date on netkeiba relative to execution date in JST
+— including Saturdays, Sundays, and national holidays without weekday filtering.
 """
 
 from __future__ import annotations
@@ -83,33 +83,49 @@ def candidate_dates_for_phase(
     ref_date: date | None = None,
     lookahead_days: int = 7,
 ) -> list[date]:
-    """Return ordered candidate dates to probe for the next upcoming WIN5 event.
+    """Return ordered candidate dates starting from `ref_date` (JST) with NO weekday filter.
 
-    - `saturday_preview`: prioritizes tomorrow (`ref_date + 1`) onward so running on
-      Saturday (e.g. 2026-12-19) targets Sunday's WIN5 (2026-12-20).
-    - `friday_initial`: prioritizes tomorrow (`ref_date + 1`) onward for weekend WIN5.
-    - `sunday_final`: prioritizes `ref_date` (today's WIN5) first, then upcoming days.
+    JRA WIN5 is held not only on Sundays but also on Saturdays and national holidays.
+    Regardless of `phase` or day of week, probe chronologically from `today` forward
+    (`today`, `today + 1`, ..., `today + lookahead_days`) and pick the nearest
+    upcoming (not-yet-started) WIN5 event published on netkeiba.
     """
+    _ = phase  # Phase never skips today or restricts to Sundays
     today = ref_date or datetime.now(JST).date()
-    future = [today + timedelta(days=offset) for offset in range(1, lookahead_days + 1)]
-    if phase in ("saturday_preview", "friday_initial"):
-        return future + [today]
-    return [today] + future
+    return [today + timedelta(days=offset) for offset in range(0, lookahead_days + 1)]
 
 
-def parse_netkeiba_win5_page(html: str, expected_date: date) -> dict[str, Any] | None:
-    """Parse `race.netkeiba.com/top/win5.html?date=YYYYMMDD` for its 5 target race IDs."""
+def parse_netkeiba_win5_page(
+    html: str,
+    expected_date: date,
+    upcoming_only: bool = True,
+) -> dict[str, Any] | None:
+    """Parse `race.netkeiba.com/top/win5.html?date=YYYYMMDD` for its 5 target race IDs.
+
+    When `upcoming_only=True`, requires all 5 target legs to be upcoming (`shutuba.html`)
+    with no finished (`result.html`) legs so already-completed WIN5 days are skipped
+    automatically in favor of the next upcoming WIN5 date.
+    """
     soup = BeautifulSoup(html, "lxml")
     title = soup.title.get_text(" ", strip=True) if soup.title else ""
     date_jp = f"{expected_date.year}年{expected_date.month}月{expected_date.day}日"
     if date_jp not in title and expected_date.strftime("%Y%m%d") not in html:
         return None
 
-    race_ids = list(dict.fromkeys(re.findall(r"(?:shutuba|result)\.html\?race_id=(\d{12})", html)))
-    if len(race_ids) < 5:
-        race_ids = list(dict.fromkeys(re.findall(r"race_id=(\d{12})", html)))
-    if len(race_ids) < 5:
-        return None
+    shutuba_ids = list(dict.fromkeys(re.findall(r"shutuba\.html\?race_id=(\d{12})", html)))
+    result_ids = list(dict.fromkeys(re.findall(r"result\.html\?race_id=(\d{12})", html)))
+
+    if upcoming_only:
+        if result_ids or len(shutuba_ids) < 5:
+            return None
+        race_ids = shutuba_ids[:5]
+    else:
+        race_ids = list(dict.fromkeys(shutuba_ids + result_ids))
+        if len(race_ids) < 5:
+            race_ids = list(dict.fromkeys(re.findall(r"race_id=(\d{12})", html)))
+        if len(race_ids) < 5:
+            return None
+        race_ids = race_ids[:5]
 
     # Carryover detection (if announced on WIN5 page)
     carry_over = 0
@@ -120,7 +136,7 @@ def parse_netkeiba_win5_page(html: str, expected_date: date) -> dict[str, Any] |
     return {
         "event_id": expected_date.strftime("%Y%m%d"),
         "event_date": expected_date.isoformat(),
-        "race_ids": race_ids[:5],
+        "race_ids": race_ids,
         "carry_over_in_yen": carry_over,
     }
 
@@ -222,6 +238,8 @@ def parse_netkeiba_shutuba(
     for tr in soup.select("tr.HorseList"):
         tr_classes = set(tr.get("class") or [])
         if "Cancel" in tr_classes:
+            continue
+        if not tr.select_one("td.HorseInfo"):
             continue
         seq_no += 1
 
@@ -491,7 +509,11 @@ def discover_upcoming_win5_netkeiba(
             if resp.status_code != 200:
                 continue
             html = _decode_netkeiba(resp.content)
-            parsed = parse_netkeiba_win5_page(html, expected_date=d)
+            parsed = parse_netkeiba_win5_page(
+                html,
+                expected_date=d,
+                upcoming_only=(target_date is None),
+            )
             if parsed is not None:
                 logger.info(
                     "Discovered upcoming netkeiba WIN5 event: %s (%s)",

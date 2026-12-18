@@ -102,13 +102,82 @@ def test_ver21_chaos_deduction_penalizes_handicap_crowded_races() -> None:
     assert s_chaotic.race_chaos_deduction > s_standout.race_chaos_deduction
 
 
-def test_candidate_dates_saturday_preview_targets_next_day() -> None:
-    # 2026-12-19 execution in saturday_preview MUST probe 2026-12-20 first
-    cands = candidate_dates_for_phase("saturday_preview", ref_date=date(2026, 12, 19))
-    assert cands[0] == date(2026, 12, 20)
-    # 2026-12-20 execution in sunday_final probes 2026-12-20 first
-    cands_sun = candidate_dates_for_phase("sunday_final", ref_date=date(2026, 12, 20))
-    assert cands_sun[0] == date(2026, 12, 20)
+def test_candidate_dates_probes_chronologically_without_weekday_filter() -> None:
+    # Always starts from ref_date (today) regardless of phase or weekday (Sat/Sun/holiday)
+    for phase in ("friday_initial", "saturday_preview", "sunday_final"):
+        cands = candidate_dates_for_phase(phase, ref_date=date(2026, 12, 19))
+        assert cands[0] == date(2026, 12, 19)
+        assert cands[1] == date(2026, 12, 20)
+        assert cands[2] == date(2026, 12, 21)
+
+
+def test_discover_upcoming_handles_saturday_fallback_finished_and_holiday() -> None:
+    from jemi_win.data.netkeiba_upcoming import discover_upcoming_win5_netkeiba
+
+    def _make_html(d: date, kind: str) -> str:
+        # kind: "upcoming" | "finished" | "none"
+        title = f"WIN5対象レース | {d.year}年{d.month}月{d.day}日 レース情報(JRA) - netkeiba"
+        if kind == "none":
+            return f"<html><head><title>{title}</title></head><body>対象レースなし</body></html>"
+        page = "shutuba" if kind == "upcoming" else "result"
+        links = "".join(
+            f'<a href="/race/{page}.html?race_id={d.year}06050{i:02d}10">R{i}</a>'
+            for i in range(1, 6)
+        )
+        return f"<html><head><title>{title}</title></head><body>{links}</body></html>"
+
+    class _FakeResp:
+        def __init__(self, html: str) -> None:
+            self.status_code = 200
+            self.content = html.encode("utf-8")
+
+    class _FakeSess:
+        def __init__(self, pages: dict[str, str]) -> None:
+            self.pages = pages
+
+        def get(self, url: str, timeout: int = 15) -> _FakeResp:
+            ymd = url.split("date=")[-1]
+            return _FakeResp(self.pages.get(ymd, "<html></html>"))
+
+    # Case 1: Saturday 2026-12-19 has upcoming WIN5 -> MUST pick 20261219 (not 20261220)
+    sess_sat = _FakeSess(
+        {
+            "20261219": _make_html(date(2026, 12, 19), "upcoming"),
+            "20261220": _make_html(date(2026, 12, 20), "upcoming"),
+        }
+    )
+    ev1 = discover_upcoming_win5_netkeiba(phase="saturday_preview", ref_date=date(2026, 12, 19), session=sess_sat)
+    assert ev1 is not None and ev1["event_id"] == "20261219"
+
+    # Case 2: Saturday 2026-12-19 has NO WIN5 -> falls forward to Sunday 20261220
+    sess_sun = _FakeSess(
+        {
+            "20261219": _make_html(date(2026, 12, 19), "none"),
+            "20261220": _make_html(date(2026, 12, 20), "upcoming"),
+        }
+    )
+    ev2 = discover_upcoming_win5_netkeiba(phase="saturday_preview", ref_date=date(2026, 12, 19), session=sess_sun)
+    assert ev2 is not None and ev2["event_id"] == "20261220"
+
+    # Case 3: Saturday 2026-12-19 already finished (result.html) -> skips to 20261220
+    sess_fin = _FakeSess(
+        {
+            "20261219": _make_html(date(2026, 12, 19), "finished"),
+            "20261220": _make_html(date(2026, 12, 20), "upcoming"),
+        }
+    )
+    ev3 = discover_upcoming_win5_netkeiba(phase="saturday_preview", ref_date=date(2026, 12, 19), session=sess_fin)
+    assert ev3 is not None and ev3["event_id"] == "20261220"
+
+    # Case 4: National holiday Monday 2026-09-21 has upcoming WIN5 -> picks 20260921
+    sess_hol = _FakeSess(
+        {
+            "20260920": _make_html(date(2026, 9, 20), "finished"),
+            "20260921": _make_html(date(2026, 9, 21), "upcoming"),
+        }
+    )
+    ev4 = discover_upcoming_win5_netkeiba(phase="sunday_final", ref_date=date(2026, 9, 20), session=sess_hol)
+    assert ev4 is not None and ev4["event_id"] == "20260921"
 
 
 def test_parse_netkeiba_win5_shutuba_odds_and_past() -> None:
@@ -144,11 +213,14 @@ def test_parse_netkeiba_win5_shutuba_odds_and_past() -> None:
           <td class="Trainer"><a href="https://db.netkeiba.com/trainer/result/recent/01001/">美浦 稲垣</a></td>
           <td class="Weight">492(+2)</td>
         </tr>
+        <tr class="HorseList"><td>1</td><td>ヴァナルガンド</td><td>37.4</td></tr>
+        <tr class="HorseList"></tr>
       </tbody></table>
     </body></html>
     """
     race, entries, draw_ok = parse_netkeiba_shutuba(shutuba_html, "202606050610", "2026-12-20")
     assert draw_ok is True
+    assert len(entries) == 1
     assert race["venue_name"] == "中山"
     assert race["distance"] == 1800
     assert race["surface"] == "ダート"
