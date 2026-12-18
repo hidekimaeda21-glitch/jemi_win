@@ -27,6 +27,11 @@ on:
         required: false
         default: '3200'
         type: string
+      target_date:
+        description: '対象開催日指定（任意 YYYY-MM-DD、空欄時は実行日基準で直近開催を自動取得）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -56,6 +61,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             PHASE="${{ github.event.inputs.phase }}"
             BUDGET="${{ github.event.inputs.budget_yen }}"
+            TARGET_DATE="${{ github.event.inputs.target_date }}"
           else
             case "${{ github.event.schedule }}" in
               "30 8 * * 5")  PHASE="friday_initial" ;;
@@ -65,10 +71,12 @@ jobs:
               *)             PHASE="sunday_final" ;;
             esac
             BUDGET="3200"
+            TARGET_DATE=""
           fi
           echo "phase=${PHASE}" >> "$GITHUB_OUTPUT"
           echo "budget=${BUDGET}" >> "$GITHUB_OUTPUT"
-          echo "Resolved phase=${PHASE}, budget=${BUDGET}"
+          echo "target_date=${TARGET_DATE}" >> "$GITHUB_OUTPUT"
+          echo "Resolved phase=${PHASE}, budget=${BUDGET}, target_date=${TARGET_DATE:-auto}"
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -94,10 +102,11 @@ jobs:
 
       - name: Execute WIN5 automation cycle (${{ steps.meta.outputs.phase }})
         run: |
-          jemi-win --db data/jemi_win.db run-cycle \
-            --phase "${{ steps.meta.outputs.phase }}" \
-            --budget "${{ steps.meta.outputs.budget }}" \
-            --out-dir docs/data
+          ARGS=(--phase "${{ steps.meta.outputs.phase }}" --budget "${{ steps.meta.outputs.budget }}" --out-dir docs/data)
+          if [ -n "${{ steps.meta.outputs.target_date }}" ]; then
+            ARGS+=(--target-date "${{ steps.meta.outputs.target_date }}")
+          fi
+          jemi-win --db data/jemi_win.db run-cycle "${ARGS[@]}"
 
       - name: Dry-run safety verification (buy_sokupat_jemi_win.py)
         run: |

@@ -138,7 +138,7 @@ def _parse_iso_date(d: str | None) -> date | None:
 
 
 def _going_bucket(track_condition: str | None) -> str:
-    if not track_condition:
+    if not isinstance(track_condition, str) or not track_condition.strip():
         return "good"
     return "soft" if any(k in track_condition for k in ("稍", "重", "不良")) else "good"
 
@@ -228,11 +228,11 @@ def build_win_feature_table(
             field_size = int(race_df["field_size"].iloc[0]) if pd.notna(race_df["field_size"].iloc[0]) else n_runners
             field_size = max(2, field_size)
 
-            surface = str(race_df["surface"].iloc[0] or "")
-            venue_name = str(race_df["venue_name"].iloc[0] or "")
+            surface = str(race_df["surface"].iloc[0]) if pd.notna(race_df["surface"].iloc[0]) else ""
+            venue_name = str(race_df["venue_name"].iloc[0]) if pd.notna(race_df["venue_name"].iloc[0]) else ""
             distance = float(race_df["distance"].iloc[0]) if pd.notna(race_df["distance"].iloc[0]) else 1600.0
             going_bucket = _going_bucket(race_df["track_condition"].iloc[0])
-            weight_rule = str(race_df["weight_rule"].iloc[0] or "")
+            weight_rule = str(race_df["weight_rule"].iloc[0]) if pd.notna(race_df["weight_rule"].iloc[0]) else ""
             race_class_rank = float(race_df["race_class_rank"].iloc[0]) if pd.notna(race_df["race_class_rank"].iloc[0]) else 6.0
             prize_1st = float(race_df["prize_1st_man"].iloc[0]) if pd.notna(race_df["prize_1st_man"].iloc[0]) else 1800.0
 
@@ -403,7 +403,7 @@ def build_win_feature_table(
                 hw_diff = float(row["horse_weight_diff"]) if pd.notna(row.get("horse_weight_diff")) else 0.0
                 bracket = float(row["bracket"]) if pd.notna(row.get("bracket")) else 4.5
                 horse_no = int(row["horse_no"])
-                sex = str(row.get("sex") or "")
+                sex = str(row["sex"]) if pd.notna(row.get("sex")) else ""
                 age = float(row["age"]) if pd.notna(row.get("age")) else 4.0
 
                 finish_pos_val = row.get("finish_pos")

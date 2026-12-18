@@ -62,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cyc.add_argument("--out-dir", type=Path, default=REPO_ROOT / "docs" / "data")
     p_cyc.add_argument("--budget", type=int, default=DEFAULT_BUDGET_YEN)
     p_cyc.add_argument("--years", type=int, nargs="+", default=[2025, 2026])
+    p_cyc.add_argument("--target-date", default=None, help="Optional YYYY-MM-DD override for upcoming WIN5 date")
 
     p_pack = sub.add_parser("db-pack", help="Compress SQLite DB to .db.gz seed")
     p_pack.add_argument("--out", type=Path, default=DEFAULT_DB_GZ_PATH)
@@ -146,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             docs_data_dir=args.out_dir,
             budget_yen=args.budget,
             years=args.years,
+            target_date=args.target_date,
         )
         print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 0

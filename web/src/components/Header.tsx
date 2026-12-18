@@ -30,10 +30,14 @@ export function Header({ activeTab, onSelectTab, prediction }: HeaderProps) {
 
           {prediction && (
             <div className="header-meta">
-              <span className="meta-chip mono">{prediction.event_date}</span>
+              <span className="meta-chip mono" id="header-event-date">
+                {prediction.event_date}
+              </span>
               <span className="meta-chip">
                 {PHASE_LABELS[prediction.phase] ?? prediction.phase}
+                {prediction.draw_confirmed === false ? '（枠順確定前・暫定）' : ''}
               </span>
+              <span className="meta-chip mono">Ver.2.1</span>
               {prediction.carry_over_in_yen > 0 && (
                 <span className="meta-chip carryover mono">
                   CO {formatManYen(prediction.carry_over_in_yen)}

@@ -1,19 +1,37 @@
-"""Prediction payload builder for a 5-leg WIN5 event (Dashboard Tab 1/2 & 即PAT)."""
+"""Prediction payload builder for a 5-leg WIN5 event (Ver.2.1 + LightGBM + DP Tilt)."""
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from jemi_win.config import DEFAULT_BUDGET_YEN, DEFAULT_EXPECTED_TICKETS
 from jemi_win.market.overlay import compute_overlay_ratios
+from jemi_win.model.ver21_scoring import blend_lgbm_and_ver21_probs, score_race_ver21
 from jemi_win.model.win_model import WinLightGBMModel
-from jemi_win.optimizer.entropy import assess_race_chaos
+from jemi_win.optimizer.entropy import CHAOS_LABELS_JP, ChaosRank, assess_race_chaos
 from jemi_win.optimizer.formation import generate_all_strategy_plans
 
 JST = timezone(timedelta(hours=9))
+
+
+def _merge_chaos_rank(
+    entropy_rank: ChaosRank,
+    ver21_rank: str,
+    race_chaos_deduction: float,
+) -> tuple[ChaosRank, str, int, int]:
+    """Combine Shannon entropy rank with Ver.2.1 chaos deduction filter."""
+    # Ver.2.1 chaos deduction prevents overconfident 1-horse picks on crowded/handicap legs
+    if ver21_rank == "chaotic" or race_chaos_deduction >= 6.5 or entropy_rank == "chaotic":
+        return "chaotic", CHAOS_LABELS_JP["chaotic"], 3, 5
+    if entropy_rank == "solid" and ver21_rank == "solid":
+        return "solid", CHAOS_LABELS_JP["solid"], 1, 2
+    if entropy_rank == "solid" and race_chaos_deduction <= 3.5:
+        return "solid", CHAOS_LABELS_JP["solid"], 1, 2
+    return "standard", CHAOS_LABELS_JP["standard"], 2, 3
 
 
 def build_event_prediction_payload(
@@ -27,14 +45,11 @@ def build_event_prediction_payload(
     include_shap: bool = True,
     phase: str = "sunday_final",
     event_meta: dict[str, Any] | None = None,
+    draw_confirmed: bool = True,
 ) -> dict[str, Any]:
-    """Predict calibrated win probabilities, SHAP rationales, chaos ranks, and 3 strategy plans."""
+    """Predict calibrated win probabilities integrated with WIN5 Ver.2.1 (100pt odds-free + chaos filter)."""
     df = event_feat_df.sort_values(["leg_no", "horse_no"]).reset_index(drop=True).copy()
-    df["win_prob"] = model.predict_win_proba(df)
-    df["overlay"] = compute_overlay_ratios(
-        df["win_prob"].to_numpy(),
-        df["market_implied_prob"].to_numpy(),
-    )
+    df["lgbm_win_prob"] = model.predict_win_proba(df)
 
     explanations = (
         model.explain_runners(df, top_k=3)
@@ -42,17 +57,39 @@ def build_event_prediction_payload(
         else [{"positives": [], "negatives": []} for _ in range(len(df))]
     )
 
+    # Higher Ver.2.1 weight before official odds/draw are finalized; balanced blend once live odds exist
+    ver21_weight = 0.28 if draw_confirmed else 0.45
+
     leg_runners_for_opt: list[list[dict[str, Any]]] = []
     legs_payload: list[dict[str, Any]] = []
 
     for leg_no in range(1, 6):
-        ldf = df[df["leg_no"] == leg_no]
-        if ldf.empty:
+        ldf_raw = df[df["leg_no"] == leg_no].copy()
+        if ldf_raw.empty:
             raise ValueError(f"Missing leg {leg_no} for event {event_id}")
 
-        chaos = assess_race_chaos(ldf["win_prob"].to_numpy())
+        # Run strictly odds-free WIN5 Ver.2.1 100-point scoring + chaos deduction filter
+        ldf_v21, v21_summary = score_race_ver21(ldf_raw)
+        blended_probs = blend_lgbm_and_ver21_probs(
+            lgbm_probs=ldf_v21["lgbm_win_prob"].to_numpy(dtype=float),
+            ver21_probs=ldf_v21["ver21_win_prob"].to_numpy(dtype=float),
+            ver21_weight=ver21_weight,
+        )
+        ldf_v21["win_prob"] = blended_probs
+        ldf_v21["overlay"] = compute_overlay_ratios(
+            blended_probs,
+            ldf_v21["market_implied_prob"].to_numpy(dtype=float),
+        )
+
+        chaos_ent = assess_race_chaos(blended_probs)
+        c_rank, c_label, rec_min, rec_max = _merge_chaos_rank(
+            chaos_ent.rank,
+            v21_summary.ver21_chaos_rank,
+            v21_summary.race_chaos_deduction,
+        )
+
         runners_out: list[dict[str, Any]] = []
-        for idx, row in ldf.iterrows():
+        for idx, row in ldf_v21.iterrows():
             exp = explanations[int(idx)]
             early_pos = float(row.get("horse_prior_early_pos_pct", 0.5))
             if early_pos <= 0.25:
@@ -82,8 +119,19 @@ def build_event_prediction_payload(
                     "win_odds": round(float(row["win_odds"]), 1),
                     "popularity": int(row["popularity"]),
                     "win_prob": round(float(row["win_prob"]), 5),
+                    "lgbm_win_prob": round(float(row["lgbm_win_prob"]), 5),
+                    "ver21_win_prob": round(float(row["ver21_win_prob"]), 5),
                     "market_prob": round(float(row["market_implied_prob"]), 5),
                     "overlay": round(float(row["overlay"]), 3),
+                    "ver21": {
+                        "ability": round(float(row["ver21_ability"]), 1),
+                        "win_repro": round(float(row["ver21_win_repro"]), 1),
+                        "course_physics": round(float(row["ver21_course_physics"]), 1),
+                        "pace_scenario": round(float(row["ver21_pace_scenario"]), 1),
+                        "raw_score": round(float(row["ver21_raw_score"]), 1),
+                        "chaos_deduction": round(float(row["ver21_chaos_deduction"]), 1),
+                        "final_score": round(float(row["ver21_final_score"]), 1),
+                    },
                     "win_conversion_index": round(float(row.get("horse_win_conversion_index", 0.0)), 3),
                     "horse_win_rate": round(float(row.get("horse_win_rate", 0.0)), 3),
                     "horse_place_rate": round(float(row.get("horse_place_rate", 0.0)), 3),
@@ -104,7 +152,7 @@ def build_event_prediction_payload(
         runners_sorted = sorted(runners_out, key=lambda x: x["win_prob"], reverse=True)
         leg_runners_for_opt.append(runners_out)
 
-        first = ldf.iloc[0]
+        first = ldf_v21.iloc[0]
         surface = "芝" if float(first.get("is_turf", 0)) > 0.5 else "ダート"
         distance = int(round(float(first.get("distance", 1600))))
         front_count = int(round(float(first.get("race_front_runner_count", 0))))
@@ -119,9 +167,9 @@ def build_event_prediction_payload(
             {
                 "leg_no": leg_no,
                 "race_id": str(first["race_id"]),
-                "venue_name": str(first["venue_name"]),
-                "race_name": str(first["race_name"]),
-                "grade": str(first["grade"] or ""),
+                "venue_name": str(first["venue_name"]) if pd.notna(first.get("venue_name")) else "",
+                "race_name": str(first["race_name"]) if pd.notna(first.get("race_name")) else "",
+                "grade": str(first["grade"]) if pd.notna(first.get("grade")) else "",
                 "surface": surface,
                 "distance": distance,
                 "is_handicap": bool(float(first.get("is_handicap", 0)) > 0.5),
@@ -129,16 +177,24 @@ def build_event_prediction_payload(
                 "field_size": int(len(runners_sorted)),
                 "front_runner_count": front_count,
                 "pace_label": pace_label,
+                "ver21_filter": {
+                    "top1_top2_gap": v21_summary.top1_top2_gap,
+                    "top1_top4_spread": v21_summary.top1_top4_spread,
+                    "race_chaos_deduction": v21_summary.race_chaos_deduction,
+                    "chaos_reasons": list(v21_summary.chaos_reasons),
+                    "ver21_chaos_rank": v21_summary.ver21_chaos_rank,
+                    "ver21_chaos_label_jp": v21_summary.ver21_chaos_label_jp,
+                },
                 "chaos": {
-                    "rank": chaos.rank,
-                    "label_jp": chaos.rank_label_jp,
-                    "shannon_entropy": chaos.shannon_entropy,
-                    "normalized_entropy": chaos.normalized_entropy,
-                    "effective_contenders": chaos.effective_contenders,
-                    "top1_prob": chaos.top1_prob,
-                    "top2_prob_sum": chaos.top2_prob_sum,
-                    "recommended_min_picks": chaos.recommended_min_picks,
-                    "recommended_max_picks": chaos.recommended_max_picks,
+                    "rank": c_rank,
+                    "label_jp": c_label,
+                    "shannon_entropy": chaos_ent.shannon_entropy,
+                    "normalized_entropy": chaos_ent.normalized_entropy,
+                    "effective_contenders": chaos_ent.effective_contenders,
+                    "top1_prob": chaos_ent.top1_prob,
+                    "top2_prob_sum": chaos_ent.top2_prob_sum,
+                    "recommended_min_picks": rec_min,
+                    "recommended_max_picks": rec_max,
                 },
                 "runners": runners_sorted,
             }
@@ -154,18 +210,34 @@ def build_event_prediction_payload(
     now_utc = datetime.now(timezone.utc)
     now_jst = now_utc.astimezone(JST)
 
+    def _meta_int(val: Any) -> int:
+        if val is None or pd.isna(val):
+            return 0
+        return int(val)
+
+    def _meta_str(val: Any) -> str:
+        if val is None or pd.isna(val):
+            return ""
+        return str(val).strip()
+
     official_result = None
-    if event_meta and event_meta.get("hit_combination"):
+    hit_combo = _meta_str((event_meta or {}).get("hit_combination"))
+    if hit_combo:
         official_result = {
-            "hit_combination": event_meta.get("hit_combination"),
-            "payout_yen": int(event_meta.get("payout_yen") or 0),
-            "hit_tickets": int(event_meta.get("hit_tickets") or 0),
-            "total_tickets": int(event_meta.get("total_tickets") or 0),
+            "hit_combination": hit_combo,
+            "payout_yen": _meta_int((event_meta or {}).get("payout_yen")),
+            "hit_tickets": _meta_int((event_meta or {}).get("hit_tickets")),
+            "total_tickets": _meta_int((event_meta or {}).get("total_tickets")),
         }
+
+    event_status = _meta_str((event_meta or {}).get("status")) or ("finished" if official_result else "upcoming")
 
     return {
         "event_id": event_id,
         "event_date": event_date,
+        "event_status": event_status,
+        "draw_confirmed": draw_confirmed,
+        "scoring_system": "WIN5専用システム Ver.2.1（絶対能力40・勝ち切り再現性25・コース物理20・展開シナリオ15＋混戦減算）× Benter校正LightGBM",
         "phase": phase,
         "generated_at_utc": now_utc.isoformat(),
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),

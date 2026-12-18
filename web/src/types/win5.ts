@@ -8,6 +8,25 @@ export interface ShapFactor {
   shap: number
 }
 
+export interface Ver21RunnerScore {
+  ability: number
+  win_repro: number
+  course_physics: number
+  pace_scenario: number
+  raw_score: number
+  chaos_deduction: number
+  final_score: number
+}
+
+export interface Ver21LegFilter {
+  top1_top2_gap: number
+  top1_top4_spread: number
+  race_chaos_deduction: number
+  chaos_reasons: string[]
+  ver21_chaos_rank: string
+  ver21_chaos_label_jp: string
+}
+
 export interface RunnerData {
   horse_no: number
   bracket: number
@@ -22,8 +41,11 @@ export interface RunnerData {
   win_odds: number
   popularity: number
   win_prob: number
+  lgbm_win_prob?: number
+  ver21_win_prob?: number
   market_prob: number
   overlay: number
+  ver21?: Ver21RunnerScore
   win_conversion_index: number
   horse_win_rate: number
   horse_place_rate: number
@@ -65,6 +87,7 @@ export interface Win5LegData {
   field_size: number
   front_runner_count: number
   pace_label: string
+  ver21_filter?: Ver21LegFilter
   chaos: ChaosData
   runners: RunnerData[]
 }
@@ -79,6 +102,9 @@ export interface OfficialResult {
 export interface Win5PredictionData {
   event_id: string
   event_date: string
+  event_status?: string
+  draw_confirmed?: boolean
+  scoring_system?: string
   phase: string
   generated_at_utc: string
   generated_at_jst: string

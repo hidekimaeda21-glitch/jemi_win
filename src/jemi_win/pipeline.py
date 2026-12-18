@@ -1,9 +1,10 @@
-"""End-to-end automated pipeline for exporting docs/data JSONs used by Dashboard & 即PAT."""
+"""End-to-end automated pipeline for ingesting upcoming WIN5 races and exporting docs/data JSONs."""
 
 from __future__ import annotations
 
 import json
 import logging
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from jemi_win.backtest.walk_forward import (
 )
 from jemi_win.config import DEFAULT_BUDGET_YEN, DEFAULT_EXPECTED_TICKETS, REPORTS_DIR
 from jemi_win.data.ingest import ingest_win5_years
+from jemi_win.data.netkeiba_upcoming import ingest_upcoming_win5_netkeiba
 from jemi_win.data.upcoming import fetch_next_scheduled_win5
 from jemi_win.db.repository import DatabaseRepository
 from jemi_win.features.win_features import build_win_feature_table
@@ -26,6 +28,7 @@ from jemi_win.model.win_model import WinLightGBMModel
 from jemi_win.predict import build_event_prediction_payload
 
 logger = logging.getLogger(__name__)
+JST = timezone(timedelta(hours=9))
 
 
 def export_dashboard_bundle(
@@ -36,48 +39,65 @@ def export_dashboard_bundle(
     event_id: str | None = None,
     recompute_backtest: bool = False,
     reports_dir: str | Path = REPORTS_DIR,
+    draw_confirmed: bool = True,
 ) -> dict[str, Path]:
     """Export `win5_prediction.json`, `backtest_report.json`, and `live_performance.json`.
 
-    Strictly trains the 1st-place LightGBM model on `event_date < target_event_date`
-    so the displayed WIN5 prediction is 100% out-of-sample with zero data leakage.
+    - Loads BOTH finished historical events (for training & temporal features) AND
+      upcoming WIN5 events (ingested from netkeiba).
+    - Strictly trains the 1st-place LightGBM model ONLY on `status='finished'` events
+      with `event_date < target_event_date` (zero leakage).
+    - When `event_id` is omitted, automatically prefers the nearest upcoming WIN5 event
+      on or after today (JST), falling back to the latest event in SQLite.
     """
     out_dir = Path(docs_data_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     rep_dir = Path(reports_dir)
 
-    events_df, entries_df, past_df = repo.load_win5_dataset()
+    events_df, entries_df, past_df = repo.load_win5_dataset(include_upcoming=True)
     if events_df.empty or entries_df.empty:
         raise ValueError("SQLite database has no WIN5 events to export.")
 
     feat_df = build_win_feature_table(entries_df, past_df)
 
-    # Identify target event (specified event_id or latest complete 5-leg WIN5 event)
+    # Keep only complete 5-leg WIN5 events
     leg_counts = feat_df.groupby("event_id")["leg_no"].nunique()
     valid_ids = set(leg_counts[leg_counts == 5].index.tolist())
     valid_events = events_df[events_df["event_id"].isin(valid_ids)].sort_values(["event_date", "event_id"])
     if valid_events.empty:
         raise ValueError("No complete 5-leg WIN5 events found in database.")
 
+    today_iso = datetime.now(JST).date().isoformat()
     if event_id and event_id in valid_ids:
         target_row = valid_events[valid_events["event_id"] == event_id].iloc[0]
     else:
-        target_row = valid_events.iloc[-1]
+        upcoming_future = valid_events[
+            (valid_events["status"] == "upcoming") & (valid_events["event_date"] >= today_iso)
+        ]
+        if not upcoming_future.empty:
+            target_row = upcoming_future.iloc[0]
+        else:
+            target_row = valid_events.iloc[-1]
 
     t_eid = str(target_row["event_id"])
     t_date = str(target_row["event_date"])
 
-    # STRICT out-of-sample training: strictly earlier event dates only!
-    train_df = feat_df[(feat_df["event_id"].isin(valid_ids)) & (feat_df["event_date"] < t_date)]
+    # STRICT out-of-sample training: finished events with strictly earlier event_date only
+    finished_ids = set(valid_events.loc[valid_events["status"] == "finished", "event_id"].tolist())
+    train_df = feat_df[
+        (feat_df["event_id"].isin(finished_ids)) & (feat_df["event_date"] < t_date)
+    ]
     target_df = feat_df[feat_df["event_id"] == t_eid]
 
     model = WinLightGBMModel(calibration_method="platt", use_market_blend=True)
     model.fit(train_df)
 
-    carry_in = int(target_row.get("carry_over_in_yen") or 0)
-    est_tickets = int(target_row.get("total_tickets") or DEFAULT_EXPECTED_TICKETS)
-    # Use conservative pre-race pool estimate when building prediction payload
-    pool_tickets = est_tickets if est_tickets > 0 else DEFAULT_EXPECTED_TICKETS
+    raw_carry = target_row.get("carry_over_in_yen")
+    carry_in = int(raw_carry) if (raw_carry is not None and str(raw_carry) != "nan") else 0
+    raw_tickets = target_row.get("total_tickets")
+    est_tickets = int(raw_tickets) if (raw_tickets is not None and str(raw_tickets) != "nan" and int(raw_tickets) > 0) else DEFAULT_EXPECTED_TICKETS
+    if carry_in >= 100_000_000 and est_tickets == DEFAULT_EXPECTED_TICKETS:
+        est_tickets = DEFAULT_EXPECTED_TICKETS * 2
 
     pred_payload = build_event_prediction_payload(
         event_id=t_eid,
@@ -85,13 +105,13 @@ def export_dashboard_bundle(
         event_feat_df=target_df,
         model=model,
         budget_yen=budget_yen,
-        total_tickets=pool_tickets,
+        total_tickets=est_tickets,
         carry_over_in_yen=carry_in,
         include_shap=True,
         phase=phase,
         event_meta=target_row.to_dict(),
+        draw_confirmed=draw_confirmed,
     )
-    # Attach next scheduled WIN5 metadata if available from JRA
     next_sched = fetch_next_scheduled_win5()
     if next_sched:
         pred_payload["next_scheduled_win5"] = next_sched
@@ -99,9 +119,10 @@ def export_dashboard_bundle(
     pred_path = out_dir / "win5_prediction.json"
     pred_path.write_text(json.dumps(pred_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Backtest report JSON
+    # Backtest report JSON (strictly finished events only)
     wf_src = rep_dir / "walk_forward_report.json"
     if recompute_backtest or not wf_src.exists():
+        fin_events, fin_entries, fin_past = repo.load_win5_dataset(include_upcoming=False)
         cfg = WalkForwardConfig(
             budget_yen=budget_yen,
             min_train_events=46,
@@ -109,7 +130,7 @@ def export_dashboard_bundle(
             calibration_method="platt",
             use_market_blend=True,
         )
-        bt_report = run_walk_forward_backtest(events_df, entries_df, past_df, config=cfg, repo=repo)
+        bt_report = run_walk_forward_backtest(fin_events, fin_entries, fin_past, config=cfg, repo=repo)
         save_walk_forward_reports(bt_report, rep_dir)
     else:
         bt_report = json.loads(wf_src.read_text(encoding="utf-8"))
@@ -122,7 +143,7 @@ def export_dashboard_bundle(
         seed_live_records_from_backtest(repo, bt_report, strategy="balance", last_n_events=12)
     live_path = export_live_performance_json(repo, out_dir / "live_performance.json")
 
-    logger.info("Exported dashboard JSON bundle to %s (target event %s)", out_dir, t_eid)
+    logger.info("Exported dashboard JSON bundle to %s (target event %s / %s)", out_dir, t_eid, t_date)
     return {
         "prediction": pred_path,
         "backtest": bt_path,
@@ -136,10 +157,22 @@ def run_scheduled_cycle(
     docs_data_dir: str | Path,
     budget_yen: int = DEFAULT_BUDGET_YEN,
     years: list[int] | None = None,
+    target_date: str | None = None,
 ) -> dict[str, Any]:
-    """Unified GitHub Actions workflow cycle (`friday_initial` | `saturday_preview` | `sunday_final` | `sunday_result`)."""
+    """Unified GitHub Actions / manual workflow cycle.
+
+    - `friday_initial` / `saturday_preview` / `sunday_final`:
+        Automatically discovers & ingests the nearest upcoming WIN5 event (5 races +
+        entries + live/expected odds + past races) from netkeiba into SQLite, then
+        generates `docs/data/win5_prediction.json` for that exact upcoming date.
+    - `sunday_result`:
+        Incrementally ingests finished official JRA WIN5 results, updates backtest
+        & live records, and exports updated dashboard JSONs.
+    """
     target_years = years or [2025, 2026]
-    ingest_summary: dict[str, int] | None = None
+    ingest_summary: dict[str, Any] | None = None
+    target_event_id: str | None = None
+    draw_confirmed = True
 
     if phase == "sunday_result":
         logger.info("Phase sunday_result: incrementally ingesting latest official JRA WIN5 results...")
@@ -150,17 +183,37 @@ def run_scheduled_cycle(
             max_workers=6,
             delay_sec=0.05,
         )
+    else:
+        logger.info(
+            "Phase %s: ingesting upcoming WIN5 5 races from netkeiba (target_date=%s)...",
+            phase,
+            target_date or "auto",
+        )
+        ingest_summary = ingest_upcoming_win5_netkeiba(
+            repo=repo,
+            phase=phase,
+            target_date=target_date,
+            fetch_past_races=True,
+        )
+        if ingest_summary is not None:
+            target_event_id = str(ingest_summary["event_id"])
+            draw_confirmed = bool(ingest_summary.get("draw_confirmed", True))
+        else:
+            logger.warning("Upcoming netkeiba ingest returned no event; falling back to latest DB event.")
 
     exported = export_dashboard_bundle(
         repo=repo,
         docs_data_dir=docs_data_dir,
         budget_yen=budget_yen,
         phase=phase,
+        event_id=target_event_id,
         recompute_backtest=(phase == "sunday_result"),
+        draw_confirmed=draw_confirmed,
     )
 
     return {
         "phase": phase,
+        "target_event_id": target_event_id,
         "ingest_summary": ingest_summary,
         "exported_files": {k: str(v) for k, v in exported.items()},
     }
