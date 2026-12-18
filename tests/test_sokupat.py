@@ -443,3 +443,127 @@ def test_missing_element_saves_debug_screenshot_without_lock(
     assert len(shots) == 1
     assert shots[0].stat().st_size > 0
     assert "BROWSER ERROR" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------------------
+# Pure-stdlib .env auto-loading tests
+# ------------------------------------------------------------------------------
+def test_dotenv_loader_parses_values_comments_quotes_and_bom(tmp_path: Path, monkeypatch) -> None:
+    keys = (*sokupat.REQUIRED_SOKUPAT_ENV_VARS, "MAX_WIN5_YEN")
+    for k in keys:
+        monkeypatch.delenv(k, raising=False)
+
+    env_file = tmp_path / ".env"
+    content = (
+        "\ufeff# 即PAT設定\r\n"
+        "\r\n"
+        "SOKUPAT_INET_ID=INET001\r\n"
+        'SOKUPAT_SUBSCRIBER_NO="87654321"\r\n'
+        "SOKUPAT_PIN='4321'\r\n"
+        "SOKUPAT_PARS_NO=9876\r\n"
+        "MAX_WIN5_YEN=4800\r\n"
+    )
+    env_file.write_bytes(content.encode("utf-8"))
+
+    loaded = sokupat.load_dotenv_file(env_file)
+    assert loaded["SOKUPAT_INET_ID"] == "INET001"
+    assert loaded["SOKUPAT_SUBSCRIBER_NO"] == "87654321"
+    assert loaded["SOKUPAT_PIN"] == "4321"
+    assert loaded["SOKUPAT_PARS_NO"] == "9876"
+    assert loaded["MAX_WIN5_YEN"] == "4800"
+    assert sokupat.get_max_win5_yen() == 4800
+
+
+def test_dotenv_loader_respects_os_env_precedence(tmp_path: Path, monkeypatch) -> None:
+    for k in (*sokupat.REQUIRED_SOKUPAT_ENV_VARS, "MAX_WIN5_YEN"):
+        monkeypatch.delenv(k, raising=False)
+
+    # OS env takes precedence over .env
+    monkeypatch.setenv("SOKUPAT_INET_ID", "OS_INET_WINS")
+    monkeypatch.setenv("MAX_WIN5_YEN", "3200")
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "SOKUPAT_INET_ID=DOTENV_IGNORED\n"
+        "SOKUPAT_SUBSCRIBER_NO=11223344\n"
+        "MAX_WIN5_YEN=9600\n",
+        encoding="utf-8",
+    )
+
+    loaded = sokupat.load_dotenv_file(env_file)
+    assert "SOKUPAT_INET_ID" not in loaded
+    assert "MAX_WIN5_YEN" not in loaded
+    assert loaded["SOKUPAT_SUBSCRIBER_NO"] == "11223344"
+    assert sokupat.os.environ["SOKUPAT_INET_ID"] == "OS_INET_WINS"
+    assert sokupat.get_max_win5_yen() == 3200
+
+
+def test_dotenv_missing_file_is_safe_noop(tmp_path: Path) -> None:
+    assert sokupat.load_dotenv_file(tmp_path / "does_not_exist.env") == {}
+
+
+def test_main_loads_dotenv_for_max_yen_and_preview_credentials(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    for k in (*sokupat.REQUIRED_SOKUPAT_ENV_VARS, "MAX_WIN5_YEN"):
+        monkeypatch.delenv(k, raising=False)
+
+    pred_path = tmp_path / "win5_prediction.json"
+    pred_path.write_text(json.dumps(_sample_prediction_payload()), encoding="utf-8")
+
+    # 1. MAX_WIN5_YEN=1600 inside .env blocks a 3200 yen budget
+    low_cap_env = tmp_path / "low_cap.env"
+    low_cap_env.write_text("MAX_WIN5_YEN=1600\n", encoding="utf-8")
+    rc_blocked = sokupat.main(
+        [
+            "--budget",
+            "3200",
+            "--env-file",
+            str(low_cap_env),
+            "--prediction",
+            str(pred_path),
+            "--lock-file",
+            str(tmp_path / "lock.json"),
+        ]
+    )
+    assert rc_blocked == 1
+    assert "MAX_WIN5_YEN" in capsys.readouterr().err
+
+    # 2. Full credentials + MAX_WIN5_YEN=4800 loaded solely from .env work in --preview-browser
+    for k in (*sokupat.REQUIRED_SOKUPAT_ENV_VARS, "MAX_WIN5_YEN"):
+        monkeypatch.delenv(k, raising=False)
+    full_env = tmp_path / "full.env"
+    full_env.write_text(
+        "SOKUPAT_INET_ID=ENV_INET\n"
+        "SOKUPAT_SUBSCRIBER_NO=55667788\n"
+        "SOKUPAT_PIN=2468\n"
+        "SOKUPAT_PARS_NO=1357\n"
+        "MAX_WIN5_YEN=4800\n",
+        encoding="utf-8",
+    )
+    fake_page = FakePage()
+    fake_pw = FakeSyncPlaywright(fake_page)
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: fake_pw)
+    monkeypatch.setattr(sokupat, "_default_preview_pause", lambda wait_sec=0: None)
+
+    rc_ok = sokupat.main(
+        [
+            "--preview-browser",
+            "--budget",
+            "3200",
+            "--env-file",
+            str(full_env),
+            "--prediction",
+            str(pred_path),
+            "--lock-file",
+            str(tmp_path / "lock2.json"),
+            "--debug-dir",
+            str(tmp_path / "debug2"),
+        ]
+    )
+    assert rc_ok == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["mode"] == "PREVIEW_BROWSER"
+    assert out["status"] == "PREVIEW_PAUSED"
+    assert ("fill", sokupat.SOKUPAT_SELECTORS["inet_id_input"][0], "ENV_INET") in fake_page.events
+

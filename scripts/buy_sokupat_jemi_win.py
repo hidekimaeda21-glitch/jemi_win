@@ -46,8 +46,9 @@ from jemi_win.optimizer.formation import optimize_formation_dp  # noqa: E402
 # 安全設定デフォルト（ソースコード上で DRY_RUN を False に変更しないこと）
 # ==============================================================================
 DRY_RUN: bool = True
-MAX_WIN5_YEN: int = int(os.environ.get("MAX_WIN5_YEN", "4800"))
+DEFAULT_MAX_WIN5_YEN: int = 4800
 HARD_ABSOLUTE_MAX_YEN: int = MAX_BUDGET_YEN  # 20,000円 絶対上限
+DEFAULT_DOTENV_PATH = REPO_ROOT / ".env"
 DEFAULT_PREDICTION_PATH = REPO_ROOT / "docs" / "data" / "win5_prediction.json"
 DEFAULT_LOCK_PATH = REPO_ROOT / "data" / "sokupat_purchase_lock.json"
 DEFAULT_DEBUG_DIR = REPO_ROOT / "data" / "sokupat_debug"
@@ -57,6 +58,54 @@ REQUIRED_SOKUPAT_ENV_VARS: tuple[str, ...] = (
     "SOKUPAT_PIN",
     "SOKUPAT_PARS_NO",
 )
+
+
+def load_dotenv_file(dotenv_path: Path = DEFAULT_DOTENV_PATH) -> dict[str, str]:
+    """Load KEY=VALUE pairs from `.env` using Python stdlib only.
+
+    - Supports UTF-8 (with or without BOM), CRLF/LF, comments (`#`), and quoted values.
+    - Existing OS environment variables ALWAYS take precedence (never overwritten).
+    - Silently returns `{}` when `.env` does not exist (GitHub Actions compatible).
+    """
+    loaded: dict[str, str] = {}
+    if not dotenv_path.exists() or not dotenv_path.is_file():
+        return loaded
+
+    for raw_line in dotenv_path.read_text(encoding="utf-8-sig").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        if "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip()
+        if not key:
+            continue
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+            val = val[1:-1]
+        if key not in os.environ:
+            os.environ[key] = val
+            loaded[key] = val
+    return loaded
+
+
+def get_max_win5_yen() -> int:
+    """Resolve current MAX_WIN5_YEN from environment (falling back to 4,800 yen)."""
+    raw = os.environ.get("MAX_WIN5_YEN", "").strip()
+    if not raw:
+        return DEFAULT_MAX_WIN5_YEN
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise SafetyViolationError(f"Invalid MAX_WIN5_YEN value: {raw!r}") from exc
+
+
+# Auto-load repository .env on startup if present (OS env vars keep precedence)
+load_dotenv_file(DEFAULT_DOTENV_PATH)
+MAX_WIN5_YEN: int = int(os.environ.get("MAX_WIN5_YEN") or DEFAULT_MAX_WIN5_YEN)
 
 # ==============================================================================
 # 即PAT 画面セレクタ定義辞書（実画面テスト後にここだけ調整すれば即対応可能）
@@ -787,8 +836,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--max-yen",
         type=int,
-        default=MAX_WIN5_YEN,
-        help=f"1開催日あたり最大投資上限ロック MAX_WIN5_YEN (default: {MAX_WIN5_YEN})",
+        default=None,
+        help=f"1開催日あたり最大投資上限ロック MAX_WIN5_YEN (default: 環境変数/.env または {DEFAULT_MAX_WIN5_YEN})",
+    )
+    p.add_argument(
+        "--env-file",
+        type=Path,
+        default=DEFAULT_DOTENV_PATH,
+        help="認証情報・設定 .env ファイルのパス (default: リポジトリ直下 .env)",
     )
     p.add_argument(
         "--prediction",
@@ -845,6 +900,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    # Load .env before checking MAX_WIN5_YEN or 即PAT credentials (OS env always wins)
+    load_dotenv_file(args.env_file)
+
     if not args.prediction.exists():
         print(f"ERROR: prediction JSON not found: {args.prediction}", file=sys.stderr)
         return 2
@@ -858,11 +916,12 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     try:
+        max_win5_yen = args.max_yen if args.max_yen is not None else get_max_win5_yen()
         order = build_purchase_order(
             prediction_data=prediction_data,
             plan=args.plan,
             budget_yen=args.budget,
-            max_win5_yen=args.max_yen,
+            max_win5_yen=max_win5_yen,
         )
         result = execute_sokupat_order(
             order=order,
