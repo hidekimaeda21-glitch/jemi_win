@@ -1,9 +1,9 @@
 {
   "event_id": "20261213",
   "event_date": "2026-12-13",
-  "phase": "saturday_preview",
-  "generated_at_utc": "2026-12-18T12:28:20.421863+00:00",
-  "generated_at_jst": "2026-12-18 21:28 JST",
+  "phase": "friday_initial",
+  "generated_at_utc": "2026-12-18T15:10:52.015638+00:00",
+  "generated_at_jst": "2026-12-19 00:10 JST",
   "budget_yen": 3200,
   "expected_total_tickets": 6537225,
   "carry_over_in_yen": 0,
