@@ -14,7 +14,7 @@ const PACE_LANES: Array<{ key: RunnerData['running_style']; title: string; hint:
   { key: '追込', title: '追込', hint: '後方一気・ハイペース歓迎' },
 ]
 
-type SortKey = 'win_prob' | 'overlay' | 'win_odds' | 'win_conversion_index' | 'horse_no'
+type SortKey = 'win_prob' | 'ver21_score' | 'overlay' | 'win_odds' | 'win_conversion_index' | 'horse_no'
 
 export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) {
   const [selectedLegNo, setSelectedLegNo] = useState<number>(initialLegNo)
@@ -31,6 +31,9 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
     copy.sort((a, b) => {
       if (sortKey === 'win_odds' || sortKey === 'horse_no') {
         return a[sortKey] - b[sortKey]
+      }
+      if (sortKey === 'ver21_score') {
+        return (b.ver21?.final_score ?? 0) - (a.ver21?.final_score ?? 0)
       }
       return b[sortKey] - a[sortKey]
     })
@@ -79,7 +82,7 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
         ))}
       </div>
 
-      {/* Top Two-Column Analysis: Pace Map + SHAP Rationale */}
+      {/* Top Two-Column Analysis: Pace Map + SHAP & Ver.2.1 Breakdown */}
       <div className="detail-two-col">
         {/* Pace & Running Style Map */}
         <section className="panel">
@@ -95,8 +98,10 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
               </p>
             </div>
             <span className={`chaos-badge ${leg.chaos.rank}`}>
-              エントロピー H={leg.chaos.normalized_entropy.toFixed(2)} / 有効頭数{' '}
-              {leg.chaos.effective_contenders.toFixed(1)}
+              H={leg.chaos.normalized_entropy.toFixed(2)}
+              {leg.ver21_filter && leg.ver21_filter.race_chaos_deduction > 0
+                ? ` / 混戦減算 -${leg.ver21_filter.race_chaos_deduction.toFixed(1)}pt`
+                : ''}
             </span>
           </div>
 
@@ -150,7 +155,7 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
           </div>
         </section>
 
-        {/* SHAP Explanation Card */}
+        {/* Ver.2.1 100-point + SHAP Explanation Card */}
         <section className="panel">
           <div className="section-header">
             <div>
@@ -158,7 +163,7 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
                 <span className={`waku-chip waku-${Math.min(8, Math.max(1, focusedRunner.bracket))}`}>
                   {focusedRunner.horse_no}
                 </span>
-                {focusedRunner.horse_name} — SHAP 勝ち切り根拠分析
+                {focusedRunner.horse_name} — Ver.2.1（100点評価）＆SHAP根拠
               </h2>
               <p className="section-sub">
                 {focusedRunner.jockey_name} / 単勝 {formatOdds(focusedRunner.win_odds)}倍（
@@ -170,11 +175,54 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--brand-emerald)' }}>
                 AI勝率 {formatPct(focusedRunner.win_prob, 1)}
               </div>
-              <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
-                市場 {formatPct(focusedRunner.market_prob, 1)} / OV {formatOverlay(focusedRunner.overlay)}
-              </div>
+              {focusedRunner.ver21 && (
+                <div className="mono" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                  Ver.2.1: {focusedRunner.ver21.final_score.toFixed(1)}点 (素点 {focusedRunner.ver21.raw_score.toFixed(1)} / 減算 -{focusedRunner.ver21.chaos_deduction.toFixed(1)})
+                </div>
+              )}
             </div>
           </div>
+
+          {focusedRunner.ver21 && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(4, 1fr)',
+                gap: 8,
+                padding: '10px 12px',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 8,
+                marginBottom: 12,
+                fontSize: '0.75rem',
+              }}
+            >
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>絶対能力 /40</div>
+                <div className="mono" style={{ fontWeight: 800, color: 'var(--brand-emerald)' }}>
+                  {focusedRunner.ver21.ability.toFixed(1)}
+                </div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>勝ち切り /25</div>
+                <div className="mono" style={{ fontWeight: 800, color: 'var(--brand-emerald)' }}>
+                  {focusedRunner.ver21.win_repro.toFixed(1)}
+                </div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>コース物理 /20</div>
+                <div className="mono" style={{ fontWeight: 800, color: 'var(--brand-emerald)' }}>
+                  {focusedRunner.ver21.course_physics.toFixed(1)}
+                </div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>展開シナリオ /15</div>
+                <div className="mono" style={{ fontWeight: 800, color: 'var(--brand-emerald)' }}>
+                  {focusedRunner.ver21.pace_scenario.toFixed(1)}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="shap-group">
             <div>
@@ -261,9 +309,9 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
       <section className="panel">
         <div className="section-header">
           <div>
-            <h2 className="section-title">全出走馬 1着特化スコア一覧（クリックでSHAP根拠を表示）</h2>
+            <h2 className="section-title">全出走馬 Ver.2.1（オッズ非依存100点）＆AI1着スコア一覧</h2>
             <p className="section-sub">
-              「勝ち切り指数＝1着数÷3着内数」により善戦マン（2〜3着止まり）と勝ち切り馬を分離評価
+              絶対能力40＋勝ち切り再現性25＋コース物理20＋展開シナリオ15−混戦減算でオッズ非依存評価を可視化
             </p>
           </div>
 
@@ -271,6 +319,7 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
             {(
               [
                 ['win_prob', 'AI勝率順'],
+                ['ver21_score', 'Ver.2.1点順'],
                 ['overlay', 'オーバーレイ順'],
                 ['win_conversion_index', '勝ち切り指数順'],
                 ['win_odds', '人気順'],
@@ -295,16 +344,16 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
               <tr>
                 <th>馬番</th>
                 <th>馬名</th>
-                <th>性齢 / 斤量</th>
                 <th>騎手</th>
                 <th className="num">AI 1着勝率</th>
+                <th className="num">Ver.2.1総合</th>
+                <th className="num">能力/40</th>
+                <th className="num">勝切/25</th>
+                <th className="num">物理/20</th>
+                <th className="num">展開/15</th>
                 <th className="num">単勝オッズ</th>
-                <th className="num">市場支持率</th>
                 <th className="num">オーバーレイ</th>
-                <th className="num">勝ち切り指数</th>
-                <th className="num">騎手勝負度</th>
                 <th>脚質</th>
-                <th>主根拠 (SHAP)</th>
               </tr>
             </thead>
             <tbody>
@@ -328,27 +377,24 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
                       </span>
                     )}
                   </td>
-                  <td style={{ whiteSpace: 'nowrap', color: 'var(--ink-secondary)' }}>
-                    {r.sex}
-                    {r.age ?? '-'} / {r.burden_weight?.toFixed(1) ?? '-'}
-                  </td>
                   <td style={{ whiteSpace: 'nowrap' }}>{r.jockey_name}</td>
                   <td className="num" style={{ fontWeight: 700, color: 'var(--brand-emerald)' }}>
                     {formatPct(r.win_prob, 2)}
                   </td>
+                  <td className="num" style={{ fontWeight: 700 }}>
+                    {r.ver21 ? `${r.ver21.final_score.toFixed(1)}` : '—'}
+                  </td>
+                  <td className="num">{r.ver21 ? r.ver21.ability.toFixed(1) : '—'}</td>
+                  <td className="num">{r.ver21 ? r.ver21.win_repro.toFixed(1) : '—'}</td>
+                  <td className="num">{r.ver21 ? r.ver21.course_physics.toFixed(1) : '—'}</td>
+                  <td className="num">{r.ver21 ? r.ver21.pace_scenario.toFixed(1) : '—'}</td>
                   <td className="num">{formatOdds(r.win_odds)}</td>
-                  <td className="num">{formatPct(r.market_prob, 2)}</td>
                   <td className="num">
                     <span className={`ov-badge ${r.overlay >= 1.03 ? 'hot' : ''}`}>
                       {formatOverlay(r.overlay)}
                     </span>
                   </td>
-                  <td className="num">{formatPct(r.win_conversion_index, 1)}</td>
-                  <td className="num">{formatPct(r.jockey_win_conversion, 1)}</td>
                   <td>{r.running_style}</td>
-                  <td style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>
-                    {r.shap_positives[0]?.label ?? '-'}
-                  </td>
                 </tr>
               ))}
             </tbody>

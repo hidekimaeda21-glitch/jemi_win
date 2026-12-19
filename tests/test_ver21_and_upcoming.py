@@ -1,0 +1,658 @@
+"""Tests for WIN5 Ver.2.1 (100-point odds-free scoring + chaos filter) and netkeiba upcoming ingestion."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from jemi_win.data.netkeiba_upcoming import (
+    candidate_dates_for_phase,
+    parse_netkeiba_odds_json,
+    parse_netkeiba_shutuba,
+    parse_netkeiba_shutuba_past,
+    parse_netkeiba_win5_page,
+)
+from jemi_win.db import DatabaseRepository
+from jemi_win.features.win_features import build_win_feature_table
+from jemi_win.model.ver21_scoring import score_race_ver21
+from jemi_win.pipeline import run_scheduled_cycle
+
+
+def test_ver21_scoring_is_strictly_odds_free_and_bounded(synthetic_win5_dataset) -> None:
+    _, entries_df, past_df = synthetic_win5_dataset
+    feat_df = build_win_feature_table(entries_df, past_df)
+    one_race = feat_df[feat_df["race_id"] == feat_df["race_id"].iloc[0]].copy()
+
+    scored_orig, sum_orig = score_race_ver21(one_race)
+
+    # Corrupt ALL odds/market/popularity columns dramatically
+    mut = one_race.copy()
+    mut["win_odds"] = np.linspace(1.1, 300.0, len(mut))
+    mut["log_win_odds"] = np.log(mut["win_odds"])
+    mut["market_implied_prob"] = 1.0 / len(mut)
+    mut["popularity"] = np.arange(len(mut), 0, -1)
+
+    scored_mut, sum_mut = score_race_ver21(mut)
+
+    cols = [
+        "ver21_ability",
+        "ver21_win_repro",
+        "ver21_course_physics",
+        "ver21_pace_scenario",
+        "ver21_raw_score",
+        "ver21_chaos_deduction",
+        "ver21_final_score",
+        "ver21_win_prob",
+    ]
+    np.testing.assert_allclose(scored_orig[cols].to_numpy(), scored_mut[cols].to_numpy(), rtol=0, atol=1e-12)
+    assert sum_orig == sum_mut
+
+    # Axis bounds & exact softmax sum == 1.0
+    assert (scored_orig["ver21_ability"].between(0.0, 40.0)).all()
+    assert (scored_orig["ver21_win_repro"].between(0.0, 25.0)).all()
+    assert (scored_orig["ver21_course_physics"].between(0.0, 20.0)).all()
+    assert (scored_orig["ver21_pace_scenario"].between(0.0, 15.0)).all()
+    assert abs(float(scored_orig["ver21_win_prob"].sum()) - 1.0) < 1e-9
+
+
+def test_ver21_chaos_deduction_penalizes_handicap_crowded_races() -> None:
+    # Clear standout non-handicap 10-horse race vs evenly-matched 16-horse handicap soft-going race
+    standout = pd.DataFrame(
+        [
+            {
+                "horse_no": i + 1,
+                "horse_best_past_rating_z": 2.4 if i == 0 else -0.3,
+                "horse_win_rate_z": 2.2 if i == 0 else -0.3,
+                "horse_recent5_win_rate_z": 2.0 if i == 0 else -0.2,
+                "horse_last_finish_pct": 0.0 if i == 0 else 0.6,
+                "horse_win_conversion_index": 0.75 if i == 0 else 0.15,
+                "horse_win_conversion_z": 2.1 if i == 0 else -0.2,
+                "is_handicap": 0.0,
+                "is_soft_going": 0.0,
+                "field_size": 10.0,
+            }
+            for i in range(10)
+        ]
+    )
+    chaotic = pd.DataFrame(
+        [
+            {
+                "horse_no": i + 1,
+                "horse_best_past_rating_z": 0.1 if i < 4 else -0.1,
+                "horse_win_rate_z": 0.05,
+                "horse_recent5_win_rate_z": 0.0,
+                "horse_last_finish_pct": 0.4,
+                "horse_win_conversion_index": 0.30,
+                "horse_win_conversion_z": 0.0,
+                "is_handicap": 1.0,
+                "is_soft_going": 1.0,
+                "field_size": 16.0,
+            }
+            for i in range(16)
+        ]
+    )
+    _, s_standout = score_race_ver21(standout)
+    _, s_chaotic = score_race_ver21(chaotic)
+    assert s_standout.ver21_chaos_rank == "solid"
+    assert s_chaotic.ver21_chaos_rank == "chaotic"
+    assert s_chaotic.race_chaos_deduction > s_standout.race_chaos_deduction
+
+
+def test_candidate_dates_probes_chronologically_without_weekday_filter() -> None:
+    # Always starts from ref_date (today) regardless of phase or weekday (Sat/Sun/holiday)
+    for phase in ("friday_initial", "saturday_preview", "sunday_final"):
+        cands = candidate_dates_for_phase(phase, ref_date=date(2026, 12, 19))
+        assert cands[0] == date(2026, 12, 19)
+        assert cands[1] == date(2026, 12, 20)
+        assert cands[2] == date(2026, 12, 21)
+
+
+def test_discover_upcoming_handles_saturday_fallback_finished_and_holiday() -> None:
+    from jemi_win.data.netkeiba_upcoming import discover_upcoming_win5_netkeiba
+
+    def _make_html(d: date, kind: str) -> str:
+        # kind: "upcoming" | "finished" | "none"
+        title = f"WIN5対象レース | {d.year}年{d.month}月{d.day}日 レース情報(JRA) - netkeiba"
+        if kind == "none":
+            return f"<html><head><title>{title}</title></head><body>対象レースなし</body></html>"
+        page = "shutuba" if kind == "upcoming" else "result"
+        links = "".join(
+            f'<a href="/race/{page}.html?race_id={d.year}06050{i:02d}10">R{i}</a>'
+            for i in range(1, 6)
+        )
+        return f"<html><head><title>{title}</title></head><body>{links}</body></html>"
+
+    class _FakeResp:
+        def __init__(self, html: str) -> None:
+            self.status_code = 200
+            self.content = html.encode("utf-8")
+
+    class _FakeSess:
+        def __init__(self, pages: dict[str, str]) -> None:
+            self.pages = pages
+
+        def get(self, url: str, timeout: int = 15) -> _FakeResp:
+            ymd = url.split("date=")[-1]
+            return _FakeResp(self.pages.get(ymd, "<html></html>"))
+
+    # Case 1: Saturday 2026-12-19 has upcoming WIN5 -> MUST pick 20261219 (not 20261220)
+    sess_sat = _FakeSess(
+        {
+            "20261219": _make_html(date(2026, 12, 19), "upcoming"),
+            "20261220": _make_html(date(2026, 12, 20), "upcoming"),
+        }
+    )
+    ev1 = discover_upcoming_win5_netkeiba(phase="saturday_preview", ref_date=date(2026, 12, 19), session=sess_sat)
+    assert ev1 is not None and ev1["event_id"] == "20261219"
+
+    # Case 2: Saturday 2026-12-19 has NO WIN5 -> falls forward to Sunday 20261220
+    sess_sun = _FakeSess(
+        {
+            "20261219": _make_html(date(2026, 12, 19), "none"),
+            "20261220": _make_html(date(2026, 12, 20), "upcoming"),
+        }
+    )
+    ev2 = discover_upcoming_win5_netkeiba(phase="saturday_preview", ref_date=date(2026, 12, 19), session=sess_sun)
+    assert ev2 is not None and ev2["event_id"] == "20261220"
+
+    # Case 3: Saturday 2026-12-19 already finished (result.html) -> skips to 20261220
+    sess_fin = _FakeSess(
+        {
+            "20261219": _make_html(date(2026, 12, 19), "finished"),
+            "20261220": _make_html(date(2026, 12, 20), "upcoming"),
+        }
+    )
+    ev3 = discover_upcoming_win5_netkeiba(phase="saturday_preview", ref_date=date(2026, 12, 19), session=sess_fin)
+    assert ev3 is not None and ev3["event_id"] == "20261220"
+
+    # Case 4: National holiday Monday 2026-09-21 has upcoming WIN5 -> picks 20260921
+    sess_hol = _FakeSess(
+        {
+            "20260920": _make_html(date(2026, 9, 20), "finished"),
+            "20260921": _make_html(date(2026, 9, 21), "upcoming"),
+        }
+    )
+    ev4 = discover_upcoming_win5_netkeiba(phase="sunday_final", ref_date=date(2026, 9, 20), session=sess_hol)
+    assert ev4 is not None and ev4["event_id"] == "20260921"
+
+
+def test_parse_netkeiba_win5_shutuba_odds_and_past() -> None:
+    win5_html = """
+    <html><head><title>WIN5対象レース | 2026年12月20日 レース情報(JRA) - netkeiba</title></head>
+    <body>
+      <a href="/race/shutuba.html?race_id=202606050610">R1</a>
+      <a href="/race/shutuba.html?race_id=202609050610">R2</a>
+      <a href="/race/shutuba.html?race_id=202607040611">R3</a>
+      <a href="/race/shutuba.html?race_id=202606050611">R4</a>
+      <a href="/race/shutuba.html?race_id=202609050611">R5</a>
+    </body></html>
+    """
+    ev = parse_netkeiba_win5_page(win5_html, expected_date=date(2026, 12, 20))
+    assert ev is not None
+    assert ev["event_id"] == "20261220"
+    assert len(ev["race_ids"]) == 5
+
+    shutuba_html = """
+    <html><head><title>北総S(3勝クラス) 出馬表 | 2026年12月20日 中山10R</title></head>
+    <body>
+      <h1 class="RaceName">北総S</h1>
+      <div class="RaceData01">14:45発走 / ダ1800m 右 / 天候:晴 / 馬場:良</div>
+      <div class="RaceData02">5回 中山 6日目 サラ系3歳以上 3勝クラス 定量 2頭 本賞金:1870,750万円</div>
+      <table><tbody>
+        <tr class="HorseList">
+          <td class="Waku1 Txt_C">1</td>
+          <td class="Umaban1 Txt_C">1</td>
+          <td class="HorseInfo"><span class="HorseName"><a href="https://db.netkeiba.com/horse/2020104567">ヴァナルガンド</a></span></td>
+          <td class="Barei Txt_C">牡6</td>
+          <td class="Txt_C">58.0</td>
+          <td class="Jockey"><a href="https://db.netkeiba.com/jockey/result/recent/01161/">菊沢</a></td>
+          <td class="Trainer"><a href="https://db.netkeiba.com/trainer/result/recent/01001/">美浦 稲垣</a></td>
+          <td class="Weight">492(+2)</td>
+        </tr>
+        <tr class="HorseList"><td>1</td><td>ヴァナルガンド</td><td>37.4</td></tr>
+        <tr class="HorseList"></tr>
+      </tbody></table>
+    </body></html>
+    """
+    race, entries, draw_ok = parse_netkeiba_shutuba(shutuba_html, "202606050610", "2026-12-20")
+    assert draw_ok is True
+    assert len(entries) == 1
+    assert race["venue_name"] == "中山"
+    assert race["distance"] == 1800
+    assert race["surface"] == "ダート"
+    assert entries[0]["horse_id"] == "2020104567"
+    assert entries[0]["horse_weight"] == 492
+
+    od_status, od_map = parse_netkeiba_odds_json(
+        {"status": "middle", "data": {"odds": {"1": {"01": ["3.4", "0", "1"]}, "2": {"01": ["1.4", "1.9", "1"]}}}}
+    )
+    assert od_status == "middle"
+    assert od_map[1]["win_odds"] == 3.4
+    assert od_map[1]["place_odds_min"] == 1.4
+
+    past_html = """
+    <table><tbody><tr class="HorseList">
+      <td><a href="https://db.netkeiba.com/horse/2020104567">ヴァナルガンド</a></td>
+      <td class="Past">
+        <div class="Data01"><span>2026.10.17 東京</span><span class="Num">1</span></div>
+        <div class="Data02"><a href="#">伊勢佐木S</a></div>
+        <div class="Data05">ダ2100 2:11.2 | 良 | 14頭 8番 2人 58.0 490(+2)</div>
+      </td>
+    </tr></tbody></table>
+    """
+    past_map = parse_netkeiba_shutuba_past(past_html)
+    assert "2020104567" in past_map
+    assert past_map["2020104567"][0]["finish_pos"] == 1
+
+
+def test_run_cycle_saturday_preview_ingests_upcoming_and_updates_date(
+    synthetic_win5_dataset, tmp_path: Path, monkeypatch
+) -> None:
+    events_df, entries_df, _ = synthetic_win5_dataset
+    repo = DatabaseRepository(tmp_path / "cycle.db")
+
+    # Seed historical finished events into SQLite
+    for row in events_df.to_dict("records"):
+        repo.upsert_win5_event(row)
+    for rid, grp in entries_df.groupby("race_id", sort=False):
+        r0 = grp.iloc[0]
+        repo.upsert_race(
+            {
+                "race_id": str(rid),
+                "race_date": str(r0["race_date"]),
+                "venue_code": str(r0["venue_code"]),
+                "venue_name": str(r0["venue_name"]),
+                "race_no": int(r0["race_no"]),
+                "race_name": str(r0["race_name"]),
+                "grade": str(r0["grade"]),
+                "race_class_rank": int(r0["race_class_rank"]),
+                "weight_rule": str(r0["weight_rule"]),
+                "surface": str(r0["surface"]),
+                "distance": int(r0["distance"]),
+                "track_condition": str(r0["track_condition"]),
+                "prize_1st_man": float(r0["prize_1st_man"]),
+                "field_size": int(r0["field_size"]),
+            }
+        )
+        repo.upsert_entries(grp.to_dict("records"))
+        repo.upsert_win5_legs(
+            [
+                {
+                    "event_id": str(r0["event_id"]),
+                    "leg_no": int(r0["leg_no"]),
+                    "race_id": str(rid),
+                    "winner_horse_no": int(r0["leg_winner_horse_no"]),
+                }
+            ]
+        )
+
+    # Stub netkeiba upcoming ingest to insert a new upcoming 2026-12-20 event into SQLite
+    def fake_ingest_upcoming(repo, phase, target_date=None, fetch_past_races=True):
+        new_eid = "20261220"
+        new_date = "2026-12-20"
+        repo.upsert_win5_event({"event_id": new_eid, "event_date": new_date, "status": "upcoming"})
+        legs = []
+        for leg_no in range(1, 6):
+            rid = f"2026060506{9 + leg_no:02d}"
+            repo.upsert_race(
+                {
+                    "race_id": rid,
+                    "race_date": new_date,
+                    "venue_code": "06",
+                    "venue_name": "中山",
+                    "race_no": 9 + leg_no,
+                    "race_name": f"朝日杯週WIN{leg_no}",
+                    "grade": "G1" if leg_no == 5 else "OP",
+                    "race_class_rank": 10 if leg_no == 5 else 6,
+                    "surface": "芝",
+                    "distance": 1600,
+                    "field_size": 8,
+                }
+            )
+            repo.replace_race_entries(
+                rid,
+                [
+                    {
+                        "race_id": rid,
+                        "horse_no": h,
+                        "bracket": ((h - 1) // 2) + 1,
+                        "horse_id": f"2021{h:06d}",
+                        "horse_name": f"最新馬{leg_no}_{h}",
+                        "jockey_name": f"騎手{h}",
+                        "win_odds": round(2.2 + h * 1.8, 1),
+                        "popularity": h,
+                        "finish_pos": None,
+                        "finish_status": "UPCOMING",
+                    }
+                    for h in range(1, 9)
+                ],
+            )
+            legs.append({"event_id": new_eid, "leg_no": leg_no, "race_id": rid})
+        repo.upsert_win5_legs(legs)
+        return {
+            "source": "netkeiba",
+            "event_id": new_eid,
+            "event_date": new_date,
+            "phase": phase,
+            "races_ingested": 5,
+            "entries_ingested": 40,
+            "draw_confirmed": True,
+        }
+
+    monkeypatch.setattr("jemi_win.pipeline.ingest_upcoming_win5_netkeiba", fake_ingest_upcoming)
+    monkeypatch.setattr("jemi_win.pipeline.fetch_next_scheduled_win5", lambda: None)
+
+    summary = run_scheduled_cycle(
+        repo=repo,
+        phase="saturday_preview",
+        docs_data_dir=tmp_path / "docs_data",
+        budget_yen=3200,
+    )
+    assert summary["ingest_summary"] is not None
+    assert summary["target_event_id"] == "20261220"
+
+    pred = json.loads((tmp_path / "docs_data" / "win5_prediction.json").read_text(encoding="utf-8"))
+    assert pred["event_id"] == "20261220"
+    assert pred["event_date"] == "2026-12-20"
+    assert "Ver.2.1" in pred["scoring_system"]
+    assert "ver21" in pred["legs"][0]["runners"][0]
+    assert "ver21_filter" in pred["legs"][0]
+
+
+def test_parse_netkeiba_odds_json_with_meta_extracts_official_datetime() -> None:
+    from jemi_win.data.netkeiba_upcoming import parse_netkeiba_odds_json_with_meta
+
+    status, od_map, official_dt = parse_netkeiba_odds_json_with_meta(
+        {
+            "status": "middle",
+            "data": {
+                "official_datetime": "2026-12-19 22:05:37",
+                "odds": {"1": {"03": ["2.6", "0", "1"]}, "2": {"03": ["1.2", "1.5", "1"]}},
+            },
+        }
+    )
+    assert status == "middle"
+    assert official_dt == "2026-12-19 22:05:37"
+    assert od_map[3]["win_odds"] == 2.6
+    assert od_map[3]["popularity"] == 1
+
+
+def test_is_event_post_time_passed_boundary() -> None:
+    from datetime import datetime
+    from jemi_win.data.netkeiba_upcoming import JST, is_event_post_time_passed
+
+    # Day before -> False
+    assert is_event_post_time_passed("2026-12-20", "14:45", now_jst=datetime(2026, 12, 19, 22, 0, tzinfo=JST)) is False
+    # 1 minute before WIN1 post time -> False
+    assert is_event_post_time_passed("2026-12-20", "14:45", now_jst=datetime(2026, 12, 20, 14, 44, tzinfo=JST)) is False
+    # Exact WIN1 post time -> True
+    assert is_event_post_time_passed("2026-12-20", "14:45", now_jst=datetime(2026, 12, 20, 14, 45, tzinfo=JST)) is True
+    # After WIN1 post time -> True
+    assert is_event_post_time_passed("2026-12-20", "14:45", now_jst=datetime(2026, 12, 20, 16, 0, tzinfo=JST)) is True
+    # Next day -> True
+    assert is_event_post_time_passed("2026-12-20", "14:45", now_jst=datetime(2026, 12, 21, 9, 0, tzinfo=JST)) is True
+
+
+def test_ingest_upcoming_locks_already_started_and_finished_and_preserves_odds(tmp_path: Path) -> None:
+    from datetime import datetime
+    from jemi_win.data.netkeiba_upcoming import JST, ingest_upcoming_win5_netkeiba
+
+    win5_html = """
+    <html><head><title>WIN5対象レース | 2026年12月20日 レース情報(JRA) - netkeiba</title></head>
+    <body>
+      <a href="/race/shutuba.html?race_id=202606050610">R1</a>
+      <a href="/race/shutuba.html?race_id=202609050610">R2</a>
+      <a href="/race/shutuba.html?race_id=202607040611">R3</a>
+      <a href="/race/shutuba.html?race_id=202606050611">R4</a>
+      <a href="/race/shutuba.html?race_id=202609050611">R5</a>
+    </body></html>
+    """
+
+    def _shutuba(rid: str, post_hm: str) -> str:
+        return f"""
+        <html><head><title>テストS 出馬表</title></head>
+        <body>
+          <h1 class="RaceName">テストS_{rid[-2:]}</h1>
+          <div class="RaceData01">{post_hm}発走 / 芝1600m 右 / 天候:晴 / 馬場:良</div>
+          <div class="RaceData02">5回 中山 6日目 サラ系3歳以上 3勝クラス 定量 2頭 本賞金:1800万円</div>
+          <table><tbody>
+            <tr class="HorseList">
+              <td class="Waku1 Txt_C">1</td><td class="Umaban1 Txt_C">1</td>
+              <td class="HorseInfo"><span class="HorseName"><a href="https://db.netkeiba.com/horse/2020100001">馬A</a></span></td>
+              <td class="Barei Txt_C">牡4</td><td class="Txt_C">58.0</td>
+              <td class="Jockey"><a href="https://db.netkeiba.com/jockey/result/recent/01001/">騎手A</a></td>
+              <td class="Trainer"><a href="https://db.netkeiba.com/trainer/result/recent/01001/">美浦 厩舎A</a></td>
+              <td class="Weight">480(0)</td>
+            </tr>
+          </tbody></table>
+        </body></html>
+        """
+
+    class _Resp:
+        def __init__(self, text: str, status_code: int = 200) -> None:
+            self.status_code = status_code
+            self.text = text
+            self.content = text.encode("utf-8")
+
+        def raise_for_status(self) -> None:
+            if self.status_code >= 400:
+                raise RuntimeError(f"HTTP {self.status_code}")
+
+    class _FakeSess:
+        def __init__(self, odds_payload: dict) -> None:
+            self.odds_payload = odds_payload
+            self.odds_urls: list[str] = []
+
+        def get(self, url: str, timeout: int = 15) -> _Resp:
+            if "top/win5.html" in url:
+                return _Resp(win5_html)
+            if "api_get_jra_odds.html" in url:
+                self.odds_urls.append(url)
+                return _Resp(json.dumps(self.odds_payload))
+            if "shutuba.html" in url:
+                rid = url.split("race_id=")[-1]
+                return _Resp(_shutuba(rid, "14:45"))
+            return _Resp("<html></html>")
+
+    repo = DatabaseRepository(tmp_path / "lock_test.db")
+
+    # 1) Pre-post ingest succeeds with real odds (&action=init verified)
+    sess_pre = _FakeSess(
+        {
+            "status": "middle",
+            "data": {"official_datetime": "2026-12-20 13:30:00", "odds": {"1": {"01": ["3.5", "0", "1"]}}},
+        }
+    )
+    res_pre = ingest_upcoming_win5_netkeiba(
+        repo=repo,
+        phase="sunday_final",
+        target_date="2026-12-20",
+        fetch_past_races=False,
+        now_jst=datetime(2026, 12, 20, 13, 35, tzinfo=JST),
+        session=sess_pre,
+    )
+    assert res_pre is not None and res_pre["skipped"] is False
+    assert res_pre["first_post_time"] == "14:45"
+    assert all("action=init" in u for u in sess_pre.odds_urls)
+    assert repo.get_race_entry_odds("202606050610")[1]["win_odds"] == 3.5
+
+    # 2) Pre-post transient empty odds API must preserve stored 3.5 odds (not erase them)
+    sess_empty = _FakeSess({"status": "empty", "data": {}})
+    res_empty = ingest_upcoming_win5_netkeiba(
+        repo=repo,
+        phase="sunday_final",
+        target_date="2026-12-20",
+        fetch_past_races=False,
+        now_jst=datetime(2026, 12, 20, 13, 50, tzinfo=JST),
+        session=sess_empty,
+    )
+    assert res_empty is not None and res_empty["skipped"] is False
+    assert "cached" in res_empty["odds_statuses"]
+    assert repo.get_race_entry_odds("202606050610")[1]["win_odds"] == 3.5
+
+    # 3) Post-start (14:50 JST >= 14:45 JST) MUST lock and refuse to overwrite DB odds
+    sess_post = _FakeSess(
+        {
+            "status": "result",
+            "data": {"official_datetime": "2026-12-20 15:00:00", "odds": {"1": {"01": ["99.9", "0", "10"]}}},
+        }
+    )
+    res_post = ingest_upcoming_win5_netkeiba(
+        repo=repo,
+        phase="sunday_final",
+        target_date="2026-12-20",
+        fetch_past_races=False,
+        now_jst=datetime(2026, 12, 20, 14, 50, tzinfo=JST),
+        session=sess_post,
+    )
+    assert res_post is not None and res_post["skipped"] is True
+    assert res_post["skipped_reason"] == "already_started"
+    assert repo.get_race_entry_odds("202606050610")[1]["win_odds"] == 3.5
+
+
+def test_export_dashboard_bundle_locks_started_prediction_and_allows_new_event(
+    synthetic_win5_dataset, tmp_path: Path, monkeypatch
+) -> None:
+    from datetime import datetime
+    from jemi_win.data.netkeiba_upcoming import JST
+    from jemi_win.pipeline import export_dashboard_bundle, is_existing_prediction_locked
+
+    events_df, entries_df, _ = synthetic_win5_dataset
+    repo = DatabaseRepository(tmp_path / "export_lock.db")
+
+    for row in events_df.to_dict("records"):
+        repo.upsert_win5_event(row)
+    for rid, grp in entries_df.groupby("race_id", sort=False):
+        r0 = grp.iloc[0]
+        repo.upsert_race(
+            {
+                "race_id": str(rid),
+                "race_date": str(r0["race_date"]),
+                "venue_code": str(r0["venue_code"]),
+                "venue_name": str(r0["venue_name"]),
+                "race_no": int(r0["race_no"]),
+                "race_name": str(r0["race_name"]),
+                "grade": str(r0["grade"]),
+                "race_class_rank": int(r0["race_class_rank"]),
+                "weight_rule": str(r0["weight_rule"]),
+                "surface": str(r0["surface"]),
+                "distance": int(r0["distance"]),
+                "track_condition": str(r0["track_condition"]),
+                "prize_1st_man": float(r0["prize_1st_man"]),
+                "field_size": int(r0["field_size"]),
+            }
+        )
+        repo.upsert_entries(grp.to_dict("records"))
+        repo.upsert_win5_legs(
+            [
+                {
+                    "event_id": str(r0["event_id"]),
+                    "leg_no": int(r0["leg_no"]),
+                    "race_id": str(rid),
+                    "post_time": "14:45",
+                    "winner_horse_no": int(r0["leg_winner_horse_no"]),
+                }
+            ]
+        )
+
+    # Insert an upcoming event 20261220 with WIN1 post_time 14:45
+    repo.upsert_win5_event({"event_id": "20261220", "event_date": "2026-12-20", "status": "upcoming"})
+    legs = []
+    for leg_no in range(1, 6):
+        rid = f"2026060506{9 + leg_no:02d}"
+        repo.upsert_race(
+            {
+                "race_id": rid,
+                "race_date": "2026-12-20",
+                "venue_code": "06",
+                "venue_name": "中山",
+                "race_no": 9 + leg_no,
+                "race_name": f"テストWIN{leg_no}",
+                "grade": "OP",
+                "race_class_rank": 6,
+                "surface": "芝",
+                "distance": 1600,
+                "field_size": 8,
+            }
+        )
+        repo.replace_race_entries(
+            rid,
+            [
+                {
+                    "race_id": rid,
+                    "horse_no": h,
+                    "bracket": ((h - 1) // 2) + 1,
+                    "horse_id": f"2021{h:06d}",
+                    "horse_name": f"馬{leg_no}_{h}",
+                    "jockey_name": f"騎手{h}",
+                    "win_odds": round(2.0 + h * 1.5, 1),
+                    "popularity": h,
+                    "finish_pos": None,
+                    "finish_status": "UPCOMING",
+                }
+                for h in range(1, 9)
+            ],
+        )
+        legs.append({"event_id": "20261220", "leg_no": leg_no, "race_id": rid, "post_time": "14:45"})
+    repo.upsert_win5_legs(legs)
+
+    monkeypatch.setattr("jemi_win.pipeline.fetch_next_scheduled_win5", lambda: None)
+
+    out_dir = tmp_path / "docs_data"
+    # Pre-post export at 13:40 JST -> succeeds and writes first_leg_post_time
+    export_dashboard_bundle(
+        repo=repo,
+        docs_data_dir=out_dir,
+        phase="sunday_final",
+        event_id="20261220",
+        reports_dir=tmp_path / "reports",
+        now_jst=datetime(2026, 12, 20, 13, 40, tzinfo=JST),
+    )
+    pred_path = out_dir / "win5_prediction.json"
+    before_text = pred_path.read_text(encoding="utf-8")
+    before_json = json.loads(before_text)
+    assert before_json["first_leg_post_time"] == "14:45"
+    assert before_json["legs"][0]["post_time"] == "14:45"
+
+    # Mutate DB odds drastically, then run export AFTER WIN1 post time (15:00 JST)
+    repo.update_entry_odds("202606050610", [{"horse_no": 1, "win_odds": 88.8, "place_odds_min": None, "place_odds_max": None}])
+    export_dashboard_bundle(
+        repo=repo,
+        docs_data_dir=out_dir,
+        phase="sunday_final",
+        event_id="20261220",
+        reports_dir=tmp_path / "reports",
+        now_jst=datetime(2026, 12, 20, 15, 0, tzinfo=JST),
+    )
+    # File MUST be byte-for-byte preserved (no post-start overwrite!)
+    assert pred_path.read_text(encoding="utf-8") == before_text
+
+    # Transitioning to a brand-new event_id MUST NOT be blocked by the previous day's lock
+    locked_new, _ = is_existing_prediction_locked(
+        before_json,
+        target_event_id="20261227",
+        phase="friday_initial",
+        now_jst=datetime(2026, 12, 25, 18, 0, tzinfo=JST),
+    )
+    assert locked_new is False
+
+
+def test_web_cache_busting_and_workflow_pages_sync() -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    app_tsx = (repo_root / "web" / "src" / "App.tsx").read_text(encoding="utf-8")
+    assert "cache: 'no-store'" in app_tsx
+    assert "t=${cacheBustToken}" in app_tsx
+
+    web_html = (repo_root / "web" / "index.html").read_text(encoding="utf-8")
+    assert "no-cache, no-store, must-revalidate" in web_html
+
+    workflow_yml = (repo_root / ".github" / "workflows" / "win5_pipeline.yml").read_text(encoding="utf-8")
+    assert "30 0 * * 0" in workflow_yml
+    assert "30 3 * * 0" in workflow_yml
+    assert "40 4 * * 0" in workflow_yml
+    assert "pages/builds" in workflow_yml
+    assert "buy_sokupat_jemi_win.py" in workflow_yml

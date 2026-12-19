@@ -173,6 +173,34 @@ select {
   font-weight: 700;
 }
 
+.meta-refresh-btn {
+  border: 1px solid hsla(0, 0%, 100%, 0.28);
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.meta-refresh-btn:hover:not(:disabled) {
+  background: hsla(0, 0%, 100%, 0.22);
+}
+
+.meta-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@keyframes jemi-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: jemi-spin 0.9s linear infinite;
+}
+
 .tab-nav {
   display: flex;
   gap: 4px;

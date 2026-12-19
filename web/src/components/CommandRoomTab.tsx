@@ -251,9 +251,13 @@ export function CommandRoomTab({
                   {leg.venue_name} {leg.race_name}
                 </h2>
                 <div className="leg-race-meta">
+                  {leg.post_time ? `${leg.post_time}発走 / ` : ''}
                   {leg.surface}
                   {leg.distance}m / {leg.field_size}頭 / {leg.grade || '特別'}
                   {leg.is_handicap ? '・ハンデ' : ''}
+                  {leg.ver21_filter && leg.ver21_filter.race_chaos_deduction > 0
+                    ? ` / 混戦減算 -${leg.ver21_filter.race_chaos_deduction.toFixed(1)}pt`
+                    : ''}
                 </div>
                 <div className="leg-pick-bar">
                   <span className="leg-pick-count mono">
@@ -313,6 +317,11 @@ export function CommandRoomTab({
                         <span className="mono" style={{ fontWeight: 700, color: 'var(--brand-emerald)' }}>
                           AI {formatPct(r.win_prob, 1)}
                         </span>
+                        {r.ver21 && (
+                          <span className="mono" style={{ fontWeight: 700, color: 'var(--ink-primary)' }}>
+                            {r.ver21.final_score.toFixed(1)}点
+                          </span>
+                        )}
                         <span className="mono" style={{ color: 'var(--ink-secondary)' }}>
                           {formatOdds(r.win_odds)}倍
                         </span>

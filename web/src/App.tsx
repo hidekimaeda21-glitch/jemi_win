@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { CommandRoomTab } from './components/CommandRoomTab'
 import { RaceDetailTab } from './components/RaceDetailTab'
@@ -15,6 +15,22 @@ import type {
 
 const DEFAULT_BUDGET_YEN = 3200
 
+function fetchNoCacheJson<T>(url: string, cacheBustToken: number): Promise<T> {
+  const sep = url.includes('?') ? '&' : '?'
+  return fetch(`${url}${sep}t=${cacheBustToken}`, {
+    cache: 'no-store',
+    headers: {
+      'Cache-Control': 'no-cache',
+      Pragma: 'no-cache',
+    },
+  }).then((res) => {
+    if (!res.ok) {
+      throw new Error(`ダッシュボードJSONデータの読み込みに失敗しました (${url}: HTTP ${res.status})`)
+    }
+    return res.json() as Promise<T>
+  })
+}
+
 export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('command')
   const [detailLegNo, setDetailLegNo] = useState<number>(1)
@@ -22,6 +38,8 @@ export function App() {
   const [prediction, setPrediction] = useState<Win5PredictionData | null>(null)
   const [backtest, setBacktest] = useState<BacktestReportData | null>(null)
   const [liveData, setLiveData] = useState<LivePerformanceData | null>(null)
+  const [refreshSeq, setRefreshSeq] = useState<number>(0)
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   // Interactive Command Room State (Default 3,200 yen = 32 tickets)
@@ -34,34 +52,37 @@ export function App() {
     let cancelled = false
     async function loadAll() {
       try {
-        const [pRes, bRes, lRes] = await Promise.all([
-          fetch('./data/win5_prediction.json'),
-          fetch('./data/backtest_report.json'),
-          fetch('./data/live_performance.json'),
-        ])
-        if (!pRes.ok || !bRes.ok || !lRes.ok) {
-          throw new Error('ダッシュボードJSONデータの読み込みに失敗しました。')
-        }
+        const bust = Date.now()
         const [pJson, bJson, lJson] = await Promise.all([
-          pRes.json() as Promise<Win5PredictionData>,
-          bRes.json() as Promise<BacktestReportData>,
-          lRes.json() as Promise<LivePerformanceData>,
+          fetchNoCacheJson<Win5PredictionData>('./data/win5_prediction.json', bust),
+          fetchNoCacheJson<BacktestReportData>('./data/backtest_report.json', bust),
+          fetchNoCacheJson<LivePerformanceData>('./data/live_performance.json', bust),
         ])
         if (!cancelled) {
           setPrediction(pJson)
           setBacktest(bJson)
           setLiveData(lJson)
+          setErrorMsg(null)
         }
       } catch (err) {
         if (!cancelled) {
           setErrorMsg(err instanceof Error ? err.message : 'データ取得エラー')
         }
+      } finally {
+        if (!cancelled) {
+          setIsRefreshing(false)
+        }
       }
     }
-    loadAll()
+    void loadAll()
     return () => {
       cancelled = true
     }
+  }, [refreshSeq])
+
+  const handleRefresh = useCallback(() => {
+    setIsRefreshing(true)
+    setRefreshSeq((n) => n + 1)
   }, [])
 
   const handleToggleLock = (legNo: number, horseNo: number) => {
@@ -111,7 +132,13 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <Header activeTab={activeTab} onSelectTab={setActiveTab} prediction={prediction} />
+      <Header
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        prediction={prediction}
+        isRefreshing={isRefreshing}
+        onRefresh={handleRefresh}
+      />
 
       <main className="main-content">
         {errorMsg ? (
@@ -154,7 +181,9 @@ export function App() {
           ジェミWIN (jemi_win) — 1着特化LightGBM＋Benter多項ロジット校正＋動的計画法傾斜配分
         </span>
         <span className="mono">
-          最終生成: {prediction?.generated_at_jst ?? '—'} / 標準上限 3,200円 (1,000〜20,000円可変)
+          最終生成: {prediction?.generated_at_jst ?? '—'}
+          {prediction?.odds_updated_at_jst ? ` / オッズ: ${prediction.odds_updated_at_jst}` : ''} /
+          標準上限 3,200円 (1,000〜20,000円可変)
         </span>
       </footer>
     </div>

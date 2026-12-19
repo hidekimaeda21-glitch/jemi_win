@@ -4,8 +4,14 @@ on:
   schedule:
     # 金曜夕 17:30 JST (08:30 UTC): 枠順確定・初期予想
     - cron: '30 8 * * 5'
-    # 土曜夜 21:00 JST (12:00 UTC): 前日予想更新
+    # 土曜朝 09:30 JST (00:30 UTC): 土曜WIN5開催時の当日オッズ / 日曜前売り反映
+    - cron: '30 0 * * 6'
+    # 土曜夜 21:00 JST (12:00 UTC): 前日予想＆前売り実オッズ更新
     - cron: '0 12 * * 6'
+    # 日曜朝 09:30 JST (00:30 UTC): 当日朝オッズ反映
+    - cron: '30 0 * * 0'
+    # 日曜昼 12:30 JST (03:30 UTC): 当日昼オッズ更新（cron遅延への安全マージン）
+    - cron: '30 3 * * 0'
     # 日曜 13:40 JST (04:40 UTC): WIN1発走前の直前オッズ反映・最終フォーメーション確定
     - cron: '40 4 * * 0'
     # 日曜夜 21:30 JST (12:30 UTC): WIN5公式結果取得・実績＆シードDB更新
@@ -26,6 +32,11 @@ on:
         description: '標準予算上限（円）'
         required: false
         default: '3200'
+        type: string
+      target_date:
+        description: '対象開催日指定（任意 YYYY-MM-DD、空欄時は実行日基準で直近開催を自動取得）'
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -56,19 +67,25 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             PHASE="${{ github.event.inputs.phase }}"
             BUDGET="${{ github.event.inputs.budget_yen }}"
+            TARGET_DATE="${{ github.event.inputs.target_date }}"
           else
             case "${{ github.event.schedule }}" in
               "30 8 * * 5")  PHASE="friday_initial" ;;
+              "30 0 * * 6")  PHASE="saturday_preview" ;;
               "0 12 * * 6")  PHASE="saturday_preview" ;;
+              "30 0 * * 0")  PHASE="sunday_final" ;;
+              "30 3 * * 0")  PHASE="sunday_final" ;;
               "40 4 * * 0")  PHASE="sunday_final" ;;
               "30 12 * * 0") PHASE="sunday_result" ;;
               *)             PHASE="sunday_final" ;;
             esac
             BUDGET="3200"
+            TARGET_DATE=""
           fi
           echo "phase=${PHASE}" >> "$GITHUB_OUTPUT"
           echo "budget=${BUDGET}" >> "$GITHUB_OUTPUT"
-          echo "Resolved phase=${PHASE}, budget=${BUDGET}"
+          echo "target_date=${TARGET_DATE}" >> "$GITHUB_OUTPUT"
+          echo "Resolved phase=${PHASE}, budget=${BUDGET}, target_date=${TARGET_DATE:-auto}"
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -94,10 +111,11 @@ jobs:
 
       - name: Execute WIN5 automation cycle (${{ steps.meta.outputs.phase }})
         run: |
-          jemi-win --db data/jemi_win.db run-cycle \
-            --phase "${{ steps.meta.outputs.phase }}" \
-            --budget "${{ steps.meta.outputs.budget }}" \
-            --out-dir docs/data
+          ARGS=(--phase "${{ steps.meta.outputs.phase }}" --budget "${{ steps.meta.outputs.budget }}" --out-dir docs/data)
+          if [ -n "${{ steps.meta.outputs.target_date }}" ]; then
+            ARGS+=(--target-date "${{ steps.meta.outputs.target_date }}")
+          fi
+          jemi-win --db data/jemi_win.db run-cycle "${ARGS[@]}"
 
       - name: Dry-run safety verification (buy_sokupat_jemi_win.py)
         run: |
@@ -132,13 +150,38 @@ jobs:
           fi
 
       - name: Commit & push updated docs/ (GitHub Pages)
+        id: push_docs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ data/reports/
+          git add -A docs/ data/reports/
           if git diff --cached --quiet; then
             echo "No changes to commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore(win5): update ${{ steps.meta.outputs.phase }} prediction & dashboard"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Trigger & verify GitHub Pages deployment
+        if: steps.push_docs.outputs.pushed == 'true'
+        run: |
+          echo "Requesting GitHub Pages rebuild for ${GITHUB_REPOSITORY}..."
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build already queued or managed by branch auto-deploy."
+          EXPECTED_TS=$(python3 -c "import json; d=json.load(open('docs/data/win5_prediction.json')); print(d.get('generated_at_utc',''))")
+          EXPECTED_DATE=$(python3 -c "import json; d=json.load(open('docs/data/win5_prediction.json')); print(d.get('event_date',''))")
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          LIVE_URL="https://${OWNER}.github.io/${REPO}/data/win5_prediction.json"
+          echo "Verifying live Pages JSON ($LIVE_URL) expects event_date=${EXPECTED_DATE} generated_at_utc=${EXPECTED_TS}..."
+          for i in 1 2 3 4 5 6; do
+            sleep 10
+            LIVE_META=$(curl -fsSL -H "Cache-Control: no-cache" "${LIVE_URL}?t=$(date +%s)" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('event_date',''), d.get('generated_at_utc',''))" 2>/dev/null || true)
+            echo "Attempt $i live Pages: ${LIVE_META:-unavailable}"
+            if [ "$LIVE_META" = "${EXPECTED_DATE} ${EXPECTED_TS}" ]; then
+              echo "GitHub Pages live deployment verified!"
+              exit 0
+            fi
+          done
+          echo "Pages CDN propagation is still in progress; docs/ has been pushed to main."

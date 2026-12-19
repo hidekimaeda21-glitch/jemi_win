@@ -478,6 +478,53 @@ class DatabaseRepository:
             rows = conn.execute("SELECT event_id FROM win5_events").fetchall()
         return {r["event_id"] for r in rows}
 
+    def get_event_status(self, event_id: str) -> str | None:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT status FROM win5_events WHERE event_id = ?",
+                (event_id,),
+            ).fetchone()
+        return str(row["status"]) if row else None
+
+    def get_event_first_post_time(self, event_id: str) -> str | None:
+        """Return WIN1 (leg_no=1) post_time (HH:MM) for an event if stored in DB."""
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT post_time FROM win5_legs WHERE event_id = ? AND leg_no = 1",
+                (event_id,),
+            ).fetchone()
+        if not row or not row["post_time"]:
+            return None
+        return str(row["post_time"]).strip() or None
+
+    def get_race_entry_odds(self, race_id: str) -> dict[int, dict[str, Any]]:
+        """Return existing stored odds by horse_no so failed/empty fetches never erase real odds."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT horse_no, win_odds, place_odds_min, place_odds_max, popularity
+                FROM entries
+                WHERE race_id = ?
+                """,
+                (race_id,),
+            ).fetchall()
+        out: dict[int, dict[str, Any]] = {}
+        for r in rows:
+            if r["win_odds"] is not None:
+                out[int(r["horse_no"])] = {
+                    "win_odds": float(r["win_odds"]),
+                    "place_odds_min": float(r["place_odds_min"]) if r["place_odds_min"] is not None else None,
+                    "place_odds_max": float(r["place_odds_max"]) if r["place_odds_max"] is not None else None,
+                    "popularity": int(r["popularity"]) if r["popularity"] is not None else None,
+                }
+        return out
+
+    def replace_race_entries(self, race_id: str, entries: Iterable[dict[str, Any]]) -> None:
+        """Replace all entries for an upcoming race cleanly (prevents pre-draw vs post-draw collisions)."""
+        with self.connect() as conn:
+            conn.execute("DELETE FROM entries WHERE race_id = ?", (race_id,))
+        self.upsert_entries(entries)
+
     def get_existing_race_ids(self) -> set[str]:
         with self.connect() as conn:
             rows = conn.execute("SELECT race_id FROM races").fetchall()
@@ -496,22 +543,33 @@ class DatabaseRepository:
             rows = conn.execute(sql).fetchall()
         return [(r["horse_id"], r["horse_cname"]) for r in rows]
 
-    def load_win5_dataset(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-        """Load (events_df, entries_with_races_df, horse_past_races_df) for modeling & backtesting."""
+    def load_win5_dataset(
+        self,
+        include_upcoming: bool = False,
+    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+        """Load (events_df, entries_with_races_df, horse_past_races_df) for modeling & prediction.
+
+        When `include_upcoming=False` (default for walk-forward backtesting), only
+        `status = 'finished'` events are loaded. When `include_upcoming=True`, both
+        historical finished events and upcoming WIN5 events are returned.
+        """
+        status_clause = "" if include_upcoming else "WHERE status = 'finished'"
+        ev_status_clause = "" if include_upcoming else "WHERE ev.status = 'finished'"
         with self.connect() as conn:
             events_df = pd.read_sql_query(
-                """
+                f"""
                 SELECT * FROM win5_events
-                WHERE status = 'finished'
+                {status_clause}
                 ORDER BY event_date ASC, event_id ASC
                 """,
                 conn,
             )
             entries_df = pd.read_sql_query(
-                """
+                f"""
                 SELECT
                     l.event_id,
                     ev.event_date,
+                    ev.status AS event_status,
                     l.leg_no,
                     l.post_time,
                     l.winner_horse_no AS leg_winner_horse_no,
@@ -561,7 +619,7 @@ class DatabaseRepository:
                 JOIN win5_events ev ON ev.event_id = l.event_id
                 JOIN races r ON r.race_id = l.race_id
                 JOIN entries e ON e.race_id = r.race_id
-                WHERE ev.status = 'finished'
+                {ev_status_clause}
                 ORDER BY ev.event_date ASC, l.event_id ASC, l.leg_no ASC, e.horse_no ASC
                 """,
                 conn,
