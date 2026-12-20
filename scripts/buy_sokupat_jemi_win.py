@@ -114,20 +114,27 @@ MAX_WIN5_YEN: int = int(os.environ.get("MAX_WIN5_YEN") or DEFAULT_MAX_WIN5_YEN)
 SOKUPAT_URL: str = "https://www.ipat.jra.go.jp/"
 
 SOKUPAT_SELECTORS: dict[str, Any] = {
-    # --- 1. ログイン画面（ステップ1: INET-ID） ---
+    # --- 1. ログイン画面（ステップ1: INET-ID / 実画面: <p class="button"><a href="#" OnClick="javascript:send();return false;" title="ログイン">&nbsp;</a></p>） ---
     "inet_id_input": [
         "input[name='inetid']",
         "#inetid",
         "input[placeholder*='INET']",
     ],
     "inet_login_button": [
+        "a[title='ログイン']",
+        "p.button a[onclick*='send']",
+        "a[onclick*='send']",
+        "a[href*='ToLogin']",
         "a[onclick*='ToLogin']",
+        "input[type='submit'][value*='ログイン']",
+        "input[type='button'][value*='ログイン']",
+        "input[type='image'][alt*='ログイン']",
+        "img[alt*='ログイン']",
         "button:has-text('ログイン')",
         "a:has-text('ログイン')",
-        "input[type='submit'][value*='ログイン']",
         "input[type='submit']",
     ],
-    # --- 2. ログイン画面（ステップ2: 加入者番号・暗証番号・P-ARS番号） ---
+    # --- 2. ログイン画面（ステップ2: 加入者番号・暗証番号・P-ARS番号 / 実画面: <A HREF="#" onClick="JavaScript:ToModernMenu();return false;" TITLE="ネット投票メニューへ">&nbsp;</A>） ---
     "subscriber_no_input": [
         "input[name='i']",
         "#i",
@@ -144,7 +151,15 @@ SOKUPAT_SELECTORS: dict[str, Any] = {
         "input[name='pars_no']",
     ],
     "auth_submit_button": [
+        "a[title='ネット投票メニューへ']",
+        "a[onclick*='ToModernMenu']",
         "a[onclick*='Login']",
+        "a[title*='メニュー']",
+        "a[title*='ログイン']",
+        "input[type='submit'][value*='メニュー']",
+        "input[type='button'][value*='メニュー']",
+        "input[type='image'][alt*='メニュー']",
+        "img[alt*='ネット投票メニュー']",
         "button:has-text('ネット投票メニューへ')",
         "a:has-text('ネット投票メニューへ')",
         "button:has-text('ログイン')",
@@ -152,24 +167,30 @@ SOKUPAT_SELECTORS: dict[str, Any] = {
     ],
     # --- 3. お知らせダイアログ（表示された場合のみ閉じる） ---
     "notice_dismiss_button": [
+        "button.btn-ok",
+        ".modal button:has-text('OK')",
         "button:has-text('OK')",
         "a:has-text('OK')",
         "button:has-text('閉じる')",
     ],
-    # --- 4. トップメニュー → WIN5 → 完全セレクト ---
+    # --- 4. トップメニュー → WIN5 → 完全セレクト（実画面: AngularJS ui-sref="win5home" / ui-sref="win5all"） ---
     "win5_menu_button": [
+        "button[ui-sref='win5home']",
+        "button:has(img[alt='WIN5'])",
+        "button.btn-win5",
         "button:has-text('WIN5')",
         "a:has-text('WIN5')",
         "img[alt*='WIN5']",
         "[ng-click*='win5']",
     ],
     "win5_kanzen_select_button": [
-        "button:has-text('完全セレクト')",
+        "a[ui-sref='win5all']",
         "a:has-text('完全セレクト')",
+        "button:has-text('完全セレクト')",
         "label:has-text('完全セレクト')",
         "[ng-click*='kanzen']",
     ],
-    # --- 5. WIN1〜WIN5 レースタブ & 馬番チェックボックス（{leg_no}=1..5, {horse_no}=1..18） ---
+    # --- 5. WIN1〜WIN5 レースタブ & 馬番ボタン／チェックボックス（{leg_no}=1..5, {horse_no}=1..18） ---
     "win5_leg_tab_templates": [
         "button:has-text('{leg_no}レース目')",
         "a:has-text('{leg_no}レース目')",
@@ -177,6 +198,8 @@ SOKUPAT_SELECTORS: dict[str, Any] = {
         "[data-win5-leg='{leg_no}']",
     ],
     "win5_horse_checkbox_templates": [
+        ".win5-race-list > .race:nth-of-type({leg_no}) button.btn-win5:text-is('{horse_no}')",
+        ".win5-race-list .race:nth-of-type({leg_no}) button[role='checkbox']:text-is('{horse_no}')",
         "[data-win5-leg='{leg_no}'] input[type='checkbox'][value='{horse_no}']",
         "input[name='win5_{leg_no}'][value='{horse_no}']",
         "label[for='win5_leg{leg_no}_horse{horse_no}']",
@@ -189,15 +212,28 @@ SOKUPAT_SELECTORS: dict[str, Any] = {
         "a:has-text('次のレース')",
         "button:has-text('次へ')",
     ],
-    # --- 6. 確認画面遷移 & 合計金額入力 & 最終購入確定 ---
+    # --- 6. 1点あたり金額（100円単位: "1"＝100円）・セット・購入予定リスト（確認画面）遷移 ---
+    "win5_unit_amount_input": [
+        "#win5-all-amount",
+        "input[ng-model='vm.cUnit']",
+    ],
+    "win5_set_button": [
+        "button[ng-click*='setBetList']",
+        "button.btn-set",
+        "button:has-text('セット')",
+    ],
     "win5_confirm_transition_button": [
+        "button[ng-click*='onShowBetList']",
         "button:has-text('入力終了')",
         "button:has-text('投票内容確認')",
         "button:has-text('確認画面へ')",
-        "button:has-text('セット')",
         "a:has-text('入力終了')",
     ],
+    # --- 7. 購入予定リスト確認画面: 合計金額入力 & 最終購入確定 ---
     "confirm_amount_input": [
+        "input[ng-model='vm.cAmountTotal']",
+        "input.form-control.total",
+        "input.total",
         "input[name='sum']",
         "input[ng-model*='amount']",
         "input[placeholder*='合計金額']",
@@ -205,13 +241,15 @@ SOKUPAT_SELECTORS: dict[str, Any] = {
         "input[type='tel']",
     ],
     "final_purchase_button": [
-        "button:has-text('投票する')",
+        "button[ng-click*='clickPurchase']",
         "button:has-text('購入する')",
+        "button:has-text('投票する')",
         "button:has-text('投票確定')",
         "a:has-text('投票する')",
         "input[type='submit'][value*='投票']",
     ],
     "final_confirm_dialog_ok": [
+        "button.btn-ok",
         ".modal button:has-text('OK')",
         "button:has-text('OK')",
         "button:has-text('はい')",
@@ -244,9 +282,15 @@ class VotingHoursClosedError(RuntimeError):
 class SokupatBrowserError(RuntimeError):
     """Raised when Playwright automation encounters missing selectors or runtime errors."""
 
-    def __init__(self, message: str, screenshot_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        screenshot_path: Path | None = None,
+        html_path: Path | None = None,
+    ) -> None:
         super().__init__(message)
         self.screenshot_path = screenshot_path
+        self.html_path = html_path
 
 
 @dataclass(frozen=True)
@@ -453,27 +497,56 @@ def _load_sync_playwright() -> Any:
     return sync_playwright
 
 
+def _save_debug_artifacts(
+    page: Any,
+    debug_dir: Path,
+    event_id: str,
+    step_name: str,
+) -> tuple[Path | None, Path | None]:
+    """Save BOTH full-page screenshot (.png) and rendered DOM HTML (.html) on error.
+
+    Screenshot and HTML capture run independently so even if one fails, the other
+    is still persisted under `data/sokupat_debug/` for immediate selector diagnosis.
+    """
+    shot_path: Path | None = None
+    html_path: Path | None = None
+    try:
+        debug_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        safe_step = re.sub(r"[^a-zA-Z0-9_\-]+", "_", step_name)[:40]
+        base = debug_dir / f"sokupat_err_{event_id}_{safe_step}_{ts}"
+    except Exception:
+        return None, None
+
+    try:
+        png_target = base.with_suffix(".png")
+        page.screenshot(path=str(png_target), full_page=True)
+        shot_path = png_target
+    except Exception:
+        shot_path = None
+
+    try:
+        html_target = base.with_suffix(".html")
+        cur_url = str(getattr(page, "url", "") or "")
+        raw_html = str(page.content())
+        header = f"<!-- jemi_win debug snapshot | step={step_name} | url={cur_url} | utc={ts} -->\n"
+        html_target.write_text(header + raw_html, encoding="utf-8")
+        html_path = html_target
+    except Exception:
+        html_path = None
+
+    return shot_path, html_path
+
+
 def _save_debug_screenshot(
     page: Any,
     debug_dir: Path,
     event_id: str,
     step_name: str,
 ) -> Path | None:
-    """Save full-page screenshot (and HTML snapshot) to `data/sokupat_debug/` on error."""
-    try:
-        debug_dir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        safe_step = re.sub(r"[^a-zA-Z0-9_\-]+", "_", step_name)[:40]
-        shot_path = debug_dir / f"sokupat_err_{event_id}_{safe_step}_{ts}.png"
-        page.screenshot(path=str(shot_path), full_page=True)
-        try:
-            html_path = shot_path.with_suffix(".html")
-            html_path.write_text(str(page.content()), encoding="utf-8")
-        except Exception:
-            pass
-        return shot_path
-    except Exception:
-        return None
+    """Backwards-compatible wrapper returning the screenshot path while also saving HTML."""
+    shot_path, _ = _save_debug_artifacts(page, debug_dir, event_id, step_name)
+    return shot_path
 
 
 def _check_outside_voting_hours(page: Any) -> str | None:
@@ -497,11 +570,13 @@ def _find_first_visible(
     timeout_ms: int = 4000,
 ) -> Any | None:
     """Try candidate selectors in priority order and return the first visible locator."""
-    per_sel_timeout = max(300, timeout_ms // max(1, len(selectors)))
-    for sel in selectors:
+    n = max(1, len(selectors))
+    first_timeout = min(2500, max(500, timeout_ms // 3)) if n > 1 else max(300, timeout_ms)
+    rest_timeout = max(300, max(0, timeout_ms - first_timeout) // max(1, n - 1)) if n > 1 else first_timeout
+    for idx, sel in enumerate(selectors):
         try:
             loc = page.locator(sel).first
-            loc.wait_for(state="visible", timeout=per_sel_timeout)
+            loc.wait_for(state="visible", timeout=first_timeout if idx == 0 else rest_timeout)
             return loc
         except Exception:
             continue
@@ -513,12 +588,27 @@ def _fill_required(
     selector_key: str,
     value: str,
     timeout_ms: int = 6000,
-) -> None:
+) -> Any:
     selectors = SOKUPAT_SELECTORS[selector_key]
     loc = _find_first_visible(page, selectors, timeout_ms=timeout_ms)
     if loc is None:
         raise RuntimeError(f"入力欄が見つかりません ({selector_key}): {selectors}")
     loc.fill(value)
+    return loc
+
+
+def _fill_optional(
+    page: Any,
+    selector_key: str,
+    value: str,
+    timeout_ms: int = 1200,
+) -> bool:
+    selectors = SOKUPAT_SELECTORS[selector_key]
+    loc = _find_first_visible(page, selectors, timeout_ms=timeout_ms)
+    if loc is None:
+        return False
+    loc.fill(value)
+    return True
 
 
 def _click_required(
@@ -531,6 +621,24 @@ def _click_required(
     if loc is None:
         raise RuntimeError(f"ボタン／要素が見つかりません ({selector_key}): {selectors}")
     loc.click()
+
+
+def _click_or_press_enter(
+    page: Any,
+    selector_key: str,
+    fallback_input_loc: Any | None = None,
+    timeout_ms: int = 6000,
+) -> str:
+    """Click the first matching submit button, or fall back to pressing Enter on the input."""
+    selectors = SOKUPAT_SELECTORS[selector_key]
+    loc = _find_first_visible(page, selectors, timeout_ms=timeout_ms)
+    if loc is not None:
+        loc.click()
+        return "click"
+    if fallback_input_loc is not None and hasattr(fallback_input_loc, "press"):
+        fallback_input_loc.press("Enter")
+        return "enter"
+    raise RuntimeError(f"ボタン／要素が見つかりません ({selector_key}): {selectors}")
 
 
 def _click_optional(page: Any, selector_key: str, timeout_ms: int = 1200) -> bool:
@@ -564,8 +672,8 @@ def run_sokupat_browser(
     """Execute 即PAT Chromium automation for WIN5「完全セレクト」in preview or live mode.
 
     - Preview mode (`preview_browser=True`):
-        Logs in -> WIN5 -> 完全セレクト -> checks WIN1..WIN5 horses -> transitions to
-        confirmation screen -> fills total amount -> pauses WITHOUT clicking the final
+        Logs in -> WIN5 -> 完全セレクト -> checks WIN1..WIN5 horses -> sets 100-yen unit ->
+        transitions to confirmation screen -> pauses WITHOUT clicking the final
         purchase button and WITHOUT recording the duplicate-purchase lock.
     - Live mode (`preview_browser=False`):
         Same flow up to confirmation screen -> enters total amount (`order.cost_yen`) ->
@@ -574,8 +682,8 @@ def run_sokupat_browser(
     - Outside voting hours:
         Raises `VotingHoursClosedError` without writing any lock.
     - Any missing selector or Playwright error:
-        Saves debug screenshot to `debug_dir` without writing lock, then raises
-        `SokupatBrowserError`.
+        Saves BOTH debug screenshot (.png) and DOM HTML (.html) to `debug_dir`
+        without writing lock, then raises `SokupatBrowserError`.
     """
     sync_playwright = _load_sync_playwright()
     step = "init"
@@ -589,7 +697,7 @@ def run_sokupat_browser(
         page.set_default_timeout(timeout_ms)
 
         try:
-            # 1. 即PATトップへ遷移 & INET-ID ログイン
+            # 1. 即PATトップへ遷移 & INET-ID ログイン（ボタン未一致時は Enter 送信フォールバック）
             step = "open_login"
             page.goto(SOKUPAT_URL, wait_until="domcontentloaded")
             closed_kw = _check_outside_voting_hours(page)
@@ -597,16 +705,24 @@ def run_sokupat_browser(
                 raise VotingHoursClosedError(f"即PAT投票受付時間外を検知しました（検知語: {closed_kw}）")
 
             step = "login_inet_id"
-            _fill_required(page, "inet_id_input", credentials["SOKUPAT_INET_ID"], timeout_ms=timeout_ms)
-            _click_required(page, "inet_login_button", timeout_ms=timeout_ms)
+            inet_loc = _fill_required(
+                page, "inet_id_input", credentials["SOKUPAT_INET_ID"], timeout_ms=timeout_ms
+            )
+            _click_or_press_enter(
+                page, "inet_login_button", fallback_input_loc=inet_loc, timeout_ms=timeout_ms
+            )
             page.wait_for_load_state("domcontentloaded")
 
-            # 2. 加入者番号・暗証番号・P-ARS番号 認証
+            # 2. 加入者番号・暗証番号・P-ARS番号 認証（ボタン未一致時は Enter 送信フォールバック）
             step = "login_credentials"
             _fill_required(page, "subscriber_no_input", credentials["SOKUPAT_SUBSCRIBER_NO"], timeout_ms=timeout_ms)
             _fill_required(page, "pin_input", credentials["SOKUPAT_PIN"], timeout_ms=timeout_ms)
-            _fill_required(page, "pars_no_input", credentials["SOKUPAT_PARS_NO"], timeout_ms=timeout_ms)
-            _click_required(page, "auth_submit_button", timeout_ms=timeout_ms)
+            pars_loc = _fill_required(
+                page, "pars_no_input", credentials["SOKUPAT_PARS_NO"], timeout_ms=timeout_ms
+            )
+            _click_or_press_enter(
+                page, "auth_submit_button", fallback_input_loc=pars_loc, timeout_ms=timeout_ms
+            )
             page.wait_for_load_state("domcontentloaded")
 
             # お知らせダイアログがあれば閉じる
@@ -629,14 +745,14 @@ def run_sokupat_browser(
             _click_required(page, "win5_kanzen_select_button", timeout_ms=timeout_ms)
             page.wait_for_load_state("domcontentloaded")
 
-            # 4. WIN1〜WIN5 の各レースで推奨馬番をチェック
+            # 4. WIN1〜WIN5 の各レースで推奨馬番を選択
             for leg_no, horse_nos in enumerate(order.picks_per_leg, start=1):
                 step = f"select_win{leg_no}"
                 tab_sels = [
                     tpl.format(leg_no=leg_no)
                     for tpl in SOKUPAT_SELECTORS["win5_leg_tab_templates"]
                 ]
-                tab_loc = _find_first_visible(page, tab_sels, timeout_ms=2000)
+                tab_loc = _find_first_visible(page, tab_sels, timeout_ms=1200)
                 if tab_loc is not None:
                     tab_loc.click()
 
@@ -653,9 +769,13 @@ def run_sokupat_browser(
                     h_loc.click()
 
                 if leg_no < WIN5_NUM_LEGS:
-                    _click_optional(page, "win5_leg_next_button", timeout_ms=1000)
+                    _click_optional(page, "win5_leg_next_button", timeout_ms=800)
 
-            # 5. 確認画面へ遷移
+            # 5. 1点あたり金額入力（100円単位の "1"）→ セット → 購入予定リスト（確認画面）へ遷移
+            step = "set_and_goto_confirmation"
+            _fill_optional(page, "win5_unit_amount_input", "1", timeout_ms=1500)
+            _click_optional(page, "win5_set_button", timeout_ms=2000)
+
             step = "goto_confirmation"
             _click_required(page, "win5_confirm_transition_button", timeout_ms=timeout_ms)
             page.wait_for_load_state("domcontentloaded")
@@ -676,6 +796,7 @@ def run_sokupat_browser(
                     "submitted": False,
                     "lock_recorded": False,
                     "screenshot_path": None,
+                    "html_path": None,
                 }
 
             # 7. LIVE実発注モード：合計金額入力 → 最終確定ボタン確認 → 直前でロック記録 → 確定クリック
@@ -706,17 +827,23 @@ def run_sokupat_browser(
                 "submitted": submitted,
                 "lock_recorded": lock_recorded,
                 "screenshot_path": None,
+                "html_path": None,
             }
 
         except VotingHoursClosedError:
             # 受付時間外はロックを記録せず安全停止
             raise
         except Exception as exc:
-            shot = _save_debug_screenshot(page, debug_dir, order.event_id, step)
+            shot, html_dump = _save_debug_artifacts(page, debug_dir, order.event_id, step)
+            suffix = ""
+            if shot:
+                suffix += f" [screenshot: {shot}]"
+            if html_dump:
+                suffix += f" [html: {html_dump}]"
             raise SokupatBrowserError(
-                f"即PATブラウザ操作中にエラー発生 (step={step}): {exc}"
-                + (f" [screenshot: {shot}]" if shot else ""),
+                f"即PATブラウザ操作中にエラー発生 (step={step}): {exc}{suffix}",
                 screenshot_path=shot,
+                html_path=html_dump,
             ) from exc
         finally:
             try:

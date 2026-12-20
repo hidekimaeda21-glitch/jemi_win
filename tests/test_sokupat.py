@@ -81,6 +81,9 @@ class FakeLocator:
             self._page.on_click_hook(self._selector)
         self._page.events.append(("click", self._selector, None))
 
+    def press(self, key: str) -> None:
+        self._page.events.append(("press", self._selector, key))
+
 
 class FakePage:
     """Playwright Page stub simulating 即PAT navigation, text, and screenshot capture."""
@@ -90,10 +93,13 @@ class FakePage:
         body_text: str = "即PAT ネット投票メニュー WIN5 完全セレクト",
         missing_selectors: set[str] | None = None,
         on_click_hook: Any = None,
+        fail_screenshot: bool = False,
     ) -> None:
+        self.url = sokupat.SOKUPAT_URL
         self.body_text = body_text
         self.missing_selectors = missing_selectors or set()
         self.on_click_hook = on_click_hook
+        self.fail_screenshot = fail_screenshot
         self.only_first_candidates = False
         self.allowed_selectors: set[str] = set()
         self.events: list[tuple[str, str, Any]] = []
@@ -104,6 +110,7 @@ class FakePage:
         self.default_timeout = ms
 
     def goto(self, url: str, wait_until: str = "domcontentloaded") -> None:
+        self.url = url
         self.events.append(("goto", url, wait_until))
 
     def wait_for_load_state(self, state: str = "domcontentloaded") -> None:
@@ -119,6 +126,8 @@ class FakePage:
         return FakeLocator(self, selector)
 
     def screenshot(self, path: str, full_page: bool = True) -> None:
+        if self.fail_screenshot:
+            raise RuntimeError("simulated screenshot failure")
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(b"\x89PNG\r\n\x1a\nFAKE_SCREENSHOT")
@@ -644,5 +653,128 @@ def test_windows_batch_files_are_cp932_crlf_and_syntax_safe() -> None:
                     )
 
         assert block_depth == 0, f"{bat.name}: unclosed parenthesized block (depth={block_depth})"
+
+
+def test_real_jra_ipat_selectors_match_live_html_structures() -> None:
+    from bs4 import BeautifulSoup
+
+    step1_html = """
+    <form name="FORM1" onsubmit="javascript:return fSend()">
+      <input type="text" name="inetid" size="30" maxlength="12" value="">
+      <p class="button"><a href="#" OnClick="javascript:send();return false;" title="ログイン" tabindex="4">&nbsp;</a></p>
+    </form>
+    """
+    s1 = BeautifulSoup(step1_html, "lxml")
+    assert s1.select_one(sokupat.SOKUPAT_SELECTORS["inet_id_input"][0]) is not None
+    assert s1.select_one(sokupat.SOKUPAT_SELECTORS["inet_login_button"][0]) is not None
+    assert s1.select_one(sokupat.SOKUPAT_SELECTORS["inet_login_button"][1]) is not None
+
+    step2_html = """
+    <form name="FORM1"><input type="text" name="i" maxlength="8"></form>
+    <form name="FORM2"><input type="password" name="p" maxlength="4"><input type="text" name="r" maxlength="4"></form>
+    <a href="#" onClick="JavaScript:ToModernMenu();return false;" TITLE="ネット投票メニューへ" TABINDEX="5">&nbsp;</a>
+    """
+    s2 = BeautifulSoup(step2_html, "lxml")
+    assert s2.select_one(sokupat.SOKUPAT_SELECTORS["subscriber_no_input"][0]) is not None
+    assert s2.select_one(sokupat.SOKUPAT_SELECTORS["pin_input"][0]) is not None
+    assert s2.select_one(sokupat.SOKUPAT_SELECTORS["pars_no_input"][0]) is not None
+    assert s2.select_one(sokupat.SOKUPAT_SELECTORS["auth_submit_button"][0]) is not None
+    assert s2.select_one(sokupat.SOKUPAT_SELECTORS["auth_submit_button"][1]) is not None
+
+    spa_html = """
+    <button ui-sref="win5home" class="btn btn-win5"><img alt="WIN5"></button>
+    <a ui-sref="win5all" class="all btn"><div class="title">完全セレクト</div></a>
+    <input id="win5-all-amount" ng-model="vm.cUnit">
+    <button class="btn btn-set" ng-click="vm.setBetList()">セット</button>
+    <button class="btn" ng-click="vm.onShowBetList()">入力終了</button>
+    <input ng-model="vm.cAmountTotal" class="form-control text-right total">
+    <button class="btn btn-primary" ng-click="vm.clickPurchase()">購入する</button>
+    """
+    s3 = BeautifulSoup(spa_html, "lxml")
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["win5_menu_button"][0]) is not None
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["win5_kanzen_select_button"][0]) is not None
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["win5_unit_amount_input"][0]) is not None
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["win5_set_button"][0]) is not None
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["win5_confirm_transition_button"][0]) is not None
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["confirm_amount_input"][0]) is not None
+    assert s3.select_one(sokupat.SOKUPAT_SELECTORS["final_purchase_button"][0]) is not None
+
+
+def test_login_enter_fallback_when_login_buttons_missing(tmp_path: Path, monkeypatch) -> None:
+    _set_dummy_credentials(monkeypatch)
+    missing = set(sokupat.SOKUPAT_SELECTORS["inet_login_button"]) | set(
+        sokupat.SOKUPAT_SELECTORS["auth_submit_button"]
+    )
+    fake_page = FakePage(missing_selectors=missing)
+    fake_pw = FakeSyncPlaywright(fake_page)
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: fake_pw)
+
+    pred = _sample_prediction_payload()
+    lock_path = tmp_path / "lock.json"
+    order = sokupat.build_purchase_order(pred, plan="balance", budget_yen=3200, max_win5_yen=4800)
+
+    res = sokupat.execute_sokupat_order(
+        order=order,
+        lock_path=lock_path,
+        dry_run=True,
+        preview_browser=True,
+        debug_dir=tmp_path / "debug",
+        pause_fn=lambda: None,
+    )
+    assert res["status"] == "PREVIEW_PAUSED"
+    assert ("press", sokupat.SOKUPAT_SELECTORS["inet_id_input"][0], "Enter") in fake_page.events
+    assert ("press", sokupat.SOKUPAT_SELECTORS["pars_no_input"][0], "Enter") in fake_page.events
+
+
+def test_missing_element_saves_both_screenshot_and_html_independently(
+    tmp_path: Path, monkeypatch
+) -> None:
+    _set_dummy_credentials(monkeypatch)
+    missing = set(sokupat.SOKUPAT_SELECTORS["win5_kanzen_select_button"])
+
+    # Case 1: Both PNG screenshot and HTML snapshot saved together
+    debug_dir1 = tmp_path / "debug1"
+    fake_page1 = FakePage(missing_selectors=missing)
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(fake_page1))
+    order = sokupat.build_purchase_order(
+        _sample_prediction_payload(), plan="balance", budget_yen=3200, max_win5_yen=4800
+    )
+
+    with pytest.raises(sokupat.SokupatBrowserError) as ei1:
+        sokupat.execute_sokupat_order(
+            order=order,
+            lock_path=tmp_path / "lock1.json",
+            dry_run=True,
+            preview_browser=True,
+            debug_dir=debug_dir1,
+            pause_fn=lambda: None,
+        )
+    assert ei1.value.screenshot_path is not None and ei1.value.screenshot_path.exists()
+    assert ei1.value.html_path is not None and ei1.value.html_path.exists()
+    assert "[screenshot:" in str(ei1.value)
+    assert "[html:" in str(ei1.value)
+    html_text = ei1.value.html_path.read_text(encoding="utf-8")
+    assert "step=select_kanzen_select" in html_text
+    assert sokupat.SOKUPAT_URL in html_text
+    assert "<html><body>" in html_text
+
+    # Case 2: Even if screenshot fails, HTML snapshot is STILL saved independently
+    debug_dir2 = tmp_path / "debug2"
+    fake_page2 = FakePage(missing_selectors=missing, fail_screenshot=True)
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(fake_page2))
+
+    with pytest.raises(sokupat.SokupatBrowserError) as ei2:
+        sokupat.execute_sokupat_order(
+            order=order,
+            lock_path=tmp_path / "lock2.json",
+            dry_run=True,
+            preview_browser=True,
+            debug_dir=debug_dir2,
+            pause_fn=lambda: None,
+        )
+    assert ei2.value.screenshot_path is None
+    assert ei2.value.html_path is not None and ei2.value.html_path.exists()
+    assert "[html:" in str(ei2.value)
+
 
 
