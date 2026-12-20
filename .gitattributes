@@ -1,0 +1,2 @@
+# Preserve exact CP932 (Shift-JIS) encoding and Windows CRLF (\r\n) line endings for batch scripts
+*.bat -text

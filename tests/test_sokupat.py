@@ -567,3 +567,82 @@ def test_main_loads_dotenv_for_max_yen_and_preview_credentials(
     assert out["status"] == "PREVIEW_PAUSED"
     assert ("fill", sokupat.SOKUPAT_SELECTORS["inet_id_input"][0], "ENV_INET") in fake_page.events
 
+
+def test_windows_batch_files_are_cp932_crlf_and_syntax_safe() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    bat_files = [
+        repo_root / "run_jemi_win_buy.bat",
+        repo_root / "create_desktop_shortcut.bat",
+    ]
+    smart_quotes = ("“", "”", "＂", "‘", "’")
+
+    # Ensure .gitattributes preserves raw CP932 + CRLF bytes for .bat files
+    gitattributes = (repo_root / ".gitattributes").read_text(encoding="utf-8")
+    assert "*.bat -text" in gitattributes
+
+    for bat in bat_files:
+        raw = bat.read_bytes()
+        # 1. No UTF-8 BOM
+        assert not raw.startswith(b"\xef\xbb\xbf"), f"{bat.name} must not have UTF-8 BOM"
+        # 2. Strictly CRLF (\r\n) line endings, zero bare LF or bare CR
+        assert raw.endswith(b"\r\n"), f"{bat.name} must end with CRLF"
+        stripped = raw.replace(b"\r\n", b"")
+        assert b"\n" not in stripped, f"{bat.name} contains bare LF"
+        assert b"\r" not in stripped, f"{bat.name} contains bare CR"
+
+        # 3. Valid CP932 (Shift-JIS) encoding and round-trip lossless
+        text = raw.decode("cp932")
+        assert text.encode("cp932") == raw
+
+        # 4. No chcp 65001 (causes cmd.exe re-parse issues under CP932/Windows double-click)
+        assert "chcp 65001" not in text.lower(), f"{bat.name} must not contain chcp 65001"
+
+        # 5. All quotes are ASCII double quotes (no full-width/smart quotes)
+        for sq in smart_quotes:
+            assert sq not in text, f"{bat.name} contains non-ASCII quote {sq!r}"
+
+        # 6. No Shift-JIS 0x5C second-byte collision immediately before ASCII '"' or CRLF
+        assert b"\x5c\"" not in raw, f"{bat.name} has 0x5C immediately before quote"
+        # (Exclude genuine ASCII backslashes inside paths; check DBCS lead+0x5C before '"' or '\r')
+        i = 0
+        while i < len(raw):
+            b = raw[i]
+            if (0x81 <= b <= 0x9F or 0xE0 <= b <= 0xFC) and i + 1 < len(raw):
+                b2 = raw[i + 1]
+                nxt = raw[i + 2] if i + 2 < len(raw) else None
+                if b2 == 0x5C and nxt in (0x22, 0x0D):
+                    raise AssertionError(f"{bat.name}: CP932 5C hazard at byte offset {i}")
+                i += 2
+            else:
+                i += 1
+
+        # 7. Batch syntax checks: balanced quotes, balanced if/else blocks, no unescaped >/<|& in echo
+        block_depth = 0
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            s = line.strip()
+            if not s or s.upper().startswith("REM "):
+                continue
+            assert line.count('"') % 2 == 0, f"{bat.name}:{lineno} unbalanced double quotes: {line}"
+
+            # Track cmd.exe parenthesized command blocks
+            if s.startswith(")"):
+                block_depth -= 1
+                assert block_depth >= 0, f"{bat.name}:{lineno} unmatched closing ')'"
+            if s.endswith("(") and not s.lower().startswith("echo"):
+                block_depth += 1
+
+            # Verify echo lines have no unescaped redirection/pipe/amp or unescaped () inside blocks
+            if s.lower().startswith("echo ") or s.lower().startswith("echo\t"):
+                payload = s[5:]
+                for bad_ch in (">", "<", "|", "&"):
+                    assert bad_ch not in payload, (
+                        f"{bat.name}:{lineno} unescaped shell operator {bad_ch!r} in echo: {line}"
+                    )
+                if block_depth > 0:
+                    assert "(" not in payload and ")" not in payload, (
+                        f"{bat.name}:{lineno} unescaped parenthesis inside if-block echo: {line}"
+                    )
+
+        assert block_depth == 0, f"{bat.name}: unclosed parenthesized block (depth={block_depth})"
+
+

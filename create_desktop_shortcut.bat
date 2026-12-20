@@ -1,16 +1,16 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
 echo ============================================================
-echo   ã‚¸ã‚§ãƒŸWIN ãƒ‡ã‚¹ã‚¯ãƒˆãƒƒãƒ—ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆä½œæˆãƒ„ãƒ¼ãƒ«
+echo   ƒWƒFƒ~WIN ƒfƒXƒNƒgƒbƒvƒVƒ‡[ƒgƒJƒbƒgì¬ƒc[ƒ‹
 echo ============================================================
 echo.
 
+set "WORK_DIR=%~dp0"
 set "TARGET_BAT=%~dp0run_jemi_win_buy.bat"
 if not exist "%TARGET_BAT%" (
-    echo [ã‚¨ãƒ©ãƒ¼] run_jemi_win_buy.bat ãŒåŒã˜ãƒ•ã‚©ãƒ«ãƒ€ã«è¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã€‚
+    echo [ƒGƒ‰[] run_jemi_win_buy.bat ‚ª“¯‚¶ƒtƒHƒ‹ƒ_‚ÉŒ©‚Â‚©‚è‚Ü‚¹‚ñB
     echo.
     pause
     exit /b 1
@@ -19,22 +19,23 @@ if not exist "%TARGET_BAT%" (
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ErrorActionPreference = 'Stop'; " ^
   "$desktop = [Environment]::GetFolderPath('Desktop'); " ^
-  "$lnkPath = Join-Path $desktop 'ã‚¸ã‚§ãƒŸWIN å³PATè³¼å…¥.lnk'; " ^
+  "$lnkPath = Join-Path $desktop 'ƒWƒFƒ~WIN ‘¦PATw“ü.lnk'; " ^
   "$ws = New-Object -ComObject WScript.Shell; " ^
   "$sc = $ws.CreateShortcut($lnkPath); " ^
-  "$sc.TargetPath = '%TARGET_BAT%'; " ^
-  "$sc.WorkingDirectory = '%~dp0'; " ^
-  "$sc.Description = 'ã‚¸ã‚§ãƒŸWIN (jemi_win) å³PAT WIN5 è‡ªå‹•è³¼å…¥ãƒ©ãƒ³ãƒãƒ£ãƒ¼'; " ^
+  "$sc.TargetPath = $env:TARGET_BAT; " ^
+  "$sc.WorkingDirectory = $env:WORK_DIR; " ^
+  "$sc.Description = 'ƒWƒFƒ~WIN (jemi_win) ‘¦PAT WIN5 ©“®w“üƒ‰ƒ“ƒ`ƒƒ['; " ^
   "$sc.Save(); " ^
-  "Write-Host ('[å®Œäº†] ãƒ‡ã‚¹ã‚¯ãƒˆãƒƒãƒ—ã«ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆã‚’ä½œæˆã—ã¾ã—ãŸ: ' + $lnkPath)"
+  "Write-Host ('[Š®—¹] ƒfƒXƒNƒgƒbƒv‚ÉƒVƒ‡[ƒgƒJƒbƒg‚ğì¬‚µ‚Ü‚µ‚½: ' + $lnkPath)"
 
-if errorlevel 1 (
+set "EXIT_CODE=%errorlevel%"
+if "%EXIT_CODE%"=="0" (
     echo.
-    echo [ã‚¨ãƒ©ãƒ¼] ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆã®ä½œæˆã«å¤±æ•—ã—ã¾ã—ãŸã€‚
+    echo ¡Œã‚ÍƒfƒXƒNƒgƒbƒv‚ÌuƒWƒFƒ~WIN ‘¦PATw“üv‚ğƒ_ƒuƒ‹ƒNƒŠƒbƒN‚µ‚Ä‹N“®‚Å‚«‚Ü‚·B
 ) else (
     echo.
-    echo ä»Šå¾Œã¯ãƒ‡ã‚¹ã‚¯ãƒˆãƒƒãƒ—ã®ã€Œã‚¸ã‚§ãƒŸWIN å³PATè³¼å…¥ã€ã‚’ãƒ€ãƒ–ãƒ«ã‚¯ãƒªãƒƒã‚¯ã—ã¦èµ·å‹•ã§ãã¾ã™ã€‚
+    echo [ƒGƒ‰[] ƒVƒ‡[ƒgƒJƒbƒg‚Ìì¬‚É¸”s‚µ‚Ü‚µ‚½B
 )
 echo.
 pause
-exit /b %errorlevel%
+exit /b %EXIT_CODE%

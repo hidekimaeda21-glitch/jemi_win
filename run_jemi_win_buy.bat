@@ -1,31 +1,31 @@
 @echo off
-chcp 65001 >nul
 setlocal EnableDelayedExpansion
+set "PYTHONUTF8=1"
 cd /d "%~dp0"
 
 echo ============================================================
-echo   ã‚¸ã‚§ãƒŸWIN (jemi_win) å³PAT WIN5 è‡ªå‹•è³¼å…¥ãƒ©ãƒ³ãƒãƒ£ãƒ¼
+echo   ƒWƒFƒ~WIN (jemi_win) ‘¦PAT WIN5 Ž©“®w“üƒ‰ƒ“ƒ`ƒƒ[
 echo ============================================================
 echo.
 
-REM --- .env ã®å­˜åœ¨ç¢ºèªã¨ä½œæˆæ¡ˆå†… ---
+REM --- .env ‚Ì‘¶ÝŠm”F‚Æì¬ˆÄ“à ---
 if not exist ".env" (
-    echo [æ¡ˆå†…] ãƒªãƒã‚¸ãƒˆãƒªç›´ä¸‹ã« .env ãƒ•ã‚¡ã‚¤ãƒ«ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã€‚
+    echo [ˆÄ“à] ƒŠƒ|ƒWƒgƒŠ’¼‰º‚É .env ƒtƒ@ƒCƒ‹‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñB
     echo.
-    echo   ãƒ–ãƒ©ã‚¦ã‚¶ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ç¢ºèªã‚„å®Ÿç™ºæ³¨ã‚’è¡Œã†å ´åˆã¯ã€ä»¥ä¸‹ã®æ‰‹é †ã§ .env ã‚’ä½œæˆã—ã¦ãã ã•ã„:
-    echo     1. .env.example ã‚’ã‚³ãƒ”ãƒ¼ã—ã¦ãƒ•ã‚¡ã‚¤ãƒ«åã‚’ã€Œ.envã€ã«å¤‰æ›´
-    echo     2. ãƒ¡ãƒ¢å¸³ãªã©ã§é–‹ãã€å³PATã®èªè¨¼æƒ…å ±4ç‚¹ã¨ MAX_WIN5_YEN ã‚’å…¥åŠ›ã—ã¦ä¿å­˜
+    echo   ƒuƒ‰ƒEƒUƒvƒŒƒrƒ…[Šm”F‚âŽÀ”­’‚ðs‚¤ê‡‚ÍAˆÈ‰º‚ÌŽè‡‚Å .env ‚ðì¬‚µ‚Ä‚­‚¾‚³‚¢:
+    echo     1. .env.example ‚ðƒRƒs[‚µ‚Äƒtƒ@ƒCƒ‹–¼‚ðu.envv‚É•ÏX
+    echo     2. ƒƒ‚’ ‚È‚Ç‚ÅŠJ‚«A‘¦PAT‚Ì”FØî•ñ4“_‚Æ MAX_WIN5_YEN ‚ð“ü—Í‚µ‚Ä•Û‘¶
     echo        - SOKUPAT_INET_ID=...
     echo        - SOKUPAT_SUBSCRIBER_NO=...
     echo        - SOKUPAT_PIN=...
     echo        - SOKUPAT_PARS_NO=...
     echo        - MAX_WIN5_YEN=4800
-    echo   â€» .env ã¯ .gitignore ç™»éŒ²æ¸ˆã¿ã®ãŸã‚ GitHub ã«ã¯å…¬é–‹ã•ã‚Œã¾ã›ã‚“ã€‚
-    echo   â€» ãƒ‰ãƒ©ã‚¤ãƒ©ãƒ³æ¨¡æ“¬æ¤œç®—ï¼ˆãƒ¢ãƒ¼ãƒ‰1ï¼‰ã¯ .env æœªä½œæˆã§ã‚‚å®Ÿè¡Œã§ãã¾ã™ã€‚
+    echo   ¦ .env ‚Í .gitignore “o˜^Ï‚Ý‚Ì‚½‚ß GitHub ‚É‚ÍŒöŠJ‚³‚ê‚Ü‚¹‚ñB
+    echo   ¦ ƒhƒ‰ƒCƒ‰ƒ“–Í‹[ŒŸŽZiƒ‚[ƒh1j‚Í .env –¢ì¬‚Å‚àŽÀs‚Å‚«‚Ü‚·B
     echo.
 )
 
-REM --- Python å®Ÿè¡Œç’°å¢ƒã®è‡ªå‹•æ¤œå‡º ---
+REM --- Python ŽÀsŠÂ‹«‚ÌŽ©“®ŒŸo ---
 set "PYTHON_CMD="
 if exist ".venv\Scripts\python.exe" (
     set "PYTHON_CMD=.venv\Scripts\python.exe"
@@ -44,107 +44,107 @@ if exist ".venv\Scripts\python.exe" (
 )
 
 if "%PYTHON_CMD%"=="" (
-    echo [ã‚¨ãƒ©ãƒ¼] Python ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã€‚Python 3.11 ä»¥ä¸Šã‚’ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«ã—ã¦ãã ã•ã„ã€‚
+    echo [ƒGƒ‰[] Python ‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñBPython 3.11 ˆÈã‚ðƒCƒ“ƒXƒg[ƒ‹‚µ‚Ä‚­‚¾‚³‚¢B
     echo.
     pause
     exit /b 1
 )
 
-REM --- 1. git pull ã§æœ€æ–°äºˆæƒ³ã‚’å–ã‚Šè¾¼ã‚€ã‹é¸æŠž ---
-echo [1/4] æœ€æ–°ã®äºˆæƒ³ãƒ‡ãƒ¼ã‚¿ï¼ˆdocs\data\win5_prediction.jsonï¼‰ã‚’ git pull ã§å–ã‚Šè¾¼ã¿ã¾ã™ã‹ï¼Ÿ
-echo   1: ã¯ã„ï¼ˆgit pull ã‚’å®Ÿè¡Œ / æŽ¨å¥¨ï¼‰
-echo   2: ã„ã„ãˆï¼ˆç¾åœ¨ã®ãƒ­ãƒ¼ã‚«ãƒ«äºˆæƒ³ã®ã¾ã¾é€²ã‚€ï¼‰
+REM --- 1. git pull ‚ÅÅV—\‘z‚ðŽæ‚èž‚Þ‚©‘I‘ð ---
+echo [1/4] ÅV‚Ì—\‘zƒf[ƒ^idocs\data\win5_prediction.jsonj‚ð git pull ‚ÅŽæ‚èž‚Ý‚Ü‚·‚©H
+echo   1: ‚Í‚¢igit pull ‚ðŽÀs / „§j
+echo   2: ‚¢‚¢‚¦iŒ»Ý‚Ìƒ[ƒJƒ‹—\‘z‚Ì‚Ü‚Üi‚Þj
 set "PULL_CHOICE=1"
-set /p "PULL_CHOICE=é¸æŠž [æ—¢å®š=1]: "
+set /p "PULL_CHOICE=‘I‘ð [Šù’è=1]: "
 if "%PULL_CHOICE%"=="1" (
     echo.
-    echo git pull ã‚’å®Ÿè¡Œã—ã¦ã„ã¾ã™...
+    echo git pull ‚ðŽÀs‚µ‚Ä‚¢‚Ü‚·...
     git pull
     if errorlevel 1 (
-        echo [è­¦å‘Š] git pull ã«å¤±æ•—ã—ã¾ã—ãŸã€‚ãƒ­ãƒ¼ã‚«ãƒ«ã®æ—¢å­˜äºˆæƒ³ãƒ‡ãƒ¼ã‚¿ã§ç¶šè¡Œã—ã¾ã™ã€‚
+        echo [Œx] git pull ‚ÉŽ¸”s‚µ‚Ü‚µ‚½Bƒ[ƒJƒ‹‚ÌŠù‘¶—\‘zƒf[ƒ^‚Å‘±s‚µ‚Ü‚·B
     )
 )
 echo.
 
-REM --- 2. ãƒ—ãƒ©ãƒ³é¸æŠž ---
-echo [2/4] æˆ¦ç•¥ãƒ—ãƒ©ãƒ³ã‚’é¸æŠžã—ã¦ãã ã•ã„:
-echo   1: balance     ï¼ˆãƒãƒ©ãƒ³ã‚¹æœ€é©åŒ–ãƒ»çš„ä¸­çŽ‡ã¨æœŸå¾…å€¤ã®ä¸¡ç«‹ / æ—¢å®šï¼‰
-echo   2: solid       ï¼ˆå …å®Ÿãƒ»çš„ä¸­å„ªå…ˆï¼‰
-echo   3: high_payout ï¼ˆé«˜é…å½“ãƒ»ä¸€æ’ƒç‹™ã„ãƒ»ã‚­ãƒ£ãƒªãƒ¼ã‚ªãƒ¼ãƒãƒ¼æ™‚æŽ¨å¥¨ï¼‰
+REM --- 2. ƒvƒ‰ƒ“‘I‘ð ---
+echo [2/4] í—ªƒvƒ‰ƒ“‚ð‘I‘ð‚µ‚Ä‚­‚¾‚³‚¢:
+echo   1: balance     iƒoƒ‰ƒ“ƒXÅ“K‰»E“I’†—¦‚ÆŠú‘Ò’l‚Ì—¼—§ / Šù’èj
+echo   2: solid       iŒ˜ŽÀE“I’†—Dæj
+echo   3: high_payout i‚”z“–EˆêŒ‚‘_‚¢EƒLƒƒƒŠ[ƒI[ƒo[Žž„§j
 set "PLAN_CHOICE=1"
-set /p "PLAN_CHOICE=é¸æŠž [æ—¢å®š=1]: "
+set /p "PLAN_CHOICE=‘I‘ð [Šù’è=1]: "
 
 set "PLAN=balance"
 if "%PLAN_CHOICE%"=="2" set "PLAN=solid"
 if "%PLAN_CHOICE%"=="3" set "PLAN=high_payout"
-echo   -> é¸æŠžãƒ—ãƒ©ãƒ³: %PLAN%
+echo   ¨ ‘I‘ðƒvƒ‰ƒ“: %PLAN%
 echo.
 
-REM --- 3. äºˆç®—ä¸Šé™å…¥åŠ› ---
-echo [3/4] äºˆç®—ä¸Šé™ï¼ˆå††ãƒ»100å††å˜ä½ï¼‰ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ï¼ˆä¾‹: 3200 / 4800ï¼‰:
+REM --- 3. —\ŽZãŒÀ“ü—Í ---
+echo [3/4] —\ŽZãŒÀi‰~E100‰~’PˆÊj‚ð“ü—Í‚µ‚Ä‚­‚¾‚³‚¢i—á: 3200 / 4800j:
 set "BUDGET=3200"
-set /p "BUDGET=äºˆç®—ä¸Šé™ [æ—¢å®š=3200]: "
+set /p "BUDGET=—\ŽZãŒÀ [Šù’è=3200]: "
 if "%BUDGET%"=="" set "BUDGET=3200"
-echo   -> äºˆç®—ä¸Šé™: %BUDGET% å††
+echo   ¨ —\ŽZãŒÀ: %BUDGET% ‰~
 echo.
 
-REM --- 4. å®Ÿè¡Œãƒ¢ãƒ¼ãƒ‰é¸æŠž ---
-echo [4/4] å®Ÿè¡Œãƒ¢ãƒ¼ãƒ‰ã‚’é¸æŠžã—ã¦ãã ã•ã„:
-echo   1: ãƒ‰ãƒ©ã‚¤ãƒ©ãƒ³æ¨¡æ“¬æ¤œç®—ï¼ˆå®‰å…¨ãƒ»å®Ÿç™ºæ³¨ãªã— / æ—¢å®šï¼‰
-echo   2: ãƒ–ãƒ©ã‚¦ã‚¶ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ç¢ºèªï¼ˆ--preview-browserãƒ»ç¢ºå®šç”»é¢ã§ä¸€æ™‚åœæ­¢ãƒ»è³¼å…¥ãªã—ï¼‰
-echo   3: å®Ÿç™ºæ³¨ï¼ˆ--live --confirm-liveãƒ»æœ€çµ‚ç¢ºèªã‚ã‚Šï¼‰
+REM --- 4. ŽÀsƒ‚[ƒh‘I‘ð ---
+echo [4/4] ŽÀsƒ‚[ƒh‚ð‘I‘ð‚µ‚Ä‚­‚¾‚³‚¢:
+echo   1: ƒhƒ‰ƒCƒ‰ƒ“–Í‹[ŒŸŽZiˆÀ‘SEŽÀ”­’‚È‚µ / Šù’èj
+echo   2: ƒuƒ‰ƒEƒUƒvƒŒƒrƒ…[Šm”Fi--preview-browserEŠm’è‰æ–Ê‚ÅˆêŽž’âŽ~Ew“ü‚È‚µj
+echo   3: ŽÀ”­’i--live --confirm-liveEÅIŠm”F‚ ‚èj
 set "MODE_CHOICE=1"
-set /p "MODE_CHOICE=é¸æŠž [æ—¢å®š=1]: "
+set /p "MODE_CHOICE=‘I‘ð [Šù’è=1]: "
 echo.
 
 set "MODE_ARGS="
 if "%MODE_CHOICE%"=="2" (
     if not exist ".env" (
-        echo [åœæ­¢] ãƒ–ãƒ©ã‚¦ã‚¶ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã«ã¯ .env ãƒ•ã‚¡ã‚¤ãƒ«ãŒå¿…è¦ã§ã™ã€‚.env.example ã‚’ã‚³ãƒ”ãƒ¼ã—ã¦è¨­å®šã—ã¦ãã ã•ã„ã€‚
+        echo [’âŽ~] ƒuƒ‰ƒEƒUƒvƒŒƒrƒ…[‚É‚Í .env ƒtƒ@ƒCƒ‹‚ª•K—v‚Å‚·B.env.example ‚ðƒRƒs[‚µ‚ÄÝ’è‚µ‚Ä‚­‚¾‚³‚¢B
         echo.
         pause
         exit /b 1
     )
     set "MODE_ARGS=--preview-browser"
-    echo [ãƒ¢ãƒ¼ãƒ‰] ãƒ–ãƒ©ã‚¦ã‚¶ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ç¢ºèªã‚’å®Ÿè¡Œã—ã¾ã™ï¼ˆè³¼å…¥ç¢ºå®šã¯æŠ¼ã—ã¾ã›ã‚“ï¼‰ã€‚
+    echo [ƒ‚[ƒh] ƒuƒ‰ƒEƒUƒvƒŒƒrƒ…[Šm”F‚ðŽÀs‚µ‚Ü‚·iw“üŠm’è‚Í‰Ÿ‚µ‚Ü‚¹‚ñjB
 ) else if "%MODE_CHOICE%"=="3" (
     if not exist ".env" (
-        echo [åœæ­¢] å®Ÿç™ºæ³¨ã«ã¯ .env ãƒ•ã‚¡ã‚¤ãƒ«ãŒå¿…è¦ã§ã™ã€‚.env.example ã‚’ã‚³ãƒ”ãƒ¼ã—ã¦è¨­å®šã—ã¦ãã ã•ã„ã€‚
+        echo [’âŽ~] ŽÀ”­’‚É‚Í .env ƒtƒ@ƒCƒ‹‚ª•K—v‚Å‚·B.env.example ‚ðƒRƒs[‚µ‚ÄÝ’è‚µ‚Ä‚­‚¾‚³‚¢B
         echo.
         pause
         exit /b 1
     )
     echo ============================================================
-    echo   [æœ€çµ‚ç¢ºèª] å³PAT ã¸å®Ÿç™ºæ³¨ã‚’è¡Œã„ã¾ã™ï¼
-    echo   ãƒ—ãƒ©ãƒ³  : %PLAN%
-    echo   äºˆç®—ä¸Šé™: %BUDGET% å††
+    echo   [ÅIŠm”F] ‘¦PAT ‚ÖŽÀ”­’‚ðs‚¢‚Ü‚·I
+    echo   ƒvƒ‰ƒ“  : %PLAN%
+    echo   —\ŽZãŒÀ: %BUDGET% ‰~
     echo ============================================================
     set "LIVE_ACK="
-    set /p "LIVE_ACK=æœ¬å½“ã«å®Ÿç™ºæ³¨ã‚’å®Ÿè¡Œã™ã‚‹å ´åˆã¯ BUY ã¨å…¥åŠ›ã—ã¦ãã ã•ã„ï¼ˆãã®ä»–ã§ä¸­æ­¢ï¼‰: "
+    set /p "LIVE_ACK=–{“–‚ÉŽÀ”­’‚ðŽÀs‚·‚éê‡‚Í BUY ‚Æ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢i‚»‚Ì‘¼‚Å’†Ž~j: "
     if /i not "!LIVE_ACK!"=="BUY" (
         echo.
-        echo [ä¸­æ­¢] å®Ÿç™ºæ³¨ã‚’ã‚­ãƒ£ãƒ³ã‚»ãƒ«ã—ã¾ã—ãŸã€‚
+        echo [’†Ž~] ŽÀ”­’‚ðƒLƒƒƒ“ƒZƒ‹‚µ‚Ü‚µ‚½B
         echo.
         pause
         exit /b 0
     )
     set "MODE_ARGS=--live --confirm-live"
-    echo [ãƒ¢ãƒ¼ãƒ‰] å®Ÿç™ºæ³¨ã‚’å®Ÿè¡Œã—ã¾ã™...
+    echo [ƒ‚[ƒh] ŽÀ”­’‚ðŽÀs‚µ‚Ü‚·...
 ) else (
-    echo [ãƒ¢ãƒ¼ãƒ‰] ãƒ‰ãƒ©ã‚¤ãƒ©ãƒ³æ¨¡æ“¬æ¤œç®—ï¼ˆDRY_RUN=Trueï¼‰ã‚’å®Ÿè¡Œã—ã¾ã™...
+    echo [ƒ‚[ƒh] ƒhƒ‰ƒCƒ‰ƒ“–Í‹[ŒŸŽZiDRY_RUN=Truej‚ðŽÀs‚µ‚Ü‚·...
 )
 
 echo.
-echo å®Ÿè¡Œã‚³ãƒžãƒ³ãƒ‰: %PYTHON_CMD% scripts\buy_sokupat_jemi_win.py --plan %PLAN% --budget %BUDGET% %MODE_ARGS%
+echo ŽÀsƒRƒ}ƒ“ƒh: %PYTHON_CMD% scripts\buy_sokupat_jemi_win.py --plan %PLAN% --budget %BUDGET% %MODE_ARGS%
 echo ------------------------------------------------------------
 %PYTHON_CMD% scripts\buy_sokupat_jemi_win.py --plan %PLAN% --budget %BUDGET% %MODE_ARGS%
 set "EXIT_CODE=%errorlevel%"
 echo ------------------------------------------------------------
-if %EXIT_CODE% equ 0 (
-    echo [å®Œäº†] å‡¦ç†ã¯æ­£å¸¸çµ‚äº†ã—ã¾ã—ãŸï¼ˆçµ‚äº†ã‚³ãƒ¼ãƒ‰: 0ï¼‰ã€‚
+if "%EXIT_CODE%"=="0" (
+    echo [Š®—¹] ˆ—‚Í³íI—¹‚µ‚Ü‚µ‚½iI—¹ƒR[ƒh: 0jB
 ) else (
-    echo [çµ‚äº†] ã‚¨ãƒ©ãƒ¼ã¾ãŸã¯å®‰å…¨åœæ­¢ã§çµ‚äº†ã—ã¾ã—ãŸï¼ˆçµ‚äº†ã‚³ãƒ¼ãƒ‰: %EXIT_CODE%ï¼‰ã€‚
-    echo        ãƒ–ãƒ©ã‚¦ã‚¶ã‚¨ãƒ©ãƒ¼æ™‚ã¯ data\sokupat_debug\ å†…ã®ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã‚·ãƒ§ãƒƒãƒˆã‚’ç¢ºèªã—ã¦ãã ã•ã„ã€‚
+    echo [I—¹] ƒGƒ‰[‚Ü‚½‚ÍˆÀ‘S’âŽ~‚ÅI—¹‚µ‚Ü‚µ‚½iI—¹ƒR[ƒh: %EXIT_CODE%jB
+    echo        ƒuƒ‰ƒEƒUƒGƒ‰[Žž‚Í data\sokupat_debug\ “à‚ÌƒXƒNƒŠ[ƒ“ƒVƒ‡ƒbƒg‚ðŠm”F‚µ‚Ä‚­‚¾‚³‚¢B
 )
 echo.
 pause
