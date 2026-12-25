@@ -16,7 +16,15 @@ if str(SCRIPTS_DIR) not in sys.path:
 import buy_sokupat_jemi_win as sokupat  # noqa: E402
 
 
-def _sample_prediction_payload() -> dict:
+def _sample_prediction_payload(
+    event_date: str | None = None,
+    event_status: str = "upcoming",
+    draw_confirmed: bool = True,
+) -> dict:
+    from datetime import datetime as _dt
+
+    ev_date = event_date or _dt.now(sokupat.JST).date().isoformat()
+    ev_id = ev_date.replace("-", "")
     legs = []
     for leg_no in range(1, 6):
         probs = [0.42, 0.22, 0.14, 0.10, 0.07, 0.05] if leg_no in (1, 4) else [0.22, 0.20, 0.18, 0.16, 0.13, 0.11]
@@ -40,8 +48,10 @@ def _sample_prediction_payload() -> dict:
             }
         )
     return {
-        "event_id": "20261213",
-        "event_date": "2026-12-13",
+        "event_id": ev_id,
+        "event_date": ev_date,
+        "event_status": event_status,
+        "draw_confirmed": draw_confirmed,
         "budget_yen": 3200,
         "expected_total_tickets": 6_500_000,
         "carry_over_in_yen": 0,
@@ -73,6 +83,14 @@ class FakeLocator:
         if self._page.only_first_candidates and self._selector not in self._page.allowed_selectors:
             raise TimeoutError(f"Not primary candidate: {self._selector}")
 
+    def is_disabled(self) -> bool:
+        return self._selector in self._page.disabled_selectors
+
+    def get_attribute(self, name: str) -> str | None:
+        if name == "disabled" and self._selector in self._page.disabled_selectors:
+            return ""
+        return None
+
     def fill(self, value: str) -> None:
         self._page.events.append(("fill", self._selector, value))
 
@@ -92,12 +110,14 @@ class FakePage:
         self,
         body_text: str = "即PAT ネット投票メニュー WIN5 完全セレクト",
         missing_selectors: set[str] | None = None,
+        disabled_selectors: set[str] | None = None,
         on_click_hook: Any = None,
         fail_screenshot: bool = False,
     ) -> None:
         self.url = sokupat.SOKUPAT_URL
         self.body_text = body_text
         self.missing_selectors = missing_selectors or set()
+        self.disabled_selectors = disabled_selectors or set()
         self.on_click_hook = on_click_hook
         self.fail_screenshot = fail_screenshot
         self.only_first_candidates = False
@@ -433,7 +453,8 @@ def test_missing_element_saves_debug_screenshot_without_lock(
     pred_path = tmp_path / "win5_prediction.json"
     lock_path = tmp_path / "lock.json"
     debug_dir = tmp_path / "sokupat_debug"
-    pred_path.write_text(json.dumps(_sample_prediction_payload()), encoding="utf-8")
+    pred = _sample_prediction_payload()
+    pred_path.write_text(json.dumps(pred), encoding="utf-8")
 
     rc = sokupat.main(
         [
@@ -448,7 +469,7 @@ def test_missing_element_saves_debug_screenshot_without_lock(
     )
     assert rc == 1
     assert not lock_path.exists()
-    shots = list(debug_dir.glob("sokupat_err_20261213_*.png"))
+    shots = list(debug_dir.glob(f"sokupat_err_{pred['event_id']}_*.png"))
     assert len(shots) == 1
     assert shots[0].stat().st_size > 0
     assert "BROWSER ERROR" in capsys.readouterr().err
@@ -775,6 +796,193 @@ def test_missing_element_saves_both_screenshot_and_html_independently(
     assert ei2.value.screenshot_path is None
     assert ei2.value.html_path is not None and ei2.value.html_path.exists()
     assert "[html:" in str(ei2.value)
+
+
+def test_pre_browser_validation_blocks_unconfirmed_finished_and_past_dates(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from datetime import datetime
+
+    _set_dummy_credentials(monkeypatch)
+    now = datetime(2026, 12, 26, 10, 0, tzinfo=sokupat.JST)
+
+    # 1. draw_confirmed=False allowed in DRY_RUN, blocked in PREVIEW_BROWSER & LIVE
+    pred_unconfirmed = _sample_prediction_payload(event_date="2026-12-27", draw_confirmed=False)
+    order_u = sokupat.build_purchase_order(pred_unconfirmed, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    assert sokupat.execute_sokupat_order(order_u, lock_path=tmp_path / "l0.json", dry_run=True, now_jst=now)["status"] == "DRY_RUN_OK"
+    with pytest.raises(sokupat.SafetyViolationError, match="draw_confirmed"):
+        sokupat.execute_sokupat_order(order_u, lock_path=tmp_path / "l1.json", dry_run=True, preview_browser=True, now_jst=now)
+
+    # 2. event_status='finished' blocked in LIVE / PREVIEW_BROWSER
+    pred_fin = _sample_prediction_payload(event_date="2026-12-26", event_status="finished", draw_confirmed=True)
+    order_f = sokupat.build_purchase_order(pred_fin, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    with pytest.raises(sokupat.SafetyViolationError, match="finished"):
+        sokupat.execute_sokupat_order(order_f, lock_path=tmp_path / "l2.json", dry_run=False, confirm_live=True, now_jst=now)
+
+    # 3. Past event_date blocked in PREVIEW_BROWSER / LIVE
+    pred_past = _sample_prediction_payload(event_date="2026-12-20", event_status="upcoming", draw_confirmed=True)
+    order_p = sokupat.build_purchase_order(pred_past, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    with pytest.raises(sokupat.SafetyViolationError, match="past"):
+        sokupat.execute_sokupat_order(order_p, lock_path=tmp_path / "l3.json", dry_run=False, confirm_live=True, now_jst=now)
+
+
+@pytest.mark.parametrize(
+    "balance_text",
+    [
+        "現時点での購入可能額 2,000円",
+        "購入限度額 1,500円",
+        "購入限度額が０円です。入金指示を行ってください。",
+    ],
+)
+def test_insufficient_balance_stops_safely_without_lock(
+    tmp_path: Path, monkeypatch, balance_text: str
+) -> None:
+    from datetime import datetime
+
+    _set_dummy_credentials(monkeypatch)
+    now = datetime(2026, 12, 27, 13, 0, tzinfo=sokupat.JST)
+    pred = _sample_prediction_payload(event_date="2026-12-27", event_status="upcoming", draw_confirmed=True)
+    order = sokupat.build_purchase_order(pred, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    lock_path = tmp_path / "lock.json"
+
+    fake_page = FakePage(body_text=balance_text)
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(fake_page))
+
+    res = sokupat.execute_sokupat_order(
+        order=order,
+        lock_path=lock_path,
+        dry_run=False,
+        confirm_live=True,
+        debug_dir=tmp_path / "debug",
+        now_jst=now,
+    )
+    assert res["status"] == "INSUFFICIENT_BALANCE"
+    assert res["submitted"] is False
+    assert res["lock_recorded"] is False
+    assert not lock_path.exists()
+
+
+def test_win5_day_tab_selects_today_vs_before_day(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime
+
+    _set_dummy_credentials(monkeypatch)
+    now = datetime(2026, 12, 26, 10, 0, tzinfo=sokupat.JST)
+
+    # Case 1: event_date == today_jst -> clicks 当日発売
+    pred_today = _sample_prediction_payload(event_date="2026-12-26")
+    order_today = sokupat.build_purchase_order(pred_today, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    page_today = FakePage()
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(page_today))
+    sokupat.execute_sokupat_order(
+        order=order_today,
+        lock_path=tmp_path / "l_today.json",
+        dry_run=True,
+        preview_browser=True,
+        pause_fn=lambda: None,
+        now_jst=now,
+    )
+    clicks_today = [sel for op, sel, _ in page_today.events if op == "click"]
+    assert sokupat.SOKUPAT_SELECTORS["win5_day_tab_today"][0] in clicks_today
+    assert sokupat.SOKUPAT_SELECTORS["win5_day_tab_before"][0] not in clicks_today
+
+    # Case 2: event_date > today_jst -> clicks 前日発売
+    pred_next = _sample_prediction_payload(event_date="2026-12-27")
+    order_next = sokupat.build_purchase_order(pred_next, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    page_next = FakePage()
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(page_next))
+    sokupat.execute_sokupat_order(
+        order=order_next,
+        lock_path=tmp_path / "l_next.json",
+        dry_run=True,
+        preview_browser=True,
+        pause_fn=lambda: None,
+        now_jst=now,
+    )
+    clicks_next = [sel for op, sel, _ in page_next.events if op == "click"]
+    assert sokupat.SOKUPAT_SELECTORS["win5_day_tab_before"][0] in clicks_next
+    assert sokupat.SOKUPAT_SELECTORS["win5_day_tab_today"][0] not in clicks_next
+
+
+def test_disabled_scratched_horse_stops_without_lock_and_saves_debug(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from datetime import datetime
+
+    _set_dummy_credentials(monkeypatch)
+    now = datetime(2026, 12, 27, 13, 0, tzinfo=sokupat.JST)
+    pred = _sample_prediction_payload(event_date="2026-12-27")
+    order = sokupat.build_purchase_order(pred, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    lock_path = tmp_path / "lock_scratched.json"
+    debug_dir = tmp_path / "debug_scratched"
+
+    first_horse_no = order.picks_per_leg[0][0]
+    first_sel = sokupat.SOKUPAT_SELECTORS["win5_horse_checkbox_templates"][0].format(
+        leg_no=1, horse_no=first_horse_no, horse_no_02=f"{first_horse_no:02d}"
+    )
+    fake_page = FakePage(disabled_selectors={first_sel})
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(fake_page))
+
+    with pytest.raises(sokupat.SokupatBrowserError, match="無効化") as ei:
+        sokupat.execute_sokupat_order(
+            order=order,
+            lock_path=lock_path,
+            dry_run=False,
+            confirm_live=True,
+            debug_dir=debug_dir,
+            now_jst=now,
+        )
+    assert not lock_path.exists()
+    assert ei.value.screenshot_path is not None and ei.value.screenshot_path.exists()
+    assert ei.value.html_path is not None and ei.value.html_path.exists()
+
+
+def test_live_submission_verifies_acceptance_and_detects_error_modal(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from datetime import datetime
+
+    _set_dummy_credentials(monkeypatch)
+    now = datetime(2026, 12, 27, 13, 0, tzinfo=sokupat.JST)
+    pred = _sample_prediction_payload(event_date="2026-12-27")
+    order = sokupat.build_purchase_order(pred, plan="balance", budget_yen=3200, max_win5_yen=4800)
+    final_sels = set(sokupat.SOKUPAT_SELECTORS["final_purchase_button"])
+
+    # Case 1: Official acceptance text detected
+    page_ok = FakePage(body_text="現時点での購入可能額 10,000円")
+    page_ok.on_click_hook = lambda sel: setattr(
+        page_ok, "body_text", "お客様の投票を受け付けました。受付番号：00123"
+    ) if sel in final_sels else None
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(page_ok))
+    res_ok = sokupat.execute_sokupat_order(
+        order=order,
+        lock_path=tmp_path / "lock_ok.json",
+        dry_run=False,
+        confirm_live=True,
+        debug_dir=tmp_path / "debug_ok",
+        now_jst=now,
+    )
+    assert res_ok["status"] == "SUBMITTED"
+    assert res_ok["submission_verification"] == "ACCEPTED"
+    assert "投票受付確認済" in res_ok["message"]
+
+    # Case 2: Error modal after clicking final purchase button
+    page_err = FakePage(body_text="現時点での購入可能額 10,000円")
+    page_err.on_click_hook = lambda sel: setattr(
+        page_err, "body_text", "エラー：限度額を超えています。"
+    ) if sel in final_sels else None
+    monkeypatch.setattr(sokupat, "_load_sync_playwright", lambda: FakeSyncPlaywright(page_err))
+    with pytest.raises(sokupat.SokupatBrowserError, match="エラー画面") as ei_err:
+        sokupat.execute_sokupat_order(
+            order=order,
+            lock_path=tmp_path / "lock_err.json",
+            dry_run=False,
+            confirm_live=True,
+            debug_dir=tmp_path / "debug_err",
+            now_jst=now,
+        )
+    assert ei_err.value.screenshot_path is not None and ei_err.value.screenshot_path.exists()
+    assert ei_err.value.html_path is not None and ei_err.value.html_path.exists()
+
 
 
 

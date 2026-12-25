@@ -24,9 +24,11 @@ import re
 import sys
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
+
+JST = timezone(timedelta(hours=9))
 
 # Allow direct execution without editable install
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -183,6 +185,16 @@ SOKUPAT_SELECTORS: dict[str, Any] = {
         "img[alt*='WIN5']",
         "[ng-click*='win5']",
     ],
+    "win5_day_tab_today": [
+        "a:has-text('当日発売')",
+        "li:has-text('当日発売') a",
+        "button:has-text('当日発売')",
+    ],
+    "win5_day_tab_before": [
+        "a:has-text('前日発売')",
+        "li:has-text('前日発売') a",
+        "button:has-text('前日発売')",
+    ],
     "win5_kanzen_select_button": [
         "a[ui-sref='win5all']",
         "a:has-text('完全セレクト')",
@@ -271,12 +283,45 @@ OUTSIDE_VOTING_HOURS_KEYWORDS: tuple[str, ...] = (
 )
 
 
+# 残高不足・購入限度額超過を検知するための文言リスト
+INSUFFICIENT_BALANCE_KEYWORDS: tuple[str, ...] = (
+    "購入限度額が０円",
+    "購入限度額が0円",
+    "限度額を超えています",
+    "購入限度額不足",
+    "残高不足",
+    "残高が不足",
+    "入金指示を行ってください",
+)
+
+# 投票確定成功／エラー応答を検知するための文言リスト
+PURCHASE_SUCCESS_KEYWORDS: tuple[str, ...] = (
+    "お客様の投票を受け付けました",
+    "投票を受け付けました",
+    "受付番号",
+)
+
+PURCHASE_ERROR_KEYWORDS: tuple[str, ...] = (
+    "エラー",
+    "購入できません",
+    "受付できません",
+    "限度額を超えています",
+    "残高不足",
+    "締切",
+    "投票内容に誤り",
+)
+
+
 class SafetyViolationError(RuntimeError):
     """Raised whenever a financial ceiling, duplicate-buy, or credential guard trips."""
 
 
 class VotingHoursClosedError(RuntimeError):
     """Raised when 即PAT indicates voting is currently outside official hours."""
+
+
+class InsufficientBalanceError(RuntimeError):
+    """Raised when 即PAT available betting limit is below the required order cost."""
 
 
 class SokupatBrowserError(RuntimeError):
@@ -311,6 +356,40 @@ class PurchaseOrder:
     max_est_payout_yen: float
     idempotency_key: str
     event_lock_key: str
+    event_status: str = "upcoming"
+    draw_confirmed: bool = True
+
+
+def validate_order_for_browser_execution(
+    order: PurchaseOrder,
+    now_jst: datetime | None = None,
+) -> None:
+    """Block browser preview or live betting on unconfirmed, finished, or past-date predictions."""
+    if not order.draw_confirmed:
+        raise SafetyViolationError(
+            f"BLOCKED: draw_confirmed is False for event {order.event_id} ({order.event_date}). "
+            "枠順確定後の予想JSONを更新してから再実行してください。"
+        )
+    if str(order.event_status or "").strip().lower() == "finished":
+        raise SafetyViolationError(
+            f"BLOCKED: event {order.event_id} ({order.event_date}) is already finished. "
+            "確定済み開催日の予想JSONでは発注／プレビューできません。"
+        )
+    if now_jst is None:
+        today_jst = datetime.now(JST).date()
+    elif now_jst.tzinfo is None:
+        today_jst = now_jst.date()
+    else:
+        today_jst = now_jst.astimezone(JST).date()
+    try:
+        ev_date = date.fromisoformat(order.event_date)
+    except ValueError as exc:
+        raise SafetyViolationError(f"BLOCKED: invalid event_date {order.event_date!r}") from exc
+    if ev_date < today_jst:
+        raise SafetyViolationError(
+            f"BLOCKED: event_date {order.event_date} is in the past (today JST: {today_jst.isoformat()}). "
+            "最新開催日の予想JSONを取得してから再実行してください。"
+        )
 
 
 def build_idempotency_key(
@@ -402,6 +481,12 @@ def build_purchase_order(
     picks_sorted = tuple(tuple(sorted(leg)) for leg in ev.picks_per_leg)
     idem_key = build_idempotency_key(event_id, plan, picks_sorted, ev.cost_yen)
     event_lock_key = f"WIN5-EVENT-{event_id}"
+    raw_status = str(prediction_data.get("event_status") or "").strip()
+    if prediction_data.get("official_result") is not None:
+        event_status = "finished"
+    else:
+        event_status = raw_status or "upcoming"
+    draw_confirmed = bool(prediction_data.get("draw_confirmed", True))
 
     return PurchaseOrder(
         event_id=event_id,
@@ -418,6 +503,8 @@ def build_purchase_order(
         max_est_payout_yen=ev.max_est_payout_yen,
         idempotency_key=idem_key,
         event_lock_key=event_lock_key,
+        event_status=event_status,
+        draw_confirmed=draw_confirmed,
     )
 
 
@@ -549,19 +636,86 @@ def _save_debug_screenshot(
     return shot_path
 
 
-def _check_outside_voting_hours(page: Any) -> str | None:
-    """Inspect current page text for JRA 即PAT outside-voting-hours messages."""
+def _read_page_text(page: Any) -> str:
+    """Safely read visible body text (falling back to raw HTML content)."""
     try:
-        body_text = str(page.inner_text("body"))
+        return str(page.inner_text("body"))
     except Exception:
         try:
-            body_text = str(page.content())
+            return str(page.content())
         except Exception:
-            return None
+            return ""
+
+
+def _check_outside_voting_hours(page: Any) -> str | None:
+    """Inspect current page text for JRA 即PAT outside-voting-hours messages."""
+    body_text = _read_page_text(page)
     for kw in OUTSIDE_VOTING_HOURS_KEYWORDS:
         if kw in body_text:
             return kw
     return None
+
+
+def _extract_available_balance_yen(page: Any) -> int | None:
+    """Extract 即PAT available betting limit (円) from the logged-in top page if present."""
+    body_text = _read_page_text(page)
+    if not body_text:
+        return None
+    norm = body_text.translate(str.maketrans("０１２３４５６７８９，", "0123456789,"))
+    for kw in INSUFFICIENT_BALANCE_KEYWORDS:
+        if kw in body_text or kw in norm:
+            if "0円" in norm or "０円" in body_text:
+                return 0
+    for pattern in (
+        r"現時点での購入可能額[^\d]{0,20}([\d,]+)\s*円",
+        r"購入限度額[^\d]{0,20}([\d,]+)\s*円",
+    ):
+        m = re.search(pattern, norm)
+        if m:
+            try:
+                return int(m.group(1).replace(",", ""))
+            except ValueError:
+                continue
+    return None
+
+
+def _is_locator_disabled(loc: Any) -> bool:
+    """Return True if a horse button/checkbox appears disabled (scratched or excluded)."""
+    if hasattr(loc, "is_disabled"):
+        try:
+            if bool(loc.is_disabled()):
+                return True
+        except Exception:
+            pass
+    if hasattr(loc, "get_attribute"):
+        try:
+            disabled_attr = loc.get_attribute("disabled")
+            if disabled_attr is not None:
+                return True
+            aria_dis = str(loc.get_attribute("aria-disabled") or "").lower()
+            if aria_dis == "true":
+                return True
+            cls = str(loc.get_attribute("class") or "")
+            if "disabled" in cls.split():
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _inspect_submission_result(page: Any) -> tuple[str, str]:
+    """Inspect post-submit page text for official acceptance or error modal/message."""
+    body_text = _read_page_text(page)
+    for kw in INSUFFICIENT_BALANCE_KEYWORDS:
+        if kw in body_text:
+            return "ERROR", kw
+    for kw in PURCHASE_SUCCESS_KEYWORDS:
+        if kw in body_text:
+            return "ACCEPTED", kw
+    for kw in PURCHASE_ERROR_KEYWORDS:
+        if kw in body_text:
+            return "ERROR", kw
+    return "UNCONFIRMED", ""
 
 
 def _find_first_visible(
@@ -668,27 +822,37 @@ def run_sokupat_browser(
     debug_dir: Path = DEFAULT_DEBUG_DIR,
     timeout_ms: int = 10000,
     pause_fn: Callable[[], None] | None = None,
+    now_jst: datetime | None = None,
 ) -> dict[str, Any]:
     """Execute 即PAT Chromium automation for WIN5「完全セレクト」in preview or live mode.
 
     - Preview mode (`preview_browser=True`):
-        Logs in -> WIN5 -> 完全セレクト -> checks WIN1..WIN5 horses -> sets 100-yen unit ->
+        Logs in -> checks balance -> WIN5 -> 当日/前日発売 tab -> 完全セレクト ->
+        checks WIN1..WIN5 horses (verifying none are disabled/scratched) -> sets 100-yen unit ->
         transitions to confirmation screen -> pauses WITHOUT clicking the final
         purchase button and WITHOUT recording the duplicate-purchase lock.
     - Live mode (`preview_browser=False`):
         Same flow up to confirmation screen -> enters total amount (`order.cost_yen`) ->
         verifies final purchase button is present -> records duplicate-purchase lock
-        RIGHT BEFORE clicking the final purchase button -> clicks submit.
-    - Outside voting hours:
-        Raises `VotingHoursClosedError` without writing any lock.
-    - Any missing selector or Playwright error:
-        Saves BOTH debug screenshot (.png) and DOM HTML (.html) to `debug_dir`
-        without writing lock, then raises `SokupatBrowserError`.
+        RIGHT BEFORE clicking the final purchase button -> clicks submit -> verifies
+        acceptance message or error modal.
+    - Outside voting hours / insufficient balance:
+        Raises `VotingHoursClosedError` / `InsufficientBalanceError` without writing any lock.
+    - Any missing selector, scratched horse, post-submit error, or Playwright error:
+        Saves BOTH debug screenshot (.png) and DOM HTML (.html) to `debug_dir`, then raises
+        `SokupatBrowserError`.
     """
     sync_playwright = _load_sync_playwright()
     step = "init"
     lock_recorded = False
     submitted = False
+
+    if now_jst is None:
+        today_jst = datetime.now(JST).date()
+    elif now_jst.tzinfo is None:
+        today_jst = now_jst.date()
+    else:
+        today_jst = now_jst.astimezone(JST).date()
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=headless)
@@ -732,7 +896,15 @@ def run_sokupat_browser(
             if closed_kw:
                 raise VotingHoursClosedError(f"ログイン後に投票受付時間外を検知しました（検知語: {closed_kw}）")
 
-            # 3. WIN5メニュー → 「完全セレクト」選択
+            # 残高／購入限度額チェック（不足時はロック未記録で安全停止）
+            step = "check_balance"
+            avail_yen = _extract_available_balance_yen(page)
+            if avail_yen is not None and avail_yen < order.cost_yen:
+                raise InsufficientBalanceError(
+                    f"購入限度額不足のため安全停止します（利用可能: {avail_yen:,}円 / 必要額: {order.cost_yen:,}円）"
+                )
+
+            # 3. WIN5メニュー → 当日発売/前日発売タブ明示選択 → 「完全セレクト」選択
             step = "open_win5_menu"
             _click_required(page, "win5_menu_button", timeout_ms=timeout_ms)
             page.wait_for_load_state("domcontentloaded")
@@ -741,11 +913,21 @@ def run_sokupat_browser(
             if closed_kw:
                 raise VotingHoursClosedError(f"WIN5メニューで受付時間外を検知しました（検知語: {closed_kw}）")
 
+            step = "select_win5_day_tab"
+            try:
+                ev_date = date.fromisoformat(order.event_date)
+                if ev_date == today_jst:
+                    _click_optional(page, "win5_day_tab_today", timeout_ms=1200)
+                elif ev_date > today_jst:
+                    _click_optional(page, "win5_day_tab_before", timeout_ms=1200)
+            except ValueError:
+                pass
+
             step = "select_kanzen_select"
             _click_required(page, "win5_kanzen_select_button", timeout_ms=timeout_ms)
             page.wait_for_load_state("domcontentloaded")
 
-            # 4. WIN1〜WIN5 の各レースで推奨馬番を選択
+            # 4. WIN1〜WIN5 の各レースで推奨馬番を選択（取消/除外の disabled ボタンを事前検知）
             for leg_no, horse_nos in enumerate(order.picks_per_leg, start=1):
                 step = f"select_win{leg_no}"
                 tab_sels = [
@@ -765,6 +947,10 @@ def run_sokupat_browser(
                     if h_loc is None:
                         raise RuntimeError(
                             f"WIN{leg_no} 馬番{horse_no} のチェック要素が見つかりません: {horse_sels}"
+                        )
+                    if _is_locator_disabled(h_loc):
+                        raise RuntimeError(
+                            f"WIN{leg_no} 馬番{horse_no} は無効化（出走取消・競走除外の可能性）のためロック未記録で安全停止します。"
                         )
                     h_loc.click()
 
@@ -795,6 +981,9 @@ def run_sokupat_browser(
                     "status": "PREVIEW_PAUSED",
                     "submitted": False,
                     "lock_recorded": False,
+                    "available_balance_yen": avail_yen,
+                    "submission_verification": None,
+                    "submission_detail": None,
                     "screenshot_path": None,
                     "html_path": None,
                 }
@@ -822,16 +1011,28 @@ def run_sokupat_browser(
             page.wait_for_load_state("domcontentloaded")
             submitted = True
 
+            # 8. 投票確定後の受付完了文言／エラーモーダル検知
+            step = "verify_submission_result"
+            verdict, detail_kw = _inspect_submission_result(page)
+            if verdict == "ERROR":
+                raise RuntimeError(
+                    f"投票確定後にエラー画面／文言を検知しました（検知語: {detail_kw}）。"
+                    "二重購入ロックは記録済みのため、必ずJRA公式照会画面で成立有無を確認してください。"
+                )
+
             return {
                 "status": "SUBMITTED",
                 "submitted": submitted,
                 "lock_recorded": lock_recorded,
+                "available_balance_yen": avail_yen,
+                "submission_verification": verdict,
+                "submission_detail": detail_kw or None,
                 "screenshot_path": None,
                 "html_path": None,
             }
 
-        except VotingHoursClosedError:
-            # 受付時間外はロックを記録せず安全停止
+        except (VotingHoursClosedError, InsufficientBalanceError):
+            # 受付時間外・残高不足はロックを記録せず安全停止
             raise
         except Exception as exc:
             shot, html_dump = _save_debug_artifacts(page, debug_dir, order.event_id, step)
@@ -866,6 +1067,7 @@ def execute_sokupat_order(
     debug_dir: Path = DEFAULT_DEBUG_DIR,
     timeout_ms: int = 10000,
     pause_fn: Callable[[], None] | None = None,
+    now_jst: datetime | None = None,
 ) -> dict[str, Any]:
     """Execute dry-run audit, browser preview, or guarded live 即PAT submission."""
     if preview_browser and (not dry_run or confirm_live):
@@ -908,6 +1110,9 @@ def execute_sokupat_order(
         )
         return summary
 
+    # Block unconfirmed, finished, or past-date predictions BEFORE touching the browser
+    validate_order_for_browser_execution(order, now_jst=now_jst)
+
     # Both PREVIEW_BROWSER and LIVE require all 4 即PAT environment variables
     creds = read_sokupat_credentials(mode)
 
@@ -921,9 +1126,16 @@ def execute_sokupat_order(
             debug_dir=debug_dir,
             timeout_ms=timeout_ms,
             pause_fn=pause_fn,
+            now_jst=now_jst,
         )
     except VotingHoursClosedError as exc:
         summary["status"] = "OUTSIDE_VOTING_HOURS"
+        summary["submitted"] = False
+        summary["lock_recorded"] = False
+        summary["message"] = f"安全停止（ロック未記録）: {exc}"
+        return summary
+    except InsufficientBalanceError as exc:
+        summary["status"] = "INSUFFICIENT_BALANCE"
         summary["submitted"] = False
         summary["lock_recorded"] = False
         summary["message"] = f"安全停止（ロック未記録）: {exc}"
@@ -932,15 +1144,29 @@ def execute_sokupat_order(
     summary["status"] = browser_res["status"]
     summary["submitted"] = bool(browser_res["submitted"])
     summary["lock_recorded"] = bool(browser_res["lock_recorded"])
+    if browser_res.get("available_balance_yen") is not None:
+        summary["available_balance_yen"] = int(browser_res["available_balance_yen"])
+    if browser_res.get("submission_verification") is not None:
+        summary["submission_verification"] = browser_res["submission_verification"]
+    if browser_res.get("submission_detail") is not None:
+        summary["submission_detail"] = browser_res["submission_detail"]
+
     if mode == "PREVIEW_BROWSER":
         summary["message"] = (
             "PREVIEW_BROWSER 完了: 即PATログイン〜WIN5完全セレクト〜確認画面遷移まで検証しました"
             "（購入確定未押下・二重購入ロック未記録）。"
         )
     else:
-        summary["message"] = (
-            "LIVE 投票完了: 合計金額入力後、確定直前に二重購入ロックを記録し投票を送信しました。"
-        )
+        ver = browser_res.get("submission_verification") or "UNCONFIRMED"
+        detail = browser_res.get("submission_detail")
+        if ver == "ACCEPTED":
+            summary["message"] = (
+                f"LIVE 投票受付確認済 ({detail}): 合計金額入力後、確定直前に二重購入ロックを記録し投票を受付完了しました。"
+            )
+        else:
+            summary["message"] = (
+                "LIVE 投票送信完了（受付文言未確認）: 必ずJRA公式照会画面で投票成立をご確認ください。"
+            )
     return summary
 
 

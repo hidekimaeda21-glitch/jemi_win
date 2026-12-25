@@ -104,6 +104,70 @@ def seed_live_records_from_backtest(
     return inserted
 
 
+def sync_live_records_from_backtest(
+    repo: DatabaseRepository,
+    backtest_report: dict[str, Any],
+    strategy: str = "balance",
+    last_n_events: int = 12,
+) -> int:
+    """Non-destructively append new finished events or settle pending records from OOS report.
+
+    - If `live_records` is empty, delegates to `seed_live_records_from_backtest`.
+    - Otherwise, only adds events newer than the latest recorded `event_date` or settles
+      matching records whose `legs_hit` is still `None`.
+    - Never overwrites already-settled manual live records (`dry_run == 0` and `legs_hit is not None`).
+    """
+    existing_list = fetch_all_live_records(repo)
+    if not existing_list:
+        return seed_live_records_from_backtest(
+            repo=repo,
+            backtest_report=backtest_report,
+            strategy=strategy,
+            last_n_events=last_n_events,
+        )
+
+    existing = {str(r["record_id"]): r for r in existing_list}
+    max_date = max(str(r.get("event_date") or "") for r in existing_list)
+
+    updated = 0
+    for ev in backtest_report.get("events", []):
+        ev_id = str(ev.get("event_id") or "")
+        ev_date = str(ev.get("event_date") or "")
+        if not ev_id or not ev_date:
+            continue
+
+        s = ev.get("strategies", {}).get(strategy)
+        if not s:
+            continue
+
+        rec_id = f"{ev_id}:{strategy}"
+        prev = existing.get(rec_id)
+        is_new_after_max = ev_date > max_date and prev is None
+        is_pending_settle = prev is not None and prev.get("legs_hit") is None
+        if not is_new_after_max and not is_pending_settle:
+            continue
+        if prev is not None and int(prev.get("dry_run") or 0) == 0 and prev.get("legs_hit") is not None:
+            continue
+
+        rec = {
+            "record_id": rec_id,
+            "event_id": ev_id,
+            "event_date": ev_date,
+            "strategy": strategy,
+            "formation_shape": str(s["shape"]),
+            "num_tickets": int(s["num_tickets"]),
+            "cost_yen": int(s["cost_yen"]),
+            "legs_hit": int(s["legs_hit"]),
+            "is_win5_hit": int(s["is_win5_hit"]),
+            "payout_yen": int(s["realized_payout_yen"]),
+            "dry_run": 1,
+            "notes": f"OOS自動検証 ({ev.get('hit_combination') or '-'})",
+        }
+        repo.upsert_live_record(rec)
+        updated += 1
+    return updated
+
+
 def export_live_performance_json(
     repo: DatabaseRepository,
     out_path: str | Path,

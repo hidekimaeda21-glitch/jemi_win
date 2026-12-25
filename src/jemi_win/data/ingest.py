@@ -100,10 +100,10 @@ def ingest_win5_years(
     if max_events is not None:
         stubs = stubs[-max_events:]
 
-    existing_events = repo.get_existing_event_ids()
+    existing_events = repo.get_finished_event_ids()
     pending_stubs = [s for s in stubs if s["event_id"] not in existing_events]
     logger.info(
-        "Found %d WIN5 events for years %s (%d already in DB, %d to fetch)",
+        "Found %d WIN5 events for years %s (%d already finished in DB, %d to fetch)",
         len(stubs),
         years,
         len(stubs) - len(pending_stubs),
@@ -127,7 +127,7 @@ def ingest_win5_years(
                     if not race.get("race_id"):
                         continue
                     repo.upsert_race(race)
-                    repo.upsert_entries(entries)
+                    repo.replace_race_entries(race["race_id"], entries)
                     if odds_rows:
                         repo.update_entry_odds(race["race_id"], odds_rows)
                 valid_legs = [lg for lg in bundle["legs"] if lg.get("race_id")]

@@ -473,10 +473,19 @@ class DatabaseRepository:
     # ------------------------------------------------------------------
     # Queries
     # ------------------------------------------------------------------
-    def get_existing_event_ids(self) -> set[str]:
+    def get_existing_event_ids(self, finished_only: bool = False) -> set[str]:
+        sql = (
+            "SELECT event_id FROM win5_events WHERE status = 'finished'"
+            if finished_only
+            else "SELECT event_id FROM win5_events"
+        )
         with self.connect() as conn:
-            rows = conn.execute("SELECT event_id FROM win5_events").fetchall()
+            rows = conn.execute(sql).fetchall()
         return {r["event_id"] for r in rows}
+
+    def get_finished_event_ids(self) -> set[str]:
+        """Return event_ids that already have finalized official results (`status = 'finished'`)."""
+        return self.get_existing_event_ids(finished_only=True)
 
     def get_event_status(self, event_id: str) -> str | None:
         with self.connect() as conn:

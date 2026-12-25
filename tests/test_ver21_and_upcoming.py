@@ -656,3 +656,251 @@ def test_web_cache_busting_and_workflow_pages_sync() -> None:
     assert "40 4 * * 0" in workflow_yml
     assert "pages/builds" in workflow_yml
     assert "buy_sokupat_jemi_win.py" in workflow_yml
+
+
+def test_default_target_years_rollover_to_2027_and_run_cycle(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime
+    from jemi_win.config import JST, get_default_target_years
+
+    assert get_default_target_years(datetime(2026, 12, 31, 23, 59, tzinfo=JST)) == [2025, 2026]
+    assert get_default_target_years(datetime(2027, 1, 1, 0, 0, tzinfo=JST)) == [2025, 2026, 2027]
+    assert get_default_target_years(datetime(2027, 1, 10, 21, 30, tzinfo=JST)) == [2025, 2026, 2027]
+
+    captured: dict[str, list[int]] = {}
+
+    def fake_ingest_years(repo, years, fetch_horse_history=True, max_workers=6, delay_sec=0.05):
+        captured["years"] = list(years)
+        return {"newly_ingested_events": 0}
+
+    monkeypatch.setattr("jemi_win.pipeline.ingest_win5_years", fake_ingest_years)
+    monkeypatch.setattr("jemi_win.pipeline.export_dashboard_bundle", lambda **kwargs: {})
+
+    repo = DatabaseRepository(tmp_path / "rollover.db")
+    summary = run_scheduled_cycle(
+        repo=repo,
+        phase="sunday_result",
+        docs_data_dir=tmp_path / "docs_data",
+        now_jst=datetime(2027, 1, 10, 21, 30, tzinfo=JST),
+    )
+    assert captured["years"] == [2025, 2026, 2027]
+    assert summary["target_years"] == [2025, 2026, 2027]
+
+
+def test_export_blocks_backward_rollback_and_missing_upcoming_fallback(
+    synthetic_win5_dataset, tmp_path: Path, monkeypatch
+) -> None:
+    from datetime import datetime
+    from jemi_win.data.netkeiba_upcoming import JST
+    from jemi_win.pipeline import export_dashboard_bundle, is_existing_prediction_locked
+
+    existing_20261220 = {
+        "event_id": "20261220",
+        "event_date": "2026-12-20",
+        "event_status": "upcoming",
+        "first_leg_post_time": "14:45",
+        "legs": [],
+    }
+    locked, reason = is_existing_prediction_locked(
+        existing_20261220,
+        target_event_id="20261213",
+        target_event_date="2026-12-13",
+        phase="sunday_final",
+        now_jst=datetime(2026, 12, 20, 19, 23, tzinfo=JST),
+    )
+    assert locked is True
+    assert reason == "older_target_rejected"
+
+    # Also works when target_event_date is omitted (compares 8-digit YYYYMMDD IDs)
+    locked_id_only, reason_id_only = is_existing_prediction_locked(
+        existing_20261220,
+        target_event_id="20261213",
+        phase="sunday_final",
+        now_jst=datetime(2026, 12, 20, 19, 23, tzinfo=JST),
+    )
+    assert locked_id_only is True
+    assert reason_id_only == "older_target_rejected"
+
+    # Same-event sunday_result phase is NOT blocked
+    locked_res, _ = is_existing_prediction_locked(
+        existing_20261220,
+        target_event_id="20261220",
+        target_event_date="2026-12-20",
+        phase="sunday_result",
+        now_jst=datetime(2026, 12, 20, 21, 30, tzinfo=JST),
+    )
+    assert locked_res is False
+
+    # Seed DB with historical events and write an existing 2026-12-20 win5_prediction.json
+    events_df, entries_df, _ = synthetic_win5_dataset
+    repo = DatabaseRepository(tmp_path / "rollback.db")
+    for row in events_df.to_dict("records"):
+        repo.upsert_win5_event(row)
+    for rid, grp in entries_df.groupby("race_id", sort=False):
+        r0 = grp.iloc[0]
+        repo.upsert_race(
+            {
+                "race_id": str(rid),
+                "race_date": str(r0["race_date"]),
+                "venue_code": str(r0["venue_code"]),
+                "venue_name": str(r0["venue_name"]),
+                "race_no": int(r0["race_no"]),
+                "race_name": str(r0["race_name"]),
+                "grade": str(r0["grade"]),
+                "race_class_rank": int(r0["race_class_rank"]),
+                "weight_rule": str(r0["weight_rule"]),
+                "surface": str(r0["surface"]),
+                "distance": int(r0["distance"]),
+                "track_condition": str(r0["track_condition"]),
+                "prize_1st_man": float(r0["prize_1st_man"]),
+                "field_size": int(r0["field_size"]),
+            }
+        )
+        repo.upsert_entries(grp.to_dict("records"))
+        repo.upsert_win5_legs(
+            [
+                {
+                    "event_id": str(r0["event_id"]),
+                    "leg_no": int(r0["leg_no"]),
+                    "race_id": str(rid),
+                    "winner_horse_no": int(r0["leg_winner_horse_no"]),
+                }
+            ]
+        )
+
+    out_dir = tmp_path / "docs_data"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pred_path = out_dir / "win5_prediction.json"
+    sentinel_text = json.dumps(existing_20261220, ensure_ascii=False, indent=2)
+    pred_path.write_text(sentinel_text, encoding="utf-8")
+
+    # Simulate delayed sunday_final cron where netkeiba discovery returns None
+    monkeypatch.setattr("jemi_win.pipeline.ingest_upcoming_win5_netkeiba", lambda **kwargs: None)
+    monkeypatch.setattr("jemi_win.pipeline.fetch_next_scheduled_win5", lambda: None)
+
+    reports_dir = tmp_path / "reports"
+    # Pre-create empty dummy backtest report so export_dashboard_bundle doesn't retrain unnecessarily
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    (reports_dir / "walk_forward_report.json").write_text(json.dumps({"events": []}), encoding="utf-8")
+
+    run_scheduled_cycle(
+        repo=repo,
+        phase="sunday_final",
+        docs_data_dir=out_dir,
+        now_jst=datetime(2026, 12, 20, 19, 23, tzinfo=JST),
+    )
+    # Existing 2026-12-20 JSON must be preserved byte-for-byte
+    assert pred_path.read_text(encoding="utf-8") == sentinel_text
+
+    # Direct export_dashboard_bundle targeting an older event must also keep 2026-12-20
+    oldest_eid = str(events_df["event_id"].iloc[0])
+    export_dashboard_bundle(
+        repo=repo,
+        docs_data_dir=out_dir,
+        phase="sunday_final",
+        event_id=oldest_eid,
+        reports_dir=reports_dir,
+        now_jst=datetime(2026, 12, 20, 19, 23, tzinfo=JST),
+    )
+    assert pred_path.read_text(encoding="utf-8") == sentinel_text
+
+
+def test_upcoming_event_transitions_to_finished_and_syncs_live_records(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from jemi_win.data.ingest import ingest_win5_years
+    from jemi_win.live_records import fetch_all_live_records, sync_live_records_from_backtest
+
+    repo = DatabaseRepository(tmp_path / "transition.db")
+    repo.upsert_win5_event({"event_id": "20261220", "event_date": "2026-12-20", "status": "upcoming"})
+    repo.upsert_win5_event({"event_id": "20261213", "event_date": "2026-12-13", "status": "finished"})
+
+    assert "20261213" in repo.get_finished_event_ids()
+    assert "20261220" not in repo.get_finished_event_ids()
+    assert "20261220" in repo.get_existing_event_ids()
+
+    fetched_events: list[str] = []
+
+    def fake_collect(client, target_years):
+        return [
+            {"event_id": "20261213", "event_date": "2026-12-13", "event_cname": "old"},
+            {"event_id": "20261220", "event_date": "2026-12-20", "event_cname": "new"},
+        ]
+
+    def fake_fetch_single(client, stub):
+        fetched_events.append(stub["event_id"])
+        return {
+            "event": {
+                "event_id": "20261220",
+                "event_date": "2026-12-20",
+                "status": "finished",
+                "payout_yen": 6201500,
+                "hit_tickets": 82,
+                "hit_combination": "1-15-8-16-13",
+            },
+            "legs": [],
+            "races": [],
+        }
+
+    monkeypatch.setattr("jemi_win.data.ingest.collect_win5_event_stubs", fake_collect)
+    monkeypatch.setattr("jemi_win.data.ingest._fetch_single_win5_event", fake_fetch_single)
+
+    res = ingest_win5_years(repo=repo, years=[2026], fetch_horse_history=False)
+    assert fetched_events == ["20261220"]
+    assert res["newly_ingested_events"] == 1
+    assert repo.get_event_status("20261220") == "finished"
+    assert "20261220" in repo.get_finished_event_ids()
+
+    # Non-destructive live record sync: preserves manual dry_run=0 record, appends 2026-12-19 & 2026-12-20
+    repo.upsert_live_record(
+        {
+            "record_id": "20261213:balance",
+            "event_id": "20261213",
+            "event_date": "2026-12-13",
+            "strategy": "balance",
+            "formation_shape": "1×2×4×2×2",
+            "num_tickets": 32,
+            "cost_yen": 3200,
+            "legs_hit": 5,
+            "is_win5_hit": 1,
+            "payout_yen": 500000,
+            "dry_run": 0,
+            "notes": "手動実戦記録",
+        }
+    )
+    fake_bt = {
+        "events": [
+            {
+                "event_id": "20261213",
+                "event_date": "2026-12-13",
+                "hit_combination": "13-10-8-10-1",
+                "strategies": {
+                    "balance": {"shape": "1×4×2×2×2", "num_tickets": 32, "cost_yen": 3200, "legs_hit": 3, "is_win5_hit": 0, "realized_payout_yen": 0}
+                },
+            },
+            {
+                "event_id": "20261219",
+                "event_date": "2026-12-19",
+                "hit_combination": "1-7-2-5-12",
+                "strategies": {
+                    "balance": {"shape": "2×2×2×2×2", "num_tickets": 32, "cost_yen": 3200, "legs_hit": 3, "is_win5_hit": 0, "realized_payout_yen": 0}
+                },
+            },
+            {
+                "event_id": "20261220",
+                "event_date": "2026-12-20",
+                "hit_combination": "1-15-8-16-13",
+                "strategies": {
+                    "balance": {"shape": "1×1×2×4×4", "num_tickets": 32, "cost_yen": 3200, "legs_hit": 2, "is_win5_hit": 0, "realized_payout_yen": 0}
+                },
+            },
+        ]
+    }
+    added = sync_live_records_from_backtest(repo, fake_bt, strategy="balance")
+    assert added == 2
+    recs = {r["record_id"]: r for r in fetch_all_live_records(repo)}
+    assert set(recs.keys()) == {"20261213:balance", "20261219:balance", "20261220:balance"}
+    # Manual live record must be untouched
+    assert recs["20261213:balance"]["dry_run"] == 0
+    assert recs["20261213:balance"]["payout_yen"] == 500000
+    assert recs["20261213:balance"]["notes"] == "手動実戦記録"
+

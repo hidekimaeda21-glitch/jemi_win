@@ -13,7 +13,13 @@ from jemi_win.backtest.walk_forward import (
     run_walk_forward_backtest,
     save_walk_forward_reports,
 )
-from jemi_win.config import DEFAULT_BUDGET_YEN, DEFAULT_EXPECTED_TICKETS, REPORTS_DIR
+from jemi_win.config import (
+    DEFAULT_BUDGET_YEN,
+    DEFAULT_EXPECTED_TICKETS,
+    JST,
+    REPORTS_DIR,
+    get_default_target_years,
+)
 from jemi_win.data.ingest import ingest_win5_years
 from jemi_win.data.netkeiba_upcoming import (
     ingest_upcoming_win5_netkeiba,
@@ -26,12 +32,12 @@ from jemi_win.live_records import (
     export_live_performance_json,
     fetch_all_live_records,
     seed_live_records_from_backtest,
+    sync_live_records_from_backtest,
 )
 from jemi_win.model.win_model import WinLightGBMModel
 from jemi_win.predict import build_event_prediction_payload
 
 logger = logging.getLogger(__name__)
-JST = timezone(timedelta(hours=9))
 
 
 def is_existing_prediction_locked(
@@ -39,18 +45,41 @@ def is_existing_prediction_locked(
     target_event_id: str,
     phase: str,
     now_jst: datetime | None = None,
+    target_event_date: str | None = None,
 ) -> tuple[bool, str]:
     """Return `(True, reason)` if an existing `win5_prediction.json` must NOT be overwritten.
 
-    Protects pre-post predictions from being overwritten by post-start or finalized odds:
-    - Applies only when the existing prediction file belongs to the same `event_id`.
-    - Never blocks transitioning to a brand-new upcoming `event_id` (e.g. 20261219 -> 20261220).
-    - Blocks prediction-phase overwrites when `official_result` exists, `event_status == 'finished'`,
-      `prediction_locked` is True, or JST current time has reached/passed WIN1 post time.
+    Protects pre-post predictions from being overwritten by post-start, finalized, or stale events:
+    - Never blocks `sunday_result` phase updates.
+    - Blocks non-result phase overwrites when `target_event_date < existing_event_date`
+      (or 8-digit YYYYMMDD `target_event_id < existing_event_id`), preventing stale rollback.
+    - Never blocks transitioning to a brand-new newer upcoming `event_id` (e.g. 20261219 -> 20261220).
+    - Blocks prediction-phase overwrites on the same event when `official_result` exists,
+      `event_status == 'finished'`, `prediction_locked` is True, or JST current time has
+      reached/passed WIN1 post time.
     """
     if phase == "sunday_result":
         return False, ""
-    if str(existing_payload.get("event_id") or "") != str(target_event_id):
+
+    existing_id = str(existing_payload.get("event_id") or "").strip()
+    existing_date = str(existing_payload.get("event_date") or "").strip()
+    tgt_id = str(target_event_id or "").strip()
+    tgt_date = str(target_event_date or "").strip()
+
+    # Guard against rolling back to an older event (e.g. cron delay fallback to previous week's DB event)
+    if tgt_date and existing_date and tgt_date < existing_date:
+        return True, "older_target_rejected"
+    if (
+        not tgt_date
+        and len(tgt_id) == 8
+        and tgt_id.isdigit()
+        and len(existing_id) == 8
+        and existing_id.isdigit()
+        and tgt_id < existing_id
+    ):
+        return True, "older_target_rejected"
+
+    if existing_id != tgt_id:
         return False, ""
     if existing_payload.get("official_result") is not None:
         return True, "official_result_finalized"
@@ -59,13 +88,12 @@ def is_existing_prediction_locked(
     if bool(existing_payload.get("prediction_locked")):
         return True, "explicitly_locked"
 
-    ev_date = str(existing_payload.get("event_date") or "").strip()
     first_post = existing_payload.get("first_leg_post_time")
     if not first_post:
         legs = existing_payload.get("legs") or []
         if legs and isinstance(legs[0], dict):
             first_post = legs[0].get("post_time")
-    if ev_date and is_event_post_time_passed(ev_date, first_post, now_jst=now_jst):
+    if existing_date and is_event_post_time_passed(existing_date, first_post, now_jst=now_jst):
         return True, "first_leg_started"
     return False, ""
 
@@ -81,6 +109,7 @@ def export_dashboard_bundle(
     draw_confirmed: bool = True,
     odds_meta: dict[str, Any] | None = None,
     now_jst: datetime | None = None,
+    preserve_existing_on_missing_upcoming: bool = False,
 ) -> dict[str, Path]:
     """Export `win5_prediction.json`, `backtest_report.json`, and `live_performance.json`.
 
@@ -88,8 +117,11 @@ def export_dashboard_bundle(
       upcoming WIN5 events (ingested from netkeiba).
     - Strictly trains the 1st-place LightGBM model ONLY on `status='finished'` events
       with `event_date < target_event_date` (zero leakage).
-    - Refuses to overwrite `win5_prediction.json` for an already-started/finished event
-      during non-result phases so post-start odds can never alter pre-race predictions.
+    - Refuses to overwrite `win5_prediction.json` for an already-started/finished event,
+      an older event date (rollback protection), or when upcoming discovery returned None
+      during non-result phases.
+    - Automatically seeds or non-destructively syncs `live_records` on `sunday_result`
+      or backtest recomputation.
     """
     out_dir = Path(docs_data_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -126,7 +158,15 @@ def export_dashboard_bundle(
 
     pred_path = out_dir / "win5_prediction.json"
     preserve_existing_prediction = False
-    if pred_path.exists():
+    if preserve_existing_on_missing_upcoming and phase != "sunday_result" and pred_path.exists():
+        preserve_existing_prediction = True
+        logger.warning(
+            "LOCKED: Upcoming netkeiba event unavailable (phase=%s); preserving existing win5_prediction.json without falling back to stale DB event %s (%s).",
+            phase,
+            t_eid,
+            t_date,
+        )
+    elif pred_path.exists():
         try:
             existing_pred = json.loads(pred_path.read_text(encoding="utf-8"))
             if isinstance(existing_pred, dict):
@@ -135,6 +175,7 @@ def export_dashboard_bundle(
                     target_event_id=t_eid,
                     phase=phase,
                     now_jst=effective_now,
+                    target_event_date=t_date,
                 )
                 if locked:
                     preserve_existing_prediction = True
@@ -203,9 +244,13 @@ def export_dashboard_bundle(
     bt_path = out_dir / "backtest_report.json"
     bt_path.write_text(json.dumps(bt_report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Non-destructive live_records sync & export
+    # Non-destructive live_records seed / auto-sync & export
     if not fetch_all_live_records(repo):
         seed_live_records_from_backtest(repo, bt_report, strategy="balance", last_n_events=12)
+    elif phase == "sunday_result" or recompute_backtest:
+        synced = sync_live_records_from_backtest(repo, bt_report, strategy="balance", last_n_events=12)
+        if synced:
+            logger.info("Synced %d new/settled live_records from latest backtest report.", synced)
     live_path = export_live_performance_json(repo, out_dir / "live_performance.json")
 
     logger.info("Exported dashboard JSON bundle to %s (target event %s / %s)", out_dir, t_eid, t_date)
@@ -231,20 +276,24 @@ def run_scheduled_cycle(
         Automatically discovers & ingests the nearest upcoming WIN5 event (5 races +
         entries + live/expected odds + past races) from netkeiba into SQLite, then
         generates `docs/data/win5_prediction.json` for that exact upcoming date.
-        Post-start / finalized events are strictly locked against overwrite.
+        Post-start / finalized / stale-rollback events are strictly locked against overwrite.
     - `sunday_result`:
-        Incrementally ingests finished official JRA WIN5 results, updates backtest
-        & live records, and exports updated dashboard JSONs.
+        Incrementally ingests finished official JRA WIN5 results for `[2025 .. current_year_jst]`,
+        updates backtest & non-destructively syncs live records, and exports updated dashboard JSONs.
     """
-    target_years = years or [2025, 2026]
+    target_years = list(years) if years else get_default_target_years(now_jst=now_jst)
     ingest_summary: dict[str, Any] | None = None
     target_event_id: str | None = None
     draw_confirmed = True
     odds_meta: dict[str, Any] | None = None
     prediction_locked_skipped = False
+    preserve_on_missing_upcoming = False
 
     if phase == "sunday_result":
-        logger.info("Phase sunday_result: incrementally ingesting latest official JRA WIN5 results...")
+        logger.info(
+            "Phase sunday_result: incrementally ingesting latest official JRA WIN5 results (years=%s)...",
+            target_years,
+        )
         ingest_summary = ingest_win5_years(
             repo=repo,
             years=target_years,
@@ -279,7 +328,10 @@ def run_scheduled_cycle(
                     ingest_summary.get("skipped_reason"),
                 )
         else:
-            logger.warning("Upcoming netkeiba ingest returned no event; falling back to latest DB event.")
+            preserve_on_missing_upcoming = True
+            logger.warning(
+                "Upcoming netkeiba ingest returned no event; preserving existing win5_prediction.json if present."
+            )
 
     exported = export_dashboard_bundle(
         repo=repo,
@@ -291,10 +343,12 @@ def run_scheduled_cycle(
         draw_confirmed=draw_confirmed,
         odds_meta=odds_meta,
         now_jst=now_jst,
+        preserve_existing_on_missing_upcoming=preserve_on_missing_upcoming,
     )
 
     return {
         "phase": phase,
+        "target_years": target_years,
         "target_event_id": target_event_id,
         "prediction_locked_skipped": prediction_locked_skipped,
         "ingest_summary": ingest_summary,

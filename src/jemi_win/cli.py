@@ -18,6 +18,7 @@ from jemi_win.config import (
     DEFAULT_DB_PATH,
     REPO_ROOT,
     REPORTS_DIR,
+    get_default_target_years,
 )
 from jemi_win.data.ingest import ingest_win5_years
 from jemi_win.db.repository import DatabaseRepository, pack_db_gzip, unpack_db_gzip
@@ -34,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_ing = sub.add_parser("ingest", help="Ingest official JRA WIN5 data into SQLite")
-    p_ing.add_argument("--years", type=int, nargs="+", default=[2025, 2026])
+    p_ing.add_argument("--years", type=int, nargs="+", default=None, help="Target years (default: 2025..current JST year)")
     p_ing.add_argument("--no-horse-history", action="store_true")
     p_ing.add_argument("--max-events", type=int, default=None)
     p_ing.add_argument("--workers", type=int, default=6)
@@ -61,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_cyc.add_argument("--out-dir", type=Path, default=REPO_ROOT / "docs" / "data")
     p_cyc.add_argument("--budget", type=int, default=DEFAULT_BUDGET_YEN)
-    p_cyc.add_argument("--years", type=int, nargs="+", default=[2025, 2026])
+    p_cyc.add_argument("--years", type=int, nargs="+", default=None, help="Target years (default: 2025..current JST year)")
     p_cyc.add_argument("--target-date", default=None, help="Optional YYYY-MM-DD override for upcoming WIN5 date")
 
     p_pack = sub.add_parser("db-pack", help="Compress SQLite DB to .db.gz seed")
@@ -101,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "ingest":
         counts = ingest_win5_years(
             repo=repo,
-            years=args.years,
+            years=args.years or get_default_target_years(),
             fetch_horse_history=not args.no_horse_history,
             max_workers=args.workers,
             max_events=args.max_events,

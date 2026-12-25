@@ -2,7 +2,28 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+# Timezone & dynamic year range defaults
+JST = timezone(timedelta(hours=9))
+DEFAULT_START_YEAR = 2025
+
+
+def get_default_target_years(
+    now_jst: datetime | None = None,
+    start_year: int = DEFAULT_START_YEAR,
+) -> list[int]:
+    """Return inclusive year range `[start_year .. current_year_jst]` for WIN5 ingestion."""
+    if now_jst is None:
+        dt_jst = datetime.now(JST)
+    elif now_jst.tzinfo is None:
+        dt_jst = now_jst.replace(tzinfo=JST)
+    else:
+        dt_jst = now_jst.astimezone(JST)
+    end_year = max(start_year, dt_jst.year)
+    return list(range(start_year, end_year + 1))
+
 
 # Repository paths
 PACKAGE_DIR = Path(__file__).resolve().parent
