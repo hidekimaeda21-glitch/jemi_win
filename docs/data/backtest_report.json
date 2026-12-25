@@ -1,6 +1,6 @@
 {
-  "run_id": "wf_20261225T112617Z",
-  "generated_at_utc": "2026-12-25T11:26:17.441296+00:00",
+  "run_id": "wf_20261225T185629Z",
+  "generated_at_utc": "2026-12-25T18:56:29.725098+00:00",
   "config": {
     "budget_yen": 3200,
     "min_train_events": 46,
@@ -10098,7 +10098,7 @@
           "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01487,
+          "predicted_hit_prob": 0.014869,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -10107,7 +10107,7 @@
           "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01487,
+          "predicted_hit_prob": 0.014869,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
