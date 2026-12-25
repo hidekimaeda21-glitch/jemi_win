@@ -22,8 +22,8 @@ from jemi_win.config import (
     WIN5_NUM_LEGS,
     WIN5_UNIT_YEN,
 )
-from jemi_win.market.overlay import FormationEvaluation, evaluate_formation
-from jemi_win.optimizer.entropy import ChaosAssessment, assess_race_chaos
+from jemi_win.market.overlay import FormationEvaluation, evaluate_formation, shrink_overlay_ratio
+from jemi_win.optimizer.entropy import ChaosAssessment, ChaosRank, assess_race_chaos
 
 StrategyName = Literal["balance", "solid", "high_payout", "uniform"]
 
@@ -108,19 +108,21 @@ def _rank_runners_for_strategy(
     if not eligible:
         eligible = list(runners)
 
-    def score_fn(r: dict[str, Any]) -> float:
+    def score_fn(r: dict[str, Any]) -> tuple[float, float, int]:
         p = max(1e-6, float(r["win_prob"]))
         q = max(1e-6, float(r["market_prob"]))
-        ov = p / q
+        ov_shrunk = shrink_overlay_ratio(p / q)
         if strategy == "solid" or strategy == "uniform":
-            return p
-        if strategy == "balance":
-            # Strong win chance boosted by positive overlay
-            return p * (float(np.clip(ov, 0.5, 3.0)) ** 0.85)
-        # high_payout: elevate viable positive-overlay mid/longshot winners (p >= 0.03)
-        viability = 1.0 if p >= 0.03 else 0.20
-        mid_payout_boost = 1.15 if (0.04 <= q <= 0.22 and ov >= 1.0) else 1.0
-        return viability * mid_payout_boost * (p ** 0.55) * (float(np.clip(ov, 0.4, 5.0)) ** 2.2)
+            primary = p
+        elif strategy == "balance":
+            # Strong win chance boosted by shrunk positive overlay
+            primary = p * (ov_shrunk ** 0.85)
+        else:
+            # high_payout: elevate viable positive-overlay mid/longshot winners (p >= 0.03)
+            viability = 1.0 if p >= 0.03 else 0.20
+            mid_payout_boost = 1.15 if (0.04 <= q <= 0.22 and ov_shrunk >= 1.0) else 1.0
+            primary = viability * mid_payout_boost * (p ** 0.55) * (ov_shrunk ** 2.2)
+        return (float(primary), float(r["win_prob"]), -int(r["horse_no"]))
 
     locked_list = sorted([r for r in eligible if int(r["horse_no"]) in locked], key=score_fn, reverse=True)
     free_list = sorted([r for r in eligible if int(r["horse_no"]) not in locked], key=score_fn, reverse=True)
@@ -137,9 +139,10 @@ def _leg_marginal_utility(
     if strategy == "solid":
         return float(np.log(p_sum))
 
-    # Overlay-weighted winning power in this leg
+    # Shrunk overlay-weighted winning power in this leg
     ov_power = sum(
-        float(r["win_prob"]) * (float(np.clip(float(r["win_prob"]) / max(1e-6, float(r["market_prob"])), 0.35, 4.5)) ** 1.4)
+        float(r["win_prob"])
+        * (shrink_overlay_ratio(float(r["win_prob"]) / max(1e-6, float(r["market_prob"]))) ** 1.4)
         for r in subset
     )
     ov_power = max(1e-9, ov_power)
@@ -163,6 +166,7 @@ def optimize_formation_dp(
     locked_horses: dict[int, set[int]] | None = None,
     excluded_horses: dict[int, set[int]] | None = None,
     max_picks_per_leg: int = MAX_PICKS_PER_LEG,
+    chaos_ranks_override: Sequence[ChaosRank] | None = None,
 ) -> StrategyPlan:
     """Find the globally optimal tilted 5-leg formation within `budget_yen` using exact DP.
 
@@ -180,6 +184,7 @@ def optimize_formation_dp(
     excluded_map = excluded_horses or {}
 
     chaos_list: list[ChaosAssessment] = []
+    effective_chaos_ranks: list[ChaosRank] = []
     ranked_by_leg: list[list[dict[str, Any]]] = []
     min_k_by_leg: list[int] = []
     max_k_by_leg: list[int] = []
@@ -188,6 +193,12 @@ def optimize_formation_dp(
         runners = leg_runners[leg_idx]
         chaos = assess_race_chaos([float(r["win_prob"]) for r in runners])
         chaos_list.append(chaos)
+        eff_rank: ChaosRank = (
+            chaos_ranks_override[leg_idx]
+            if chaos_ranks_override is not None and leg_idx < len(chaos_ranks_override)
+            else chaos.rank
+        )
+        effective_chaos_ranks.append(eff_rank)
 
         leg_no = leg_idx + 1
         locked = set(locked_map.get(leg_no, set()))
@@ -203,6 +214,24 @@ def optimize_formation_dp(
     # Ensure budget is feasible given locked horses; if locked product exceeds max_tickets, honor locked
     min_prod = int(np.prod(min_k_by_leg))
     effective_max_tickets = max(max_tickets, min_prod)
+
+    # Guard against extreme skew (e.g. 1-horse bank on a chaotic leg) in balance/solid when budget permits
+    if strategy in ("balance", "solid"):
+        chaotic_indices = sorted(
+            [
+                i
+                for i in range(WIN5_NUM_LEGS)
+                if effective_chaos_ranks[i] == "chaotic" and min_k_by_leg[i] < 2 and max_k_by_leg[i] >= 2
+            ],
+            key=lambda i: (-chaos_list[i].normalized_entropy, i),
+        )
+        cur_prod = min_prod
+        for i in chaotic_indices:
+            new_prod = (cur_prod // min_k_by_leg[i]) * 2
+            if new_prod <= effective_max_tickets:
+                min_k_by_leg[i] = 2
+                cur_prod = new_prod
+        min_prod = cur_prod
 
     # Precompute per-leg utility table U[leg][k]
     leg_utils: list[dict[int, float]] = []
@@ -362,6 +391,7 @@ def generate_all_strategy_plans(
     carry_over_in_yen: int = 0,
     locked_horses: dict[int, set[int]] | None = None,
     excluded_horses: dict[int, set[int]] | None = None,
+    chaos_ranks_override: Sequence[ChaosRank] | None = None,
 ) -> dict[str, StrategyPlan]:
     """Generate all 3 tilted WIN5 strategy plans simultaneously."""
     return {
@@ -373,6 +403,7 @@ def generate_all_strategy_plans(
             carry_over_in_yen=carry_over_in_yen,
             locked_horses=locked_horses,
             excluded_horses=excluded_horses,
+            chaos_ranks_override=chaos_ranks_override,
         )
         for strat in ("balance", "solid", "high_payout")
     }

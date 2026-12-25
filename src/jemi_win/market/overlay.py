@@ -61,6 +61,22 @@ def compute_market_implied_probs(win_odds: Sequence[float]) -> np.ndarray:
     return inv / total if total > 0 else np.full(len(odds), 1.0 / len(odds))
 
 
+# Bayesian overlay shrinkage parameters (curbs 5-leg longshot EV compounding)
+DEFAULT_OVERLAY_SHRINKAGE_K = 0.55
+OVERLAY_SHRUNK_MIN = 0.50
+OVERLAY_SHRUNK_MAX = 2.50
+
+
+def shrink_overlay_ratio(
+    raw_ov: float,
+    k: float = DEFAULT_OVERLAY_SHRINKAGE_K,
+    lo: float = OVERLAY_SHRUNK_MIN,
+    hi: float = OVERLAY_SHRUNK_MAX,
+) -> float:
+    """Apply Bayesian shrinkage toward 1.0: `ov_shrunk = clip(1 + k * (ov - 1), lo, hi)`."""
+    return float(np.clip(1.0 + k * (float(raw_ov) - 1.0), lo, hi))
+
+
 def compute_overlay_ratios(
     ai_win_probs: Sequence[float],
     market_probs: Sequence[float],
@@ -156,11 +172,18 @@ def evaluate_formation(
 
     # Vectorized exact combination evaluation
     if num_tickets <= exact_combo_limit:
-        p_lists = [[float(leg_maps[i][h]["win_prob"]) for h in picks_clean[i]] for i in range(5)]
         q_lists = [[max(1e-6, float(leg_maps[i][h]["market_prob"])) for h in picks_clean[i]] for i in range(5)]
+        ov_shrunk_lists = [
+            [
+                shrink_overlay_ratio(float(leg_maps[i][h]["win_prob"]) / max(1e-6, float(leg_maps[i][h]["market_prob"])))
+                for h in picks_clean[i]
+            ]
+            for i in range(5)
+        ]
 
-        p_combos = np.array([float(np.prod(c)) for c in product(*p_lists)], dtype=float)
         q_combos = np.array([float(np.prod(c)) for c in product(*q_lists)], dtype=float)
+        ov_shrunk_combos = np.array([float(np.prod(c)) for c in product(*ov_shrunk_lists)], dtype=float)
+        p_eff_combos = q_combos * ov_shrunk_combos
 
         n_t = max(1, int(total_tickets))
         pool = WIN5_PAYOUT_RATE * WIN5_UNIT_YEN * n_t + max(0, int(carry_over_in_yen))
@@ -169,16 +192,25 @@ def evaluate_formation(
         payouts = np.minimum(float(WIN5_MAX_PAYOUT_YEN), pool * inv_w)
         payouts = np.maximum(float(WIN5_UNIT_YEN), np.floor(payouts / 10.0) * 10.0)
 
-        exp_return = float(np.sum(p_combos * payouts))
+        exp_return = float(np.sum(p_eff_combos * payouts))
         ev_ratio = exp_return / cost_yen if cost_yen > 0 else 0.0
         min_pay = float(np.min(payouts))
         med_pay = float(np.median(payouts))
         max_pay = float(np.max(payouts))
-        avg_ov = float(np.mean(p_combos / q_combos))
+        avg_ov = float(np.mean(ov_shrunk_combos))
     else:
-        # Large-formation analytic approximation
+        # Large-formation analytic approximation (using shrunk overlay)
         leg_ov_means = [
-            float(np.mean([float(leg_maps[i][h]["win_prob"]) / max(1e-6, float(leg_maps[i][h]["market_prob"])) for h in picks_clean[i]]))
+            float(
+                np.mean(
+                    [
+                        shrink_overlay_ratio(
+                            float(leg_maps[i][h]["win_prob"]) / max(1e-6, float(leg_maps[i][h]["market_prob"]))
+                        )
+                        for h in picks_clean[i]
+                    ]
+                )
+            )
             for i in range(5)
         ]
         leg_q_min = [min(max(1e-6, float(leg_maps[i][h]["market_prob"])) for h in picks_clean[i]) for i in range(5)]

@@ -8,43 +8,72 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from jemi_win.config import DEFAULT_CALIBRATION_METHOD
 from jemi_win.features.win_features import FEATURE_COLUMNS, FUNDAMENTAL_FEATURE_COLUMNS
 from jemi_win.model.calibration import RaceWinCalibrator
 
 FEATURE_JP_LABELS: dict[str, str] = {
+    "horse_career_starts": "通算出走数（経験値）",
+    "horse_career_wins": "通算勝利数",
     "horse_win_conversion_index": "勝ち切り指数（1着/3着内率）",
     "horse_win_rate": "通算1着率",
+    "horse_place_rate": "通算複勝率（3着内率）",
     "horse_recent3_win_rate": "直近3走1着率",
     "horse_recent5_win_rate": "直近5走1着率",
     "horse_recent5_win_conversion": "直近5走の勝ち切り力",
     "horse_win_streak": "連勝勢い",
     "horse_last_was_win": "前走1着勢い",
+    "horse_last_finish_pct": "前走着順パーセンタイル",
+    "horse_last_pop_overperf": "前走人気比パフォーマンス",
     "horse_surface_win_rate": "同馬場（芝/ダ）1着率",
+    "horse_surface_win_conversion": "同馬場の勝ち切り力",
     "horse_venue_win_rate": "同コース1着率",
     "horse_dist_band_win_rate": "同距離帯1着率",
     "horse_going_win_rate": "馬場適性（良/道悪）",
     "horse_best_past_rating": "過去最高レーティング",
     "horse_last_past_rating": "前走レーティング",
+    "horse_rating_missing": "レーティング欠損フラグ",
+    "horse_dist_change": "前走からの距離増減",
     "horse_second_third_rate": "2〜3着善戦率（勝ち切れなさ）",
     "jockey_win_rate": "騎手1着率",
     "jockey_win_conversion": "騎手1着勝負度",
     "jockey_venue_win_rate": "騎手コース1着率",
     "jockey_stakes_win_rate": "騎手OP/重賞1着率",
     "trainer_win_rate": "調教師1着率",
+    "trainer_win_conversion": "調教師1着勝負度",
     "jockey_continuity": "騎手継続騎乗",
     "pace_front_advantage": "展開・逃げ切り適性",
     "pace_closer_advantage": "展開・差し切り適性",
+    "race_front_runner_count": "想定先行勢頭数",
+    "race_front_runner_ratio": "想定先行勢比率",
     "horse_prior_early_pos_pct": "先行力（過去コーナー位置）",
     "horse_prior_closing_gain": "捲り・差し切り力",
     "horse_prior_last3f_rank_pct": "上がり3F切れ味",
     "market_implied_prob": "市場単勝支持率",
     "log_win_odds": "単勝オッズ評価",
     "win_to_place_odds_ratio": "単勝/複勝オッズ比（勝ち切り支持）",
+    "odds_rank_pct": "人気順パーセンタイル",
     "log_odds_gap_to_fav": "1番人気とのオッズ差",
+    "field_size": "出走頭数",
+    "distance": "競走距離（m）",
+    "is_turf": "芝レースフラグ",
+    "is_handicap": "ハンデ戦フラグ",
+    "is_soft_going": "道悪馬場フラグ",
+    "race_class_rank": "レースクラス階層",
+    "prize_1st_man": "1着賞金（万円）",
+    "bracket_pct": "枠番相対位置",
+    "horse_no_pct": "馬番相対位置",
+    "age": "馬齢",
+    "is_mare": "牝馬フラグ",
+    "is_gelding": "せん馬フラグ",
+    "burden_weight": "負担重量（斤量）",
+    "horse_weight": "馬体重（kg）",
+    "horse_weight_diff": "馬体重増減（kg）",
     "horse_win_rate_z": "レース内1着率相対値",
     "horse_win_conversion_z": "レース内勝ち切り指数相対値",
     "horse_recent5_win_rate_z": "レース内近走勝率相対値",
     "jockey_win_rate_z": "レース内騎手勝率相対値",
+    "horse_best_past_rating_z": "レース内最高レーティング相対値",
     "burden_diff_from_mean": "斤量有利不利",
     "horse_days_since_last": "ローテーション（休養間隔）",
 }
@@ -59,7 +88,7 @@ class WinLightGBMModel:
     def __init__(
         self,
         feature_cols: list[str] | None = None,
-        calibration_method: Literal["platt", "isotonic", "temperature"] = "platt",
+        calibration_method: Literal["platt", "isotonic", "temperature"] = DEFAULT_CALIBRATION_METHOD,
         use_market_blend: bool = True,
         random_state: int = 42,
         lgb_params: dict[str, Any] | None = None,
@@ -122,10 +151,17 @@ class WinLightGBMModel:
             inner_tr = df[~df["race_date"].isin(cal_dates)]
             inner_cal = df[df["race_date"].isin(cal_dates)]
         else:
-            # Tiny dataset fallback (e.g. unit tests)
-            split_row = max(10, int(len(df) * 0.7))
-            inner_tr = df.iloc[:split_row]
-            inner_cal = df.iloc[split_row:]
+            # Small dataset fallback: split by unique race_id so no single race is torn across folds
+            ordered_races = df["race_id"].drop_duplicates().tolist()
+            if len(ordered_races) >= 2:
+                split_r = max(1, min(len(ordered_races) - 1, int(len(ordered_races) * 0.7)))
+                cal_races = set(ordered_races[split_r:])
+                inner_tr = df[~df["race_id"].isin(cal_races)]
+                inner_cal = df[df["race_id"].isin(cal_races)]
+            else:
+                split_row = max(1, min(len(df) - 1, int(len(df) * 0.7)))
+                inner_tr = df.iloc[:split_row]
+                inner_cal = df.iloc[split_row:]
 
         X_tr = self._prepare_X(inner_tr)
         y_tr = inner_tr["target_win"].to_numpy(dtype=int)

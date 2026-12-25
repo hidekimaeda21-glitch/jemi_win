@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Calendar, Download, PlusCircle, RotateCcw } from 'lucide-react'
 import type { LivePerformanceData, LiveRecord } from '../types/win5'
-import { formatPct, formatSignedYen, formatYen, STRATEGY_LABELS } from '../lib/format'
+import { formatPct, formatSignedYen, formatYen, getTodayJstIso, STRATEGY_LABELS } from '../lib/format'
 
 interface LivePerformanceTabProps {
   initialData: LivePerformanceData
@@ -56,7 +56,7 @@ export function LivePerformanceTab({ initialData }: LivePerformanceTabProps) {
   })
 
   // Form state for adding a weekly record non-destructively
-  const [formDate, setFormDate] = useState<string>(() => new Date().toISOString().slice(0, 10))
+  const [formDate, setFormDate] = useState<string>(() => getTodayJstIso())
   const [formStrategy, setFormStrategy] = useState<string>('balance')
   const [formShape, setFormShape] = useState<string>('1×2×4×2×2')
   const [formCost, setFormCost] = useState<number>(3200)

@@ -30,6 +30,15 @@ export function formatOverlay(ov: number): string {
   return `${ov.toFixed(2)}×`
 }
 
+export function getTodayJstIso(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
 export const PHASE_LABELS: Record<string, string> = {
   friday_initial: '金曜夕・枠順確定初期予想',
   saturday_preview: '土曜夜・前日予想',

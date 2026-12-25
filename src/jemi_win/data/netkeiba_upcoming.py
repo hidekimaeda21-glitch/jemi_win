@@ -233,16 +233,17 @@ def parse_netkeiba_shutuba(
         grade_hint or None,
     )
 
-    # Parse entries
+    # Parse entries (keep Cancel/excluded rows as 取消/除外 for DB & UI visibility)
     entries: list[dict[str, Any]] = []
     draw_confirmed = True
     seq_no = 0
     for tr in soup.select("tr.HorseList"):
-        tr_classes = set(tr.get("class") or [])
-        if "Cancel" in tr_classes:
-            continue
         if not tr.select_one("td.HorseInfo"):
             continue
+        tr_classes = set(tr.get("class") or [])
+        row_text = tr.get_text(" ", strip=True)
+        is_scratched = ("Cancel" in tr_classes) or ("除外" in row_text) or ("取消" in row_text)
+        finish_status = "除外" if "除外" in row_text else ("取消" if is_scratched else "UPCOMING")
         seq_no += 1
 
         waku_td = tr.select_one("td[class*='Waku']")
@@ -344,15 +345,16 @@ def parse_netkeiba_shutuba(
                 "trainer_name": trainer_name,
                 "horse_weight": horse_weight,
                 "horse_weight_diff": horse_weight_diff,
-                "win_odds": win_odds,
+                "win_odds": None if is_scratched else win_odds,
                 "place_odds_min": None,
                 "place_odds_max": None,
-                "popularity": pop,
+                "popularity": None if is_scratched else pop,
                 "finish_pos": None,
-                "finish_status": "UPCOMING",
+                "finish_status": finish_status,
             }
         )
 
+    active_count = sum(1 for e in entries if e["finish_status"] not in ("取消", "除外"))
     race = {
         "race_id": race_id,
         "race_date": race_date,
@@ -372,7 +374,7 @@ def parse_netkeiba_shutuba(
         "weather": weather,
         "track_condition": track_condition,
         "prize_1st_man": prize_1st_man,
-        "field_size": len(entries),
+        "field_size": active_count,
         "post_time": post_time,
     }
     return race, entries, draw_confirmed
@@ -505,6 +507,38 @@ def parse_netkeiba_shutuba_past(html: str) -> dict[str, list[dict[str, Any]]]:
             m_hw = re.search(r"(\d{3})\([+\-]?\d+\)", txt)
             horse_weight = int(m_hw.group(1)) if m_hw else None
 
+            # Extract jockey_name from .Data03 (netkeiba format: "騎手 55.0 ...") or fallback text
+            jockey_name = None
+            d3_el = td.select_one(".Data03")
+            d3_txt = d3_el.get_text(" ", strip=True) if d3_el else ""
+            if d3_txt:
+                m_jk = re.search(r"([^\s\d/|]+)\s+\d{2}\.\d", d3_txt)
+                if m_jk:
+                    cand_j = m_jk.group(1).strip()
+                    if cand_j and not re.match(r"^(芝|ダ|障|\d+頭)", cand_j):
+                        jockey_name = cand_j
+            if jockey_name is None:
+                m_jk2 = re.search(r"\|\s*([A-Za-zＡ-Ｚ．.\u3040-\u30ff\u4e00-\u9faf]{2,10})\s+(?:\|\s*)?\d{2}\.\d", txt)
+                if m_jk2:
+                    cand_j = m_jk2.group(1).strip()
+                    if cand_j not in ("良", "稍重", "稍", "重", "不良"):
+                        jockey_name = cand_j
+
+            # Extract corner_positions (e.g. "3-3-2-2") and last_3f (e.g. "(34.5)") from .Data06 or full text
+            d6_el = td.select_one(".Data06")
+            d6_txt = d6_el.get_text(" ", strip=True) if d6_el else txt
+            corner_positions = None
+            m_cp = re.search(r"\b(\d{1,2}(?:-\d{1,2}){1,3})\b", d6_txt)
+            if m_cp:
+                corner_positions = m_cp.group(1)
+
+            last_3f = None
+            for m_l3 in re.finditer(r"\((\d{2}\.\d)\)", d6_txt):
+                val = float(m_l3.group(1))
+                if 28.0 <= val <= 50.0:
+                    last_3f = val
+                    break
+
             past_list.append(
                 {
                     "race_date": r_date,
@@ -516,10 +550,12 @@ def parse_netkeiba_shutuba_past(html: str) -> dict[str, list[dict[str, Any]]]:
                     "field_size": field_size,
                     "popularity": popularity,
                     "finish_pos": finish_pos,
-                    "jockey_name": None,
+                    "jockey_name": jockey_name,
                     "burden_weight": burden_weight,
                     "horse_weight": horse_weight,
                     "finish_time_sec": finish_time_sec,
+                    "corner_positions": corner_positions,
+                    "last_3f": last_3f,
                     "rating": None,
                 }
             )
@@ -775,6 +811,8 @@ def ingest_upcoming_win5_netkeiba(
         if valid_api_odds > 0:
             odds_statuses.append(od_status)
             for e in entries:
+                if e.get("finish_status") in ("取消", "除外"):
+                    continue
                 od = od_map.get(int(e["horse_no"]))
                 if od:
                     if od["win_odds"] is not None:
@@ -789,7 +827,10 @@ def ingest_upcoming_win5_netkeiba(
         elif prev_odds_map:
             logger.warning("Odds API returned empty for %s; preserving %d previously stored odds.", rid, len(prev_odds_map))
             for e in entries:
-                prev = prev_odds_map.get(int(e["horse_no"]))
+                if e.get("finish_status") in ("取消", "除外"):
+                    continue
+                hid = str(e.get("horse_id") or "")
+                prev = prev_odds_map.get(hid) if hid else None
                 if prev and e.get("win_odds") is None:
                     e["win_odds"] = prev["win_odds"]
                     e["place_odds_min"] = prev["place_odds_min"]

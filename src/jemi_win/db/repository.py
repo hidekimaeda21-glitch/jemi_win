@@ -41,6 +41,15 @@ class DatabaseRepository:
         schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
         with self.connect() as conn:
             conn.executescript(schema_sql)
+            # Idempotent migration for existing SQLite seed DBs
+            cols = {
+                str(r["name"])
+                for r in conn.execute("PRAGMA table_info(horse_past_races)").fetchall()
+            }
+            if "corner_positions" not in cols:
+                conn.execute("ALTER TABLE horse_past_races ADD COLUMN corner_positions TEXT;")
+            if "last_3f" not in cols:
+                conn.execute("ALTER TABLE horse_past_races ADD COLUMN last_3f REAL;")
 
     # ------------------------------------------------------------------
     # Upserts
@@ -281,11 +290,11 @@ class DatabaseRepository:
         INSERT INTO horse_past_races (
             horse_id, race_date, venue_name, race_name, surface, distance,
             track_condition, field_size, popularity, finish_pos, jockey_name,
-            burden_weight, horse_weight, finish_time_sec, rating
+            burden_weight, horse_weight, finish_time_sec, corner_positions, last_3f, rating
         ) VALUES (
             :horse_id, :race_date, :venue_name, :race_name, :surface, :distance,
             :track_condition, :field_size, :popularity, :finish_pos, :jockey_name,
-            :burden_weight, :horse_weight, :finish_time_sec, :rating
+            :burden_weight, :horse_weight, :finish_time_sec, :corner_positions, :last_3f, :rating
         )
         ON CONFLICT(horse_id, race_date, race_name) DO UPDATE SET
             venue_name = COALESCE(excluded.venue_name, horse_past_races.venue_name),
@@ -299,6 +308,8 @@ class DatabaseRepository:
             burden_weight = COALESCE(excluded.burden_weight, horse_past_races.burden_weight),
             horse_weight = COALESCE(excluded.horse_weight, horse_past_races.horse_weight),
             finish_time_sec = COALESCE(excluded.finish_time_sec, horse_past_races.finish_time_sec),
+            corner_positions = COALESCE(excluded.corner_positions, horse_past_races.corner_positions),
+            last_3f = COALESCE(excluded.last_3f, horse_past_races.last_3f),
             rating = COALESCE(excluded.rating, horse_past_races.rating)
         """
         defaults = {
@@ -313,6 +324,8 @@ class DatabaseRepository:
             "burden_weight": None,
             "horse_weight": None,
             "finish_time_sec": None,
+            "corner_positions": None,
+            "last_3f": None,
             "rating": None,
         }
         rows = [{**defaults, **r, "horse_id": horse_id} for r in past_races]
@@ -340,11 +353,11 @@ class DatabaseRepository:
         INSERT INTO horse_past_races (
             horse_id, race_date, venue_name, race_name, surface, distance,
             track_condition, field_size, popularity, finish_pos, jockey_name,
-            burden_weight, horse_weight, finish_time_sec, rating
+            burden_weight, horse_weight, finish_time_sec, corner_positions, last_3f, rating
         ) VALUES (
             :horse_id, :race_date, :venue_name, :race_name, :surface, :distance,
             :track_condition, :field_size, :popularity, :finish_pos, :jockey_name,
-            :burden_weight, :horse_weight, :finish_time_sec, :rating
+            :burden_weight, :horse_weight, :finish_time_sec, :corner_positions, :last_3f, :rating
         )
         ON CONFLICT(horse_id, race_date, race_name) DO UPDATE SET
             venue_name = COALESCE(excluded.venue_name, horse_past_races.venue_name),
@@ -358,6 +371,8 @@ class DatabaseRepository:
             burden_weight = COALESCE(excluded.burden_weight, horse_past_races.burden_weight),
             horse_weight = COALESCE(excluded.horse_weight, horse_past_races.horse_weight),
             finish_time_sec = COALESCE(excluded.finish_time_sec, horse_past_races.finish_time_sec),
+            corner_positions = COALESCE(excluded.corner_positions, horse_past_races.corner_positions),
+            last_3f = COALESCE(excluded.last_3f, horse_past_races.last_3f),
             rating = COALESCE(excluded.rating, horse_past_races.rating)
         """
         defaults = {
@@ -372,6 +387,8 @@ class DatabaseRepository:
             "burden_weight": None,
             "horse_weight": None,
             "finish_time_sec": None,
+            "corner_positions": None,
+            "last_3f": None,
             "rating": None,
         }
         horse_tuples = []
@@ -506,26 +523,62 @@ class DatabaseRepository:
             return None
         return str(row["post_time"]).strip() or None
 
-    def get_race_entry_odds(self, race_id: str) -> dict[int, dict[str, Any]]:
-        """Return existing stored odds by horse_no so failed/empty fetches never erase real odds."""
+    def get_race_entry_odds(self, race_id: str) -> dict[str, dict[str, Any]]:
+        """Return existing stored odds keyed by horse_id so draw-number changes never misalign odds."""
         with self.connect() as conn:
             rows = conn.execute(
                 """
-                SELECT horse_no, win_odds, place_odds_min, place_odds_max, popularity
+                SELECT horse_id, win_odds, place_odds_min, place_odds_max, popularity
                 FROM entries
-                WHERE race_id = ?
+                WHERE race_id = ? AND horse_id IS NOT NULL AND horse_id != ''
                 """,
                 (race_id,),
             ).fetchall()
-        out: dict[int, dict[str, Any]] = {}
+        out: dict[str, dict[str, Any]] = {}
         for r in rows:
             if r["win_odds"] is not None:
-                out[int(r["horse_no"])] = {
+                out[str(r["horse_id"])] = {
                     "win_odds": float(r["win_odds"]),
                     "place_odds_min": float(r["place_odds_min"]) if r["place_odds_min"] is not None else None,
                     "place_odds_max": float(r["place_odds_max"]) if r["place_odds_max"] is not None else None,
                     "popularity": int(r["popularity"]) if r["popularity"] is not None else None,
                 }
+        return out
+
+    def get_scratched_entries_for_event(self, event_id: str) -> dict[str, list[dict[str, Any]]]:
+        """Return scratched/excluded entries keyed by race_id for UI display."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT
+                    e.race_id,
+                    e.horse_no,
+                    e.bracket,
+                    e.horse_id,
+                    e.horse_name,
+                    e.jockey_name,
+                    e.finish_status
+                FROM win5_legs l
+                JOIN entries e ON e.race_id = l.race_id
+                WHERE l.event_id = ?
+                  AND e.finish_status IN ('取消', '除外')
+                ORDER BY e.race_id ASC, e.horse_no ASC
+                """,
+                (event_id,),
+            ).fetchall()
+        out: dict[str, list[dict[str, Any]]] = {}
+        for r in rows:
+            rid = str(r["race_id"])
+            out.setdefault(rid, []).append(
+                {
+                    "horse_no": int(r["horse_no"]),
+                    "bracket": int(r["bracket"]) if r["bracket"] is not None else None,
+                    "horse_id": str(r["horse_id"] or ""),
+                    "horse_name": str(r["horse_name"] or ""),
+                    "jockey_name": str(r["jockey_name"] or ""),
+                    "finish_status": str(r["finish_status"] or "取消"),
+                }
+            )
         return out
 
     def replace_race_entries(self, race_id: str, entries: Iterable[dict[str, Any]]) -> None:
@@ -638,7 +691,8 @@ class DatabaseRepository:
                 SELECT
                     horse_id, race_date, venue_name, race_name, surface, distance,
                     track_condition, field_size, popularity, finish_pos,
-                    jockey_name, burden_weight, horse_weight, finish_time_sec, rating
+                    jockey_name, burden_weight, horse_weight, finish_time_sec,
+                    corner_positions, last_3f, rating
                 FROM horse_past_races
                 ORDER BY horse_id ASC, race_date ASC
                 """,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { RunnerData, Win5PredictionData } from '../types/win5'
 import { formatOdds, formatOverlay, formatPct } from '../lib/format'
 
@@ -20,6 +20,11 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
   const [selectedLegNo, setSelectedLegNo] = useState<number>(initialLegNo)
   const [selectedHorseNo, setSelectedHorseNo] = useState<number | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>('win_prob')
+
+  useEffect(() => {
+    setSelectedLegNo(initialLegNo)
+    setSelectedHorseNo(null)
+  }, [initialLegNo])
 
   const leg = useMemo(
     () => prediction.legs.find((l) => l.leg_no === selectedLegNo) ?? prediction.legs[0],
@@ -395,6 +400,37 @@ export function RaceDetailTab({ prediction, initialLegNo }: RaceDetailTabProps) 
                     </span>
                   </td>
                   <td>{r.running_style}</td>
+                </tr>
+              ))}
+              {leg.scratched_runners?.map((sr) => (
+                <tr key={`sc-${sr.horse_no}-${sr.horse_id}`} style={{ opacity: 0.55 }}>
+                  <td>
+                    <span className={`waku-chip waku-${Math.min(8, Math.max(1, sr.bracket ?? 1))}`}>
+                      {sr.horse_no}
+                    </span>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap', textDecoration: 'line-through' }}>
+                    {sr.horse_name}
+                    <span
+                      style={{
+                        marginLeft: 6,
+                        padding: '1px 6px',
+                        borderRadius: 4,
+                        background: 'hsl(0, 0%, 88%)',
+                        color: 'hsl(0, 0%, 30%)',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        display: 'inline-block',
+                      }}
+                    >
+                      {sr.finish_status}
+                    </span>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{sr.jockey_name}</td>
+                  <td className="num" colSpan={9} style={{ textAlign: 'left', color: 'var(--ink-muted)' }}>
+                    予測対象外（{sr.finish_status}）
+                  </td>
                 </tr>
               ))}
             </tbody>

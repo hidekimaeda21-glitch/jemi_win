@@ -2,20 +2,21 @@ name: ジェミWIN 自動運用パイプライン (WIN5)
 
 on:
   schedule:
-    # 金曜夕 17:30 JST (08:30 UTC): 枠順確定・初期予想
-    - cron: '30 8 * * 5'
-    # 土曜朝 09:30 JST (00:30 UTC): 土曜WIN5開催時の当日オッズ / 日曜前売り反映
-    - cron: '30 0 * * 6'
-    # 土曜夜 21:00 JST (12:00 UTC): 前日予想＆前売り実オッズ更新
-    - cron: '0 12 * * 6'
-    # 日曜朝 09:30 JST (00:30 UTC): 当日朝オッズ反映
-    - cron: '30 0 * * 0'
-    # 日曜昼 12:30 JST (03:30 UTC): 当日昼オッズ更新（cron遅延への安全マージン）
-    - cron: '30 3 * * 0'
-    # 日曜 13:40 JST (04:40 UTC): WIN1発走前の直前オッズ反映・最終フォーメーション確定
-    - cron: '40 4 * * 0'
-    # 日曜夜 21:30 JST (12:30 UTC): WIN5公式結果取得・実績＆シードDB更新
-    - cron: '30 12 * * 0'
+    # 毎日実行し、軽量ゲートステップでWIN5対象日（土・日・祝・振替休日すべて網羅）のみ本処理を実行
+    # 17:30 JST (08:30 UTC): 開催前日夕・枠順確定初期予想（翌日WIN5開催時）
+    - cron: '30 8 * * *'
+    # 21:00 JST (12:00 UTC): 開催前日夜・前日予想＆前売り実オッズ更新（翌日WIN5開催時）
+    - cron: '0 12 * * *'
+    # 10:30 JST (01:30 UTC): 開催当日朝・オッズ反映（cron遅延対策・第1弾）
+    - cron: '30 1 * * *'
+    # 12:00 JST (03:00 UTC): 開催当日昼・オッズ更新（cron遅延対策・第2弾）
+    - cron: '0 3 * * *'
+    # 13:15 JST (04:15 UTC): WIN1発走前・直前オッズ反映（本命）
+    - cron: '15 4 * * *'
+    # 13:35 JST (04:35 UTC): WIN1発走前・最終フォーメーション確定（バックアップ）
+    - cron: '35 4 * * *'
+    # 21:30 JST (12:30 UTC): WIN5公式結果取得・実績＆シードDB更新（当日WIN5開催時）
+    - cron: '30 12 * * *'
   workflow_dispatch:
     inputs:
       phase:
@@ -70,13 +71,13 @@ jobs:
             TARGET_DATE="${{ github.event.inputs.target_date }}"
           else
             case "${{ github.event.schedule }}" in
-              "30 8 * * 5")  PHASE="friday_initial" ;;
-              "30 0 * * 6")  PHASE="saturday_preview" ;;
-              "0 12 * * 6")  PHASE="saturday_preview" ;;
-              "30 0 * * 0")  PHASE="sunday_final" ;;
-              "30 3 * * 0")  PHASE="sunday_final" ;;
-              "40 4 * * 0")  PHASE="sunday_final" ;;
-              "30 12 * * 0") PHASE="sunday_result" ;;
+              "30 8 * * *")  PHASE="friday_initial" ;;
+              "0 12 * * *")  PHASE="saturday_preview" ;;
+              "30 1 * * *")  PHASE="sunday_final" ;;
+              "0 3 * * *")   PHASE="sunday_final" ;;
+              "15 4 * * *")  PHASE="sunday_final" ;;
+              "35 4 * * *")  PHASE="sunday_final" ;;
+              "30 12 * * *") PHASE="sunday_result" ;;
               *)             PHASE="sunday_final" ;;
             esac
             BUDGET="3200"
@@ -87,18 +88,70 @@ jobs:
           echo "target_date=${TARGET_DATE}" >> "$GITHUB_OUTPUT"
           echo "Resolved phase=${PHASE}, budget=${BUDGET}, target_date=${TARGET_DATE:-auto}"
 
+      - name: Lightweight WIN5-day gate (stdlib only, skips non-WIN5 days quickly)
+        id: win5_gate
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "Manual workflow_dispatch: bypassing WIN5-day gate."
+            exit 0
+          fi
+          python3 - "${{ steps.meta.outputs.phase }}" <<'PY'
+          import os
+          import re
+          import sys
+          import urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          phase = sys.argv[1]
+          JST = timezone(timedelta(hours=9))
+          today = datetime.now(JST).date()
+          # friday_initial / saturday_preview check tomorrow's WIN5 card;
+          # sunday_final / sunday_result check today's WIN5 card.
+          target = today + timedelta(days=1) if phase in ("friday_initial", "saturday_preview") else today
+          ymd = target.strftime("%Y%m%d")
+          url = f"https://race.netkeiba.com/top/win5.html?date={ymd}"
+          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; jemi-win-gate/1.0)"})
+          should_run = False
+          reason = "no_win5_card"
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  raw = resp.read()
+              html = raw.decode("euc-jp", errors="ignore")
+              race_ids = sorted(set(re.findall(r"race_id=(\d{12})", html)))
+              if len(race_ids) >= 5:
+                  should_run = True
+                  reason = f"win5_found({len(race_ids)}_refs)"
+          except Exception as exc:
+              # On transient network failure, fail open for sunday_final/sunday_result only if weekend
+              if phase in ("sunday_final", "sunday_result") and today.weekday() in (5, 6, 0):
+                  should_run = True
+                  reason = f"gate_error_fail_open({type(exc).__name__})"
+              else:
+                  should_run = False
+                  reason = f"gate_error_skip({type(exc).__name__})"
+          print(f"WIN5 gate: phase={phase} target={target.isoformat()} should_run={should_run} reason={reason}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"should_run={'true' if should_run else 'false'}\n")
+              f.write(f"target_date={target.isoformat()}\n")
+          PY
+
       - name: Setup Python 3.12
+        if: steps.win5_gate.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
 
       - name: Install Python dependencies
+        if: steps.win5_gate.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
       - name: Restore SQLite DB from GitHub Release (db-seed)
+        if: steps.win5_gate.outputs.should_run == 'true'
         run: |
           mkdir -p data
           if gh release download "$SEED_TAG" --pattern "$SEED_ASSET" --dir data --clobber; then
@@ -110,14 +163,17 @@ jobs:
           fi
 
       - name: Execute WIN5 automation cycle (${{ steps.meta.outputs.phase }})
+        if: steps.win5_gate.outputs.should_run == 'true'
         run: |
           ARGS=(--phase "${{ steps.meta.outputs.phase }}" --budget "${{ steps.meta.outputs.budget }}" --out-dir docs/data)
-          if [ -n "${{ steps.meta.outputs.target_date }}" ]; then
-            ARGS+=(--target-date "${{ steps.meta.outputs.target_date }}")
+          EFFECTIVE_DATE="${{ steps.meta.outputs.target_date }}"
+          if [ -n "$EFFECTIVE_DATE" ]; then
+            ARGS+=(--target-date "$EFFECTIVE_DATE")
           fi
           jemi-win --db data/jemi_win.db run-cycle "${ARGS[@]}"
 
       - name: Dry-run safety verification (buy_sokupat_jemi_win.py)
+        if: steps.win5_gate.outputs.should_run == 'true'
         run: |
           python scripts/buy_sokupat_jemi_win.py \
             --plan balance \
@@ -125,6 +181,7 @@ jobs:
             --prediction docs/data/win5_prediction.json
 
       - name: Setup Node.js & build Web Dashboard to docs/
+        if: steps.win5_gate.outputs.should_run == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -132,13 +189,14 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Build production dashboard
+        if: steps.win5_gate.outputs.should_run == 'true'
         working-directory: web
         run: |
           npm ci
           npm run build
 
       - name: Repack & publish updated seed DB to Release (sunday_result only)
-        if: steps.meta.outputs.phase == 'sunday_result'
+        if: steps.win5_gate.outputs.should_run == 'true' && steps.meta.outputs.phase == 'sunday_result'
         run: |
           jemi-win --db data/jemi_win.db db-pack --out "data/$SEED_ASSET"
           if gh release view "$SEED_TAG" >/dev/null 2>&1; then
@@ -151,6 +209,7 @@ jobs:
 
       - name: Commit & push updated docs/ (GitHub Pages)
         id: push_docs
+        if: steps.win5_gate.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -165,7 +224,7 @@ jobs:
           fi
 
       - name: Trigger & verify GitHub Pages deployment
-        if: steps.push_docs.outputs.pushed == 'true'
+        if: steps.win5_gate.outputs.should_run == 'true' && steps.push_docs.outputs.pushed == 'true'
         run: |
           echo "Requesting GitHub Pages rebuild for ${GITHUB_REPOSITORY}..."
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build already queued or managed by branch auto-deploy."

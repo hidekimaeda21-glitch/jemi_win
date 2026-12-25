@@ -124,6 +124,8 @@ CREATE TABLE IF NOT EXISTS horse_past_races (
     burden_weight REAL,
     horse_weight INTEGER,
     finish_time_sec REAL,
+    corner_positions TEXT,                  -- Past race corner passing order e.g. "3-3-2-2"
+    last_3f REAL,                           -- Past race final 3F time (seconds)
     rating INTEGER,                         -- Past race rating (safe when race_date < target)
     PRIMARY KEY (horse_id, race_date, race_name)
 );

@@ -15,6 +15,7 @@ from jemi_win.backtest.walk_forward import (
 )
 from jemi_win.config import (
     DEFAULT_BUDGET_YEN,
+    DEFAULT_CALIBRATION_METHOD,
     DEFAULT_EXPECTED_TICKETS,
     JST,
     REPORTS_DIR,
@@ -195,7 +196,7 @@ def export_dashboard_bundle(
         ]
         target_df = feat_df[feat_df["event_id"] == t_eid]
 
-        model = WinLightGBMModel(calibration_method="platt", use_market_blend=True)
+        model = WinLightGBMModel(calibration_method=DEFAULT_CALIBRATION_METHOD, use_market_blend=True)
         model.fit(train_df)
 
         raw_carry = target_row.get("carry_over_in_yen")
@@ -205,6 +206,7 @@ def export_dashboard_bundle(
         if carry_in >= 100_000_000 and est_tickets == DEFAULT_EXPECTED_TICKETS:
             est_tickets = DEFAULT_EXPECTED_TICKETS * 2
 
+        scratched_by_race = repo.get_scratched_entries_for_event(t_eid)
         pred_payload = build_event_prediction_payload(
             event_id=t_eid,
             event_date=t_date,
@@ -218,6 +220,7 @@ def export_dashboard_bundle(
             event_meta=target_row.to_dict(),
             draw_confirmed=draw_confirmed,
             odds_meta=odds_meta,
+            scratched_by_race=scratched_by_race,
         )
         next_sched = fetch_next_scheduled_win5()
         if next_sched:
@@ -233,7 +236,7 @@ def export_dashboard_bundle(
             budget_yen=budget_yen,
             min_train_events=46,
             retrain_every_events=10,
-            calibration_method="platt",
+            calibration_method=DEFAULT_CALIBRATION_METHOD,
             use_market_blend=True,
         )
         bt_report = run_walk_forward_backtest(fin_events, fin_entries, fin_past, config=cfg, repo=repo)

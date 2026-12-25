@@ -47,6 +47,7 @@ export function App() {
   const [selectedStrategy, setSelectedStrategy] = useState<StrategyKey>('balance')
   const [lockedHorses, setLockedHorses] = useState<HorseConstraintMap>({})
   const [excludedHorses, setExcludedHorses] = useState<HorseConstraintMap>({})
+  const [excludeWarning, setExcludeWarning] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -86,6 +87,7 @@ export function App() {
   }, [])
 
   const handleToggleLock = (legNo: number, horseNo: number) => {
+    setExcludeWarning(null)
     setLockedHorses((prev) => {
       const cur = new Set(prev[legNo] ?? [])
       if (cur.has(horseNo)) {
@@ -103,6 +105,14 @@ export function App() {
   }
 
   const handleToggleExclude = (legNo: number, horseNo: number) => {
+    const leg = prediction?.legs.find((l) => l.leg_no === legNo)
+    const activeCount = leg ? leg.runners.filter((r) => !r.is_scratched).length : 0
+    const curSet = new Set(excludedHorses[legNo] ?? [])
+    if (!curSet.has(horseNo) && activeCount > 0 && curSet.size + 1 >= activeCount) {
+      setExcludeWarning(`WIN${legNo} は最低1頭残す必要があるため、最後の1頭は除外できません。`)
+      return
+    }
+    setExcludeWarning(null)
     setExcludedHorses((prev) => {
       const cur = new Set(prev[legNo] ?? [])
       if (cur.has(horseNo)) {
@@ -120,6 +130,7 @@ export function App() {
   }
 
   const handleClearConstraints = () => {
+    setExcludeWarning(null)
     setLockedHorses({})
     setExcludedHorses({})
   }
@@ -158,6 +169,7 @@ export function App() {
                 onSelectStrategy={setSelectedStrategy}
                 lockedHorses={lockedHorses}
                 excludedHorses={excludedHorses}
+                excludeWarning={excludeWarning}
                 onToggleLock={handleToggleLock}
                 onToggleExclude={handleToggleExclude}
                 onClearConstraints={handleClearConstraints}

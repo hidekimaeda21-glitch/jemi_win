@@ -478,7 +478,7 @@ def test_ingest_upcoming_locks_already_started_and_finished_and_preserves_odds(t
     assert res_pre is not None and res_pre["skipped"] is False
     assert res_pre["first_post_time"] == "14:45"
     assert all("action=init" in u for u in sess_pre.odds_urls)
-    assert repo.get_race_entry_odds("202606050610")[1]["win_odds"] == 3.5
+    assert repo.get_race_entry_odds("202606050610")["2020100001"]["win_odds"] == 3.5
 
     # 2) Pre-post transient empty odds API must preserve stored 3.5 odds (not erase them)
     sess_empty = _FakeSess({"status": "empty", "data": {}})
@@ -492,7 +492,7 @@ def test_ingest_upcoming_locks_already_started_and_finished_and_preserves_odds(t
     )
     assert res_empty is not None and res_empty["skipped"] is False
     assert "cached" in res_empty["odds_statuses"]
-    assert repo.get_race_entry_odds("202606050610")[1]["win_odds"] == 3.5
+    assert repo.get_race_entry_odds("202606050610")["2020100001"]["win_odds"] == 3.5
 
     # 3) Post-start (14:50 JST >= 14:45 JST) MUST lock and refuse to overwrite DB odds
     sess_post = _FakeSess(
@@ -511,7 +511,7 @@ def test_ingest_upcoming_locks_already_started_and_finished_and_preserves_odds(t
     )
     assert res_post is not None and res_post["skipped"] is True
     assert res_post["skipped_reason"] == "already_started"
-    assert repo.get_race_entry_odds("202606050610")[1]["win_odds"] == 3.5
+    assert repo.get_race_entry_odds("202606050610")["2020100001"]["win_odds"] == 3.5
 
 
 def test_export_dashboard_bundle_locks_started_prediction_and_allows_new_event(
@@ -651,9 +651,11 @@ def test_web_cache_busting_and_workflow_pages_sync() -> None:
     assert "no-cache, no-store, must-revalidate" in web_html
 
     workflow_yml = (repo_root / ".github" / "workflows" / "win5_pipeline.yml").read_text(encoding="utf-8")
-    assert "30 0 * * 0" in workflow_yml
-    assert "30 3 * * 0" in workflow_yml
-    assert "40 4 * * 0" in workflow_yml
+    assert "30 1 * * *" in workflow_yml
+    assert "0 3 * * *" in workflow_yml
+    assert "15 4 * * *" in workflow_yml
+    assert "35 4 * * *" in workflow_yml
+    assert "win5_gate" in workflow_yml
     assert "pages/builds" in workflow_yml
     assert "buy_sokupat_jemi_win.py" in workflow_yml
 

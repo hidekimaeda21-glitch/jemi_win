@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from jemi_win.backtest.walk_forward import (
@@ -14,13 +15,16 @@ from jemi_win.backtest.walk_forward import (
 )
 from jemi_win.config import (
     DEFAULT_BUDGET_YEN,
+    DEFAULT_CALIBRATION_METHOD,
     DEFAULT_DB_GZ_PATH,
     DEFAULT_DB_PATH,
+    JST,
     REPO_ROOT,
     REPORTS_DIR,
     get_default_target_years,
 )
 from jemi_win.data.ingest import ingest_win5_years
+from jemi_win.data.netkeiba_upcoming import discover_upcoming_win5_netkeiba
 from jemi_win.db.repository import DatabaseRepository, pack_db_gzip, unpack_db_gzip
 from jemi_win.pipeline import export_dashboard_bundle, run_scheduled_cycle
 
@@ -44,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bt.add_argument("--budget", type=int, default=DEFAULT_BUDGET_YEN)
     p_bt.add_argument("--min-train-events", type=int, default=40)
     p_bt.add_argument("--retrain-every", type=int, default=10)
-    p_bt.add_argument("--calibration", choices=["platt", "isotonic", "temperature"], default="platt")
+    p_bt.add_argument("--calibration", choices=["platt", "isotonic", "temperature"], default=DEFAULT_CALIBRATION_METHOD)
     p_bt.add_argument("--out-dir", type=Path, default=REPORTS_DIR)
 
     p_exp = sub.add_parser("export-web", help="Export docs/data JSONs for the web dashboard & 即PAT")
@@ -65,6 +69,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_cyc.add_argument("--years", type=int, nargs="+", default=None, help="Target years (default: 2025..current JST year)")
     p_cyc.add_argument("--target-date", default=None, help="Optional YYYY-MM-DD override for upcoming WIN5 date")
 
+    p_chk = sub.add_parser("check-win5-day", help="Lightweight check whether a date has a 5-race WIN5 card")
+    p_chk.add_argument(
+        "--phase",
+        choices=["friday_initial", "saturday_preview", "sunday_final", "sunday_result"],
+        required=True,
+    )
+    p_chk.add_argument("--target-date", default=None, help="Optional YYYY-MM-DD override")
+
     p_pack = sub.add_parser("db-pack", help="Compress SQLite DB to .db.gz seed")
     p_pack.add_argument("--out", type=Path, default=DEFAULT_DB_GZ_PATH)
 
@@ -82,6 +94,29 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+
+    if args.command == "check-win5-day":
+        today_jst = datetime.now(JST).date()
+        if args.target_date:
+            probe_date = args.target_date.strip()
+        elif args.phase in ("friday_initial", "saturday_preview"):
+            probe_date = (today_jst + timedelta(days=1)).isoformat()
+        else:
+            probe_date = today_jst.isoformat()
+        found = discover_upcoming_win5_netkeiba(
+            phase=args.phase,
+            target_date=probe_date,
+            ref_date=today_jst,
+        )
+        should_run = bool(found and len(found.get("race_ids") or []) == 5)
+        result = {
+            "should_run": should_run,
+            "target_date": probe_date,
+            "phase": args.phase,
+            "reason": "win5_found" if should_run else "no_win5_card",
+        }
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
 
     if args.command == "db-pack":
         dst = pack_db_gzip(args.db, args.out)

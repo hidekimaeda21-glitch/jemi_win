@@ -64,6 +64,7 @@ FEATURE_COLUMNS: list[str] = [
     "horse_going_win_rate",
     "horse_best_past_rating",
     "horse_last_past_rating",
+    "horse_rating_missing",
     "horse_dist_change",
     # --- Jockey & Trainer win-aggressiveness (strictly past) ---
     "jockey_win_rate",
@@ -157,6 +158,29 @@ def _parse_early_corner_pos(corner_positions: str | None, field_size: int | None
 
 def _smoothed_rate(hits: float, total: float, prior_hits: float, prior_total: float) -> float:
     return (hits + prior_hits) / (total + prior_total)
+
+
+def _normalize_jockey_name(name: str | None) -> str:
+    if not name or not isinstance(name, str):
+        return ""
+    s = name.replace(" ", "").replace("\u3000", "").strip()
+    # Strip leading foreign jockey initials/dots e.g. "C.ルメール" or "Ｃ．ルメール" -> "ルメール"
+    import re
+    s = re.sub(r"^[A-Za-zＡ-Ｚ][\.．・]+", "", s)
+    return s
+
+
+def _jockey_names_match(name_a: str | None, name_b: str | None) -> bool:
+    """Return True if two jockey names match exactly or by prefix/surname (len >= 2)."""
+    na = _normalize_jockey_name(name_a)
+    nb = _normalize_jockey_name(name_b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    if len(na) >= 2 and len(nb) >= 2:
+        return na.startswith(nb) or nb.startswith(na)
+    return False
 
 
 def build_win_feature_table(
@@ -309,11 +333,15 @@ def build_win_feature_table(
                     days_since_last = float(np.clip(days_since_last, 5.0, 365.0))
                     lp_dist = lp.get("distance")
                     dist_change = float(distance - float(lp_dist)) if pd.notna(lp_dist) else 0.0
-                    jockey_cont = 1.0 if (
-                        pd.notna(lp.get("jockey_name"))
-                        and pd.notna(row.get("jockey_name"))
-                        and str(lp["jockey_name"]).replace(" ", "") == str(row["jockey_name"]).replace(" ", "")
-                    ) else 0.0
+                    lp_jid = str(lp.get("jockey_id") or "") if pd.notna(lp.get("jockey_id")) else ""
+                    cur_jid = str(row.get("jockey_id") or "") if pd.notna(row.get("jockey_id")) else ""
+                    if lp_jid and cur_jid:
+                        jockey_cont = 1.0 if lp_jid == cur_jid else 0.0
+                    else:
+                        jockey_cont = 1.0 if _jockey_names_match(
+                            str(lp["jockey_name"]) if pd.notna(lp.get("jockey_name")) else None,
+                            str(row["jockey_name"]) if pd.notna(row.get("jockey_name")) else None,
+                        ) else 0.0
                 else:
                     last_finish_pct = 0.5
                     last_pop_overperf = 0.0
@@ -360,8 +388,24 @@ def build_win_feature_table(
 
                 # Past JRA official ratings (ONLY past races, never current race!)
                 past_ratings = [float(p["rating"]) for p in past if pd.notna(p.get("rating")) and float(p["rating"]) > 0]
-                best_past_rt = float(max(past_ratings)) if past_ratings else 95.0
-                last_past_rt = float(past_ratings[-1]) if past_ratings else 95.0
+                if past_ratings:
+                    best_past_rt = float(max(past_ratings))
+                    last_past_rt = float(past_ratings[-1])
+                    rating_missing = 0.0
+                else:
+                    # Impute from race class tier & horse's past finish percentile instead of constant 95.0
+                    if past:
+                        fp_pcts = [
+                            float(np.clip((int(p["finish_pos"]) - 1.0) / max(1.0, float(p["field_size"]) - 1.0 if pd.notna(p.get("field_size")) else 13.0), 0.0, 1.0))
+                            for p in past[-5:]
+                        ]
+                        avg_fp_pct = float(np.mean(fp_pcts))
+                    else:
+                        avg_fp_pct = 0.5
+                    imputed_rt = float(np.clip(80.0 + 3.0 * race_class_rank + 6.0 * (1.0 - avg_fp_pct), 75.0, 120.0))
+                    best_past_rt = imputed_rt
+                    last_past_rt = imputed_rt
+                    rating_missing = 1.0
 
                 # Jockey & Trainer strictly-past statistics
                 js = jockey_stats[jid]
@@ -376,16 +420,31 @@ def build_win_feature_table(
                 t_wr = _smoothed_rate(ts["wins"], ts["starts"], 1.5, 18.0)
                 t_wc = _smoothed_rate(ts["wins"], ts["top3"], 1.0, 3.0)
 
-                # Prior running style (from prior JRA entries strictly before cur_date)
+                # Prior running style (from prior JRA entries strictly before cur_date,
+                # falling back to corner_positions/last_3f stored in horse_past_races)
                 sh = horse_style_hist.get(hid, [])
                 if sh:
                     early_pos = float(np.mean([x["early_pos_pct"] for x in sh[-5:]]))
                     closing_gain = float(np.mean([x["closing_gain"] for x in sh[-5:]]))
                     last3f_pct = float(np.mean([x["last3f_pct"] for x in sh[-5:]]))
                 else:
-                    early_pos = 0.50
-                    closing_gain = 0.0
-                    last3f_pct = 0.50
+                    p_earlies: list[float] = []
+                    p_gains: list[float] = []
+                    p_l3f_pcts: list[float] = []
+                    for p in past[-5:]:
+                        p_fs = max(2, int(p["field_size"])) if pd.notna(p.get("field_size")) else 14
+                        ep = _parse_early_corner_pos(p.get("corner_positions"), p_fs)
+                        if ep is not None:
+                            p_earlies.append(ep)
+                            f_pct = float(np.clip((int(p["finish_pos"]) - 1.0) / max(1, p_fs - 1), 0.0, 1.0))
+                            p_gains.append(ep - f_pct)
+                        l3 = p.get("last_3f")
+                        if pd.notna(l3) and 28.0 <= float(l3) <= 50.0:
+                            # Map typical JRA last 3F (~33.0 fast .. ~39.5 slow) to [0, 1] rank proxy
+                            p_l3f_pcts.append(float(np.clip((float(l3) - 33.0) / 6.5, 0.0, 1.0)))
+                    early_pos = float(np.mean(p_earlies)) if p_earlies else 0.50
+                    closing_gain = float(np.mean(p_gains)) if p_gains else 0.0
+                    last3f_pct = float(np.mean(p_l3f_pcts)) if p_l3f_pcts else 0.50
 
                 # Odds & win-vs-place market ratio
                 w_odds = float(raw_odds.iloc[local_i])
@@ -450,6 +509,7 @@ def build_win_feature_table(
                     "horse_going_win_rate": go_wr,
                     "horse_best_past_rating": best_past_rt,
                     "horse_last_past_rating": last_past_rt,
+                    "horse_rating_missing": rating_missing,
                     "horse_dist_change": dist_change,
                     "jockey_win_rate": j_wr,
                     "jockey_win_conversion": j_wc,

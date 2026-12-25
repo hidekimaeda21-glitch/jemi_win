@@ -1,14 +1,17 @@
 {
-  "run_id": "wf_20261220T172758Z",
-  "generated_at_utc": "2026-12-20T17:27:58.010984+00:00",
+  "run_id": "wf_20261225T112617Z",
+  "generated_at_utc": "2026-12-25T11:26:17.441296+00:00",
   "config": {
     "budget_yen": 3200,
     "min_train_events": 46,
     "retrain_every_events": 10,
     "retrain_folds": 12,
-    "calibration_method": "platt",
+    "calibration_method": "temperature",
     "use_market_blend": true,
-    "model_version": "jemi-win-lgbm-v1"
+    "use_ver21_blend": true,
+    "ver21_weight": 0.1,
+    "ver21_softmax_temperature": 10.5,
+    "model_version": "jemi-win-lgbm-ver21-v2"
   },
   "dataset": {
     "total_events_in_db": 158,
@@ -22,95 +25,95 @@
     "ai_calibrated": {
       "num_races": 560,
       "num_runners": 7924,
-      "win_logloss": 0.20866,
-      "race_winner_nll": 2.05481,
-      "brier_score": 0.05778,
-      "win_auc": 0.81442,
-      "win_ece": 0.00677,
-      "top1_hit_rate": 0.3054,
-      "top2_hit_rate": 0.4946,
-      "top3_hit_rate": 0.6143,
+      "win_logloss": 0.2095,
+      "race_winner_nll": 2.06472,
+      "brier_score": 0.05798,
+      "win_auc": 0.81262,
+      "win_ece": 0.00582,
+      "top1_hit_rate": 0.2982,
+      "top2_hit_rate": 0.4929,
+      "top3_hit_rate": 0.6071,
       "prob_sum_max_err": 0.0,
       "calibration_bins": [
         {
           "bin_low": 0.0,
           "bin_high": 0.02,
-          "count": 2599,
-          "mean_pred": 0.00985,
-          "mean_actual": 0.00846,
-          "gap": 0.00138
+          "count": 2471,
+          "mean_pred": 0.01032,
+          "mean_actual": 0.0085,
+          "gap": 0.00182
         },
         {
           "bin_low": 0.02,
           "bin_high": 0.04,
-          "count": 1458,
-          "mean_pred": 0.02905,
-          "mean_actual": 0.02881,
-          "gap": 0.00025
+          "count": 1513,
+          "mean_pred": 0.02913,
+          "mean_actual": 0.02776,
+          "gap": 0.00137
         },
         {
           "bin_low": 0.04,
           "bin_high": 0.07,
-          "count": 1278,
-          "mean_pred": 0.05335,
-          "mean_actual": 0.05712,
-          "gap": -0.00377
+          "count": 1334,
+          "mean_pred": 0.05357,
+          "mean_actual": 0.05772,
+          "gap": -0.00415
         },
         {
           "bin_low": 0.07,
           "bin_high": 0.1,
-          "count": 742,
-          "mean_pred": 0.08424,
-          "mean_actual": 0.06873,
-          "gap": 0.01551
+          "count": 758,
+          "mean_pred": 0.08398,
+          "mean_actual": 0.06332,
+          "gap": 0.02066
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.15,
-          "count": 750,
-          "mean_pred": 0.12256,
-          "mean_actual": 0.11467,
-          "gap": 0.00789
+          "count": 780,
+          "mean_pred": 0.12284,
+          "mean_actual": 0.12179,
+          "gap": 0.00105
         },
         {
           "bin_low": 0.15,
           "bin_high": 0.2,
-          "count": 461,
-          "mean_pred": 0.17324,
-          "mean_actual": 0.19523,
-          "gap": -0.02199
+          "count": 454,
+          "mean_pred": 0.17286,
+          "mean_actual": 0.18943,
+          "gap": -0.01657
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.28,
-          "count": 347,
-          "mean_pred": 0.23347,
-          "mean_actual": 0.25648,
-          "gap": -0.02301
+          "count": 342,
+          "mean_pred": 0.23239,
+          "mean_actual": 0.24561,
+          "gap": -0.01323
         },
         {
           "bin_low": 0.28,
           "bin_high": 0.38,
-          "count": 185,
-          "mean_pred": 0.32131,
-          "mean_actual": 0.29189,
-          "gap": 0.02942
+          "count": 176,
+          "mean_pred": 0.32239,
+          "mean_actual": 0.34659,
+          "gap": -0.0242
         },
         {
           "bin_low": 0.38,
           "bin_high": 0.55,
-          "count": 87,
-          "mean_pred": 0.44312,
-          "mean_actual": 0.48276,
-          "gap": -0.03964
+          "count": 81,
+          "mean_pred": 0.43989,
+          "mean_actual": 0.44444,
+          "gap": -0.00455
         },
         {
           "bin_low": 0.55,
           "bin_high": 1.0,
-          "count": 17,
-          "mean_pred": 0.62177,
-          "mean_actual": 0.64706,
-          "gap": -0.02529
+          "count": 15,
+          "mean_pred": 0.61083,
+          "mean_actual": 0.66667,
+          "gap": -0.05583
         }
       ]
     },
@@ -209,6 +212,200 @@
         }
       ]
     },
+    "ver21_comparison": {
+      "lgbm_only": {
+        "num_races": 560,
+        "num_runners": 7924,
+        "win_logloss": 0.20879,
+        "race_winner_nll": 2.05639,
+        "brier_score": 0.05781,
+        "win_auc": 0.81403,
+        "win_ece": 0.00466,
+        "top1_hit_rate": 0.3071,
+        "top2_hit_rate": 0.4946,
+        "top3_hit_rate": 0.6196,
+        "prob_sum_max_err": 0.0,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.02,
+            "count": 2662,
+            "mean_pred": 0.00973,
+            "mean_actual": 0.00902,
+            "gap": 0.00071
+          },
+          {
+            "bin_low": 0.02,
+            "bin_high": 0.04,
+            "count": 1429,
+            "mean_pred": 0.02904,
+            "mean_actual": 0.02939,
+            "gap": -0.00035
+          },
+          {
+            "bin_low": 0.04,
+            "bin_high": 0.07,
+            "count": 1257,
+            "mean_pred": 0.05316,
+            "mean_actual": 0.05728,
+            "gap": -0.00412
+          },
+          {
+            "bin_low": 0.07,
+            "bin_high": 0.1,
+            "count": 729,
+            "mean_pred": 0.08407,
+            "mean_actual": 0.06996,
+            "gap": 0.01411
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.15,
+            "count": 742,
+            "mean_pred": 0.12261,
+            "mean_actual": 0.1159,
+            "gap": 0.0067
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.2,
+            "count": 447,
+            "mean_pred": 0.17225,
+            "mean_actual": 0.18792,
+            "gap": -0.01566
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.28,
+            "count": 363,
+            "mean_pred": 0.23339,
+            "mean_actual": 0.24518,
+            "gap": -0.01179
+          },
+          {
+            "bin_low": 0.28,
+            "bin_high": 0.38,
+            "count": 186,
+            "mean_pred": 0.32359,
+            "mean_actual": 0.3172,
+            "gap": 0.00639
+          },
+          {
+            "bin_low": 0.38,
+            "bin_high": 0.55,
+            "count": 93,
+            "mean_pred": 0.4461,
+            "mean_actual": 0.46237,
+            "gap": -0.01627
+          },
+          {
+            "bin_low": 0.55,
+            "bin_high": 1.0,
+            "count": 16,
+            "mean_pred": 0.63281,
+            "mean_actual": 0.625,
+            "gap": 0.00781
+          }
+        ]
+      },
+      "ver21_blended": {
+        "num_races": 560,
+        "num_runners": 7924,
+        "win_logloss": 0.2095,
+        "race_winner_nll": 2.06472,
+        "brier_score": 0.05798,
+        "win_auc": 0.81262,
+        "win_ece": 0.00582,
+        "top1_hit_rate": 0.2982,
+        "top2_hit_rate": 0.4929,
+        "top3_hit_rate": 0.6071,
+        "prob_sum_max_err": 0.0,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.02,
+            "count": 2471,
+            "mean_pred": 0.01032,
+            "mean_actual": 0.0085,
+            "gap": 0.00182
+          },
+          {
+            "bin_low": 0.02,
+            "bin_high": 0.04,
+            "count": 1513,
+            "mean_pred": 0.02913,
+            "mean_actual": 0.02776,
+            "gap": 0.00137
+          },
+          {
+            "bin_low": 0.04,
+            "bin_high": 0.07,
+            "count": 1334,
+            "mean_pred": 0.05357,
+            "mean_actual": 0.05772,
+            "gap": -0.00415
+          },
+          {
+            "bin_low": 0.07,
+            "bin_high": 0.1,
+            "count": 758,
+            "mean_pred": 0.08398,
+            "mean_actual": 0.06332,
+            "gap": 0.02066
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.15,
+            "count": 780,
+            "mean_pred": 0.12284,
+            "mean_actual": 0.12179,
+            "gap": 0.00105
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.2,
+            "count": 454,
+            "mean_pred": 0.17286,
+            "mean_actual": 0.18943,
+            "gap": -0.01657
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.28,
+            "count": 342,
+            "mean_pred": 0.23239,
+            "mean_actual": 0.24561,
+            "gap": -0.01323
+          },
+          {
+            "bin_low": 0.28,
+            "bin_high": 0.38,
+            "count": 176,
+            "mean_pred": 0.32239,
+            "mean_actual": 0.34659,
+            "gap": -0.0242
+          },
+          {
+            "bin_low": 0.38,
+            "bin_high": 0.55,
+            "count": 81,
+            "mean_pred": 0.43989,
+            "mean_actual": 0.44444,
+            "gap": -0.00455
+          },
+          {
+            "bin_low": 0.55,
+            "bin_high": 1.0,
+            "count": 15,
+            "mean_pred": 0.61083,
+            "mean_actual": 0.66667,
+            "gap": -0.05583
+          }
+        ]
+      },
+      "ver21_weight": 0.1,
+      "softmax_temperature": 10.5
+    },
     "payout_simulator_audit": {
       "n_events": 110.0,
       "log10_corr": 0.9776,
@@ -216,209 +413,209 @@
       "median_est_to_actual_ratio": 0.8578
     },
     "calibrator_params": {
-      "ability_weight": 0.0989,
-      "market_weight": 0.9416,
-      "temperature": 10.1101
+      "ability_weight": 0.08,
+      "market_weight": 0.9503,
+      "temperature": 12.5
     },
     "top_features": [
       {
         "feature": "horse_win_rate_z",
         "label": "レース内1着率相対値",
-        "gain": 2507.81,
-        "share": 0.139
-      },
-      {
-        "feature": "horse_last_finish_pct",
-        "label": "horse_last_finish_pct",
-        "gain": 1684.05,
-        "share": 0.0933
+        "gain": 2746.29,
+        "share": 0.1377
       },
       {
         "feature": "horse_best_past_rating_z",
-        "label": "horse_best_past_rating_z",
-        "gain": 1326.79,
-        "share": 0.0735
+        "label": "レース内最高レーティング相対値",
+        "gain": 1712.41,
+        "share": 0.0859
+      },
+      {
+        "feature": "horse_last_finish_pct",
+        "label": "前走着順パーセンタイル",
+        "gain": 1535.04,
+        "share": 0.077
       },
       {
         "feature": "horse_career_starts",
-        "label": "horse_career_starts",
-        "gain": 1317.89,
-        "share": 0.073
+        "label": "通算出走数（経験値）",
+        "gain": 1305.3,
+        "share": 0.0654
       },
       {
         "feature": "jockey_win_rate_z",
         "label": "レース内騎手勝率相対値",
-        "gain": 861.51,
-        "share": 0.0477
+        "gain": 832.02,
+        "share": 0.0417
+      },
+      {
+        "feature": "horse_place_rate",
+        "label": "通算複勝率（3着内率）",
+        "gain": 786.09,
+        "share": 0.0394
       },
       {
         "feature": "horse_recent5_win_rate_z",
         "label": "レース内近走勝率相対値",
-        "gain": 754.38,
-        "share": 0.0418
-      },
-      {
-        "feature": "horse_place_rate",
-        "label": "horse_place_rate",
-        "gain": 617.9,
-        "share": 0.0342
+        "gain": 654.54,
+        "share": 0.0328
       },
       {
         "feature": "horse_days_since_last",
         "label": "ローテーション（休養間隔）",
-        "gain": 538.9,
-        "share": 0.0299
-      },
-      {
-        "feature": "horse_last_pop_overperf",
-        "label": "horse_last_pop_overperf",
-        "gain": 538.11,
-        "share": 0.0298
-      },
-      {
-        "feature": "field_size",
-        "label": "field_size",
-        "gain": 492.65,
-        "share": 0.0273
-      },
-      {
-        "feature": "horse_prior_early_pos_pct",
-        "label": "先行力（過去コーナー位置）",
-        "gain": 482.21,
-        "share": 0.0267
+        "gain": 609.29,
+        "share": 0.0305
       },
       {
         "feature": "jockey_venue_win_rate",
         "label": "騎手コース1着率",
-        "gain": 455.36,
-        "share": 0.0252
+        "gain": 599.75,
+        "share": 0.0301
+      },
+      {
+        "feature": "horse_last_pop_overperf",
+        "label": "前走人気比パフォーマンス",
+        "gain": 552.83,
+        "share": 0.0277
+      },
+      {
+        "feature": "field_size",
+        "label": "出走頭数",
+        "gain": 513.76,
+        "share": 0.0258
+      },
+      {
+        "feature": "horse_prior_early_pos_pct",
+        "label": "先行力（過去コーナー位置）",
+        "gain": 504.65,
+        "share": 0.0253
       },
       {
         "feature": "horse_prior_last3f_rank_pct",
         "label": "上がり3F切れ味",
-        "gain": 433.03,
-        "share": 0.024
+        "gain": 408.57,
+        "share": 0.0205
       },
       {
-        "feature": "prize_1st_man",
-        "label": "prize_1st_man",
-        "gain": 374.52,
-        "share": 0.0208
+        "feature": "burden_diff_from_mean",
+        "label": "斤量有利不利",
+        "gain": 380.0,
+        "share": 0.0191
       },
       {
         "feature": "trainer_win_rate",
         "label": "調教師1着率",
-        "gain": 371.77,
-        "share": 0.0206
+        "gain": 373.85,
+        "share": 0.0187
       }
     ]
   },
   "strategy_summary": {
     "uniform": {
       "num_events": 112,
-      "win5_hits": 2,
-      "win5_hit_rate": 0.0179,
-      "near_miss_4of5": 18,
-      "near_miss_4of5_rate": 0.1607,
-      "pass_3of5_plus": 55,
-      "pass_3of5_plus_rate": 0.4911,
-      "avg_legs_hit": 2.473,
+      "win5_hits": 3,
+      "win5_hit_rate": 0.0268,
+      "near_miss_4of5": 19,
+      "near_miss_4of5_rate": 0.1696,
+      "pass_3of5_plus": 52,
+      "pass_3of5_plus_rate": 0.4643,
+      "avg_legs_hit": 2.464,
       "avg_tickets": 32.0,
       "total_cost_yen": 358400,
-      "total_payout_yen": 81470,
-      "net_profit_yen": -276930,
-      "roi": 0.2273,
-      "roi_pct": 22.73,
-      "max_losing_streak": 78,
-      "avg_predicted_hit_prob": 0.02506,
-      "expected_hits_sum": 2.807,
-      "avg_simulated_ev": 0.7001
+      "total_payout_yen": 110070,
+      "net_profit_yen": -248330,
+      "roi": 0.3071,
+      "roi_pct": 30.71,
+      "max_losing_streak": 48,
+      "avg_predicted_hit_prob": 0.02251,
+      "expected_hits_sum": 2.521,
+      "avg_simulated_ev": 0.6834
     },
     "balance": {
       "num_events": 112,
       "win5_hits": 3,
       "win5_hit_rate": 0.0268,
-      "near_miss_4of5": 20,
-      "near_miss_4of5_rate": 0.1786,
-      "pass_3of5_plus": 61,
-      "pass_3of5_plus_rate": 0.5446,
-      "avg_legs_hit": 2.607,
-      "avg_tickets": 31.79,
-      "total_cost_yen": 356100,
-      "total_payout_yen": 278880,
-      "net_profit_yen": -77220,
-      "roi": 0.7832,
-      "roi_pct": 78.32,
-      "max_losing_streak": 30,
-      "avg_predicted_hit_prob": 0.03372,
-      "expected_hits_sum": 3.776,
-      "avg_simulated_ev": 0.7235
+      "near_miss_4of5": 18,
+      "near_miss_4of5_rate": 0.1607,
+      "pass_3of5_plus": 57,
+      "pass_3of5_plus_rate": 0.5089,
+      "avg_legs_hit": 2.482,
+      "avg_tickets": 31.93,
+      "total_cost_yen": 357600,
+      "total_payout_yen": 110070,
+      "net_profit_yen": -247530,
+      "roi": 0.3078,
+      "roi_pct": 30.78,
+      "max_losing_streak": 48,
+      "avg_predicted_hit_prob": 0.02716,
+      "expected_hits_sum": 3.042,
+      "avg_simulated_ev": 0.7079
     },
     "solid": {
       "num_events": 112,
-      "win5_hits": 4,
-      "win5_hit_rate": 0.0357,
-      "near_miss_4of5": 19,
-      "near_miss_4of5_rate": 0.1696,
-      "pass_3of5_plus": 59,
-      "pass_3of5_plus_rate": 0.5268,
-      "avg_legs_hit": 2.598,
-      "avg_tickets": 31.78,
-      "total_cost_yen": 355900,
-      "total_payout_yen": 373850,
-      "net_profit_yen": 17950,
-      "roi": 1.0504,
-      "roi_pct": 105.04,
-      "max_losing_streak": 29,
-      "avg_predicted_hit_prob": 0.03377,
-      "expected_hits_sum": 3.782,
-      "avg_simulated_ev": 0.717
+      "win5_hits": 3,
+      "win5_hit_rate": 0.0268,
+      "near_miss_4of5": 21,
+      "near_miss_4of5_rate": 0.1875,
+      "pass_3of5_plus": 56,
+      "pass_3of5_plus_rate": 0.5,
+      "avg_legs_hit": 2.545,
+      "avg_tickets": 31.93,
+      "total_cost_yen": 357600,
+      "total_payout_yen": 110070,
+      "net_profit_yen": -247530,
+      "roi": 0.3078,
+      "roi_pct": 30.78,
+      "max_losing_streak": 48,
+      "avg_predicted_hit_prob": 0.02725,
+      "expected_hits_sum": 3.053,
+      "avg_simulated_ev": 0.6933
     },
     "high_payout": {
       "num_events": 112,
-      "win5_hits": 4,
-      "win5_hit_rate": 0.0357,
-      "near_miss_4of5": 14,
-      "near_miss_4of5_rate": 0.125,
-      "pass_3of5_plus": 57,
-      "pass_3of5_plus_rate": 0.5089,
-      "avg_legs_hit": 2.464,
-      "avg_tickets": 30.5,
-      "total_cost_yen": 341600,
-      "total_payout_yen": 512580,
-      "net_profit_yen": 170980,
-      "roi": 1.5005,
-      "roi_pct": 150.05,
-      "max_losing_streak": 30,
-      "avg_predicted_hit_prob": 0.02959,
-      "expected_hits_sum": 3.315,
-      "avg_simulated_ev": 0.857
+      "win5_hits": 1,
+      "win5_hit_rate": 0.0089,
+      "near_miss_4of5": 16,
+      "near_miss_4of5_rate": 0.1429,
+      "pass_3of5_plus": 47,
+      "pass_3of5_plus_rate": 0.4196,
+      "avg_legs_hit": 2.33,
+      "avg_tickets": 30.32,
+      "total_cost_yen": 339600,
+      "total_payout_yen": 215180,
+      "net_profit_yen": -124420,
+      "roi": 0.6336,
+      "roi_pct": 63.36,
+      "max_losing_streak": 81,
+      "avg_predicted_hit_prob": 0.02617,
+      "expected_hits_sum": 2.931,
+      "avg_simulated_ev": 0.8245
     }
   },
   "tilted_vs_uniform": {
     "balance": {
-      "delta_win5_hits": 1,
-      "delta_near_miss_4of5": 2,
-      "delta_pass_3of5_plus": 6,
-      "delta_roi_pct": 55.59,
-      "predicted_hit_prob_lift_pct": 34.56,
-      "cost_diff_yen": -2300
+      "delta_win5_hits": 0,
+      "delta_near_miss_4of5": -1,
+      "delta_pass_3of5_plus": 5,
+      "delta_roi_pct": 0.07,
+      "predicted_hit_prob_lift_pct": 20.66,
+      "cost_diff_yen": -800
     },
     "solid": {
-      "delta_win5_hits": 2,
-      "delta_near_miss_4of5": 1,
+      "delta_win5_hits": 0,
+      "delta_near_miss_4of5": 2,
       "delta_pass_3of5_plus": 4,
-      "delta_roi_pct": 82.31,
-      "predicted_hit_prob_lift_pct": 34.76,
-      "cost_diff_yen": -2500
+      "delta_roi_pct": 0.07,
+      "predicted_hit_prob_lift_pct": 21.06,
+      "cost_diff_yen": -800
     },
     "high_payout": {
-      "delta_win5_hits": 2,
-      "delta_near_miss_4of5": -4,
-      "delta_pass_3of5_plus": 2,
-      "delta_roi_pct": 127.32,
-      "predicted_hit_prob_lift_pct": 18.08,
-      "cost_diff_yen": -16800
+      "delta_win5_hits": -2,
+      "delta_near_miss_4of5": -3,
+      "delta_pass_3of5_plus": -5,
+      "delta_roi_pct": 32.65,
+      "predicted_hit_prob_lift_pct": 16.26,
+      "cost_diff_yen": -18800
     }
   },
   "events": [
@@ -476,35 +673,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.017345,
+          "predicted_hit_prob": 0.019162,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×1×8×1",
+          "shape": "2×2×1×8×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025741,
+          "predicted_hit_prob": 0.024942,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×1×1×8×1",
+          "shape": "2×2×1×8×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025741,
+          "predicted_hit_prob": 0.024942,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×7×1×4",
-          "num_tickets": 28,
-          "cost_yen": 2800,
-          "predicted_hit_prob": 0.000618,
-          "legs_hit": 1,
+          "shape": "1×3×3×3×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.012952,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -564,35 +761,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016289,
+          "predicted_hit_prob": 0.020284,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×1×8×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025693,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.031438,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×1×8×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025693,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.031438,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×4×1×4×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.000791,
-          "legs_hit": 2,
+          "shape": "3×1×1×5×2",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.027007,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -652,35 +849,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008046,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.008517,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.009065,
+          "predicted_hit_prob": 0.009864,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×1×4×2×1",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.009741,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.009864,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×1×3×1×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.001179,
-          "legs_hit": 0,
+          "shape": "1×5×1×1×5",
+          "num_tickets": 25,
+          "cost_yen": 2500,
+          "predicted_hit_prob": 0.00104,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -740,34 +937,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.007909,
+          "predicted_hit_prob": 0.008173,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×4×2×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008108,
-          "legs_hit": 4,
+          "predicted_hit_prob": 0.008159,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×4×2×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008266,
-          "legs_hit": 5,
-          "is_win5_hit": 1,
-          "realized_payout_yen": 94970
+          "predicted_hit_prob": 0.008173,
+          "legs_hit": 4,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×5×1×1×5",
-          "num_tickets": 25,
-          "cost_yen": 2500,
-          "predicted_hit_prob": 0.000702,
+          "shape": "3×3×3×1×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.004727,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -828,35 +1025,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.00996,
+          "predicted_hit_prob": 0.010697,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×2×8×2",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012627,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.01457,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013454,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.01457,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×4×1×2×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.002085,
-          "legs_hit": 1,
+          "shape": "1×1×3×3×3",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.001852,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -916,34 +1113,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008724,
+          "predicted_hit_prob": 0.010177,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×2×4×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010037,
+          "predicted_hit_prob": 0.010177,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×4×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010681,
+          "predicted_hit_prob": 0.010177,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×1×8×4",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.002533,
+          "shape": "5×1×1×5×1",
+          "num_tickets": 25,
+          "cost_yen": 2500,
+          "predicted_hit_prob": 0.003294,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1004,34 +1201,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.009442,
+          "predicted_hit_prob": 0.008291,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×4×4×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012849,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.006276,
+          "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×4×4×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012849,
+          "predicted_hit_prob": 0.008291,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×6×1×1×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.000863,
+          "shape": "2×2×1×2×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.002346,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1092,7 +1289,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010784,
+          "predicted_hit_prob": 0.011834,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1101,26 +1298,26 @@
           "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014228,
+          "predicted_hit_prob": 0.016179,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×2×4×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01434,
+          "predicted_hit_prob": 0.016551,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×1×4×4",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.001457,
-          "legs_hit": 2,
+          "shape": "1×1×5×2×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.007666,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -1180,7 +1377,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011429,
+          "predicted_hit_prob": 0.009505,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1189,7 +1386,7 @@
           "shape": "2×4×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013692,
+          "predicted_hit_prob": 0.011988,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1198,16 +1395,16 @@
           "shape": "2×4×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013901,
+          "predicted_hit_prob": 0.012675,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×2×4×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.000226,
+          "shape": "3×3×1×3×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.000615,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1268,34 +1465,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.004459,
+          "predicted_hit_prob": 0.005113,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×4×2×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.006754,
-          "legs_hit": 4,
+          "predicted_hit_prob": 0.00508,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×4×2×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.006754,
-          "legs_hit": 4,
+          "predicted_hit_prob": 0.005113,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×2×2×8",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.000483,
+          "shape": "1×1×7×2×2",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.002158,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1356,34 +1553,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.03108,
+          "predicted_hit_prob": 0.025473,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 46370
         },
         "balance": {
-          "shape": "4×1×2×4×1",
+          "shape": "4×2×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.046519,
-          "legs_hit": 4,
-          "is_win5_hit": 0,
-          "realized_payout_yen": 0
+          "predicted_hit_prob": 0.030687,
+          "legs_hit": 5,
+          "is_win5_hit": 1,
+          "realized_payout_yen": 46370
         },
         "solid": {
-          "shape": "4×1×2×4×1",
+          "shape": "4×2×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.046519,
-          "legs_hit": 4,
-          "is_win5_hit": 0,
-          "realized_payout_yen": 0
+          "predicted_hit_prob": 0.030687,
+          "legs_hit": 5,
+          "is_win5_hit": 1,
+          "realized_payout_yen": 46370
         },
         "high_payout": {
-          "shape": "4×1×1×8×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.037422,
+          "shape": "5×1×1×6×1",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.031103,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1444,34 +1641,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022121,
+          "predicted_hit_prob": 0.020344,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×8×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.030171,
+          "predicted_hit_prob": 0.020344,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×3×5×2×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.030242,
-          "legs_hit": 3,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.020344,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×4×2×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.027333,
+          "shape": "3×3×3×1×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.013833,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1532,7 +1729,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.037592,
+          "predicted_hit_prob": 0.035915,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1541,25 +1738,25 @@
           "shape": "4×2×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.041499,
+          "predicted_hit_prob": 0.039944,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×4×1×1×2",
+          "shape": "4×2×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.041602,
+          "predicted_hit_prob": 0.039944,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×1×2×4",
+          "shape": "1×2×1×2×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.037427,
+          "predicted_hit_prob": 0.036677,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1620,25 +1817,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.017267,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.014643,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019919,
+          "predicted_hit_prob": 0.01676,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×4×1",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021173,
+          "predicted_hit_prob": 0.01676,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1647,7 +1844,7 @@
           "shape": "4×1×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.007296,
+          "predicted_hit_prob": 0.007668,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1708,35 +1905,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021385,
+          "predicted_hit_prob": 0.020094,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×2×1×4",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026163,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.020094,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×1×4",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026163,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.020094,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×3×3×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.015782,
-          "legs_hit": 1,
+          "shape": "1×5×2×1×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.022085,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -1796,35 +1993,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01187,
+          "predicted_hit_prob": 0.009489,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×4×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012607,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.009393,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×4×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012607,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.009489,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×2×1×1×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.007737,
-          "legs_hit": 3,
+          "shape": "3×3×1×1×3",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.004472,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -1884,25 +2081,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010657,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.010854,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×3×3×3×1",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.013845,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.010854,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×3×3×3×1",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.013845,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.010854,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1911,7 +2108,7 @@
           "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010219,
+          "predicted_hit_prob": 0.010816,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1972,16 +2169,16 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.015415,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.014831,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×2×4×4",
+          "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019642,
+          "predicted_hit_prob": 0.017492,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -1990,16 +2187,16 @@
           "shape": "1×1×2×4×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019642,
+          "predicted_hit_prob": 0.018023,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×1×1×8",
+          "shape": "1×4×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.009908,
+          "predicted_hit_prob": 0.012213,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2060,25 +2257,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026892,
+          "predicted_hit_prob": 0.025799,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×5×1×6",
+          "shape": "1×1×6×1×5",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.033904,
+          "predicted_hit_prob": 0.033578,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×5×1×6",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.033904,
+          "shape": "1×2×4×1×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.033639,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2087,7 +2284,7 @@
           "shape": "1×1×4×1×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.032076,
+          "predicted_hit_prob": 0.029707,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2148,7 +2345,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.020865,
+          "predicted_hit_prob": 0.017434,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2157,8 +2354,8 @@
           "shape": "2×2×1×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021239,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.019118,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
@@ -2166,17 +2363,17 @@
           "shape": "2×2×1×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021239,
+          "predicted_hit_prob": 0.01914,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×3×1×2×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.013692,
-          "legs_hit": 2,
+          "shape": "2×1×1×4×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.017347,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -2236,7 +2433,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.020856,
+          "predicted_hit_prob": 0.017944,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2245,7 +2442,7 @@
           "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024486,
+          "predicted_hit_prob": 0.021692,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2254,17 +2451,17 @@
           "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024486,
+          "predicted_hit_prob": 0.021692,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×2×1×4",
+          "shape": "1×4×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024486,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.018456,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -2324,25 +2521,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.032343,
+          "predicted_hit_prob": 0.02833,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×4×1×1×4",
+          "shape": "2×4×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.047664,
+          "predicted_hit_prob": 0.034945,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×4×1×1×4",
+          "shape": "2×4×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.047664,
+          "predicted_hit_prob": 0.034945,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2351,7 +2548,7 @@
           "shape": "3×3×1×1×3",
           "num_tickets": 27,
           "cost_yen": 2700,
-          "predicted_hit_prob": 0.038446,
+          "predicted_hit_prob": 0.034382,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2412,34 +2609,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.036294,
-          "legs_hit": 4,
+          "predicted_hit_prob": 0.034969,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×2×4×4",
+          "shape": "2×1×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.048396,
+          "predicted_hit_prob": 0.045708,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×2×4×4",
+          "shape": "2×1×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.048396,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.04603,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×2×4×4",
+          "shape": "2×1×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.048396,
+          "predicted_hit_prob": 0.045708,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2500,34 +2697,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028925,
+          "predicted_hit_prob": 0.026759,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×4×2×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034785,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.026319,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×4×2×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034785,
+          "predicted_hit_prob": 0.026805,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×4×2×1×2",
+          "shape": "1×4×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034243,
+          "predicted_hit_prob": 0.031309,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2588,7 +2785,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014113,
+          "predicted_hit_prob": 0.012818,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2597,7 +2794,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014113,
+          "predicted_hit_prob": 0.012818,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2606,7 +2803,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014113,
+          "predicted_hit_prob": 0.012818,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2615,8 +2812,8 @@
           "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011957,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.009655,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -2676,34 +2873,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.015333,
+          "predicted_hit_prob": 0.013547,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×1×4×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019739,
+          "predicted_hit_prob": 0.01769,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×1×4×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019739,
+          "predicted_hit_prob": 0.01769,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×4×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.018382,
+          "shape": "2×1×3×1×5",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.014579,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2764,35 +2961,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018048,
+          "predicted_hit_prob": 0.01623,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×2×1×4",
+          "shape": "1×4×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025155,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.018217,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×1×4",
+          "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025155,
+          "predicted_hit_prob": 0.0183,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×2×1×4",
+          "shape": "1×4×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.023899,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.017911,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -2852,34 +3049,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008259,
+          "predicted_hit_prob": 0.007628,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×2×4×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008772,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.007526,
+          "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×2×4×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008772,
+          "predicted_hit_prob": 0.007628,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×4×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.007404,
+          "shape": "1×1×4×7×1",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.005975,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -2940,34 +3137,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.009699,
+          "predicted_hit_prob": 0.008107,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012137,
+          "predicted_hit_prob": 0.009195,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012137,
+          "predicted_hit_prob": 0.009259,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×4×1×4",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011194,
+          "predicted_hit_prob": 0.007308,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3028,35 +3225,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.032964,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.029418,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×2×1×4",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.046242,
+          "shape": "1×5×2×1×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.043421,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×1×4",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.046242,
+          "shape": "1×5×2×1×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.043421,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×3×3×1×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.038486,
-          "legs_hit": 3,
+          "shape": "1×1×4×2×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.038208,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -3116,34 +3313,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01385,
+          "predicted_hit_prob": 0.013592,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014881,
-          "legs_hit": 5,
-          "is_win5_hit": 1,
-          "realized_payout_yen": 215180
+          "predicted_hit_prob": 0.013839,
+          "legs_hit": 4,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
         },
         "solid": {
+          "shape": "2×2×4×2×1",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.013839,
+          "legs_hit": 4,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
+        },
+        "high_payout": {
           "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014881,
-          "legs_hit": 5,
-          "is_win5_hit": 1,
-          "realized_payout_yen": 215180
-        },
-        "high_payout": {
-          "shape": "3×1×3×1×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.008163,
+          "predicted_hit_prob": 0.013122,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 215180
@@ -3204,35 +3401,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.015826,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.013831,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×1×4×4",
+          "shape": "2×2×1×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019647,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.016142,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×1×4×4",
+          "shape": "2×2×1×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019647,
+          "predicted_hit_prob": 0.016185,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×3×1×3×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.010712,
-          "legs_hit": 3,
+          "shape": "2×4×1×1×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.013879,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -3292,34 +3489,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01673,
+          "predicted_hit_prob": 0.015817,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018592,
+          "predicted_hit_prob": 0.015594,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018592,
+          "predicted_hit_prob": 0.015951,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×2×8×1",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014973,
+          "predicted_hit_prob": 0.017236,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3380,35 +3577,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012888,
+          "predicted_hit_prob": 0.012539,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×8×2×1",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016306,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.014327,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×8×2×1",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016306,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.014327,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×7×1×2×2",
-          "num_tickets": 28,
-          "cost_yen": 2800,
-          "predicted_hit_prob": 0.004753,
-          "legs_hit": 2,
+          "shape": "1×2×2×8×1",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.014492,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -3468,7 +3665,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010365,
+          "predicted_hit_prob": 0.00976,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3477,7 +3674,7 @@
           "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011161,
+          "predicted_hit_prob": 0.011253,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3486,16 +3683,16 @@
           "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011161,
+          "predicted_hit_prob": 0.011253,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×2×2×2",
+          "shape": "1×2×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.005984,
+          "predicted_hit_prob": 0.007528,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3556,16 +3753,16 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.00825,
+          "predicted_hit_prob": 0.008415,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×2×2×2",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010881,
+          "predicted_hit_prob": 0.010497,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3574,17 +3771,17 @@
           "shape": "4×1×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010881,
+          "predicted_hit_prob": 0.01094,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×1×8×4",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.007077,
-          "legs_hit": 4,
+          "shape": "2×1×1×7×2",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.008508,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -3644,7 +3841,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013803,
+          "predicted_hit_prob": 0.013688,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3653,7 +3850,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013803,
+          "predicted_hit_prob": 0.013688,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3662,19 +3859,19 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013803,
+          "predicted_hit_prob": 0.013688,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "8×1×2×2×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.008995,
-          "legs_hit": 5,
-          "is_win5_hit": 1,
-          "realized_payout_yen": 233700
+          "shape": "1×3×1×3×3",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.007507,
+          "legs_hit": 3,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
         }
       }
     },
@@ -3732,7 +3929,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022464,
+          "predicted_hit_prob": 0.02335,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3741,7 +3938,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022464,
+          "predicted_hit_prob": 0.02335,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3750,16 +3947,16 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022464,
+          "predicted_hit_prob": 0.02335,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×3×3×1×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.011751,
+          "shape": "2×2×2×1×3",
+          "num_tickets": 24,
+          "cost_yen": 2400,
+          "predicted_hit_prob": 0.018419,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3820,7 +4017,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008036,
+          "predicted_hit_prob": 0.008717,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3829,25 +4026,25 @@
           "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008865,
+          "predicted_hit_prob": 0.009849,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×2×2",
+          "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.0089,
+          "predicted_hit_prob": 0.009849,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×1×3×1×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.002767,
+          "shape": "1×1×5×1×5",
+          "num_tickets": 25,
+          "cost_yen": 2500,
+          "predicted_hit_prob": 0.005305,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3908,34 +4105,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.008114,
+          "predicted_hit_prob": 0.007866,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×4×1",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011436,
-          "legs_hit": 0,
+          "predicted_hit_prob": 0.009293,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×4×4×1",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011436,
-          "legs_hit": 0,
+          "predicted_hit_prob": 0.009577,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×2×4×1",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.006004,
+          "predicted_hit_prob": 0.007588,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -3996,34 +4193,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014188,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.011945,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×4×4×1",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021349,
+          "predicted_hit_prob": 0.013366,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×4×1",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021349,
+          "predicted_hit_prob": 0.013366,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×5×3×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.016993,
+          "shape": "1×2×1×4×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.010161,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4084,7 +4281,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018733,
+          "predicted_hit_prob": 0.017585,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4093,7 +4290,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018733,
+          "predicted_hit_prob": 0.017585,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4102,16 +4299,16 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018733,
+          "predicted_hit_prob": 0.017585,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×1×3×1×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.014244,
+          "shape": "4×2×2×1×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.015191,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4172,34 +4369,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01269,
+          "predicted_hit_prob": 0.011346,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×2×4×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018633,
+          "predicted_hit_prob": 0.011336,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×2×4×1×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018633,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.011346,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "5×3×2×1×1",
+          "shape": "5×3×1×2×1",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.014544,
+          "predicted_hit_prob": 0.009439,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4260,34 +4457,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.032108,
+          "predicted_hit_prob": 0.025757,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034001,
+          "predicted_hit_prob": 0.025958,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034001,
+          "predicted_hit_prob": 0.025958,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×5×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.02934,
+          "shape": "1×2×8×1×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.024271,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4348,35 +4545,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026947,
+          "predicted_hit_prob": 0.024181,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×3×1×2×5",
+          "shape": "1×3×2×1×5",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.03335,
-          "legs_hit": 4,
+          "predicted_hit_prob": 0.030605,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×3×1×2×5",
+          "shape": "1×3×2×1×5",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.03335,
-          "legs_hit": 4,
+          "predicted_hit_prob": 0.030605,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×1×2×8",
+          "shape": "1×2×2×1×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.031808,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.029766,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -4436,8 +4633,8 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.044603,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.040873,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
@@ -4445,7 +4642,7 @@
           "shape": "4×1×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.054627,
+          "predicted_hit_prob": 0.049831,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4454,16 +4651,16 @@
           "shape": "4×1×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.054627,
+          "predicted_hit_prob": 0.049831,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "5×1×2×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.048366,
+          "shape": "4×2×2×1×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.046985,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4524,34 +4721,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022695,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.020152,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "8×1×1×4×1",
+          "shape": "4×1×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028249,
+          "predicted_hit_prob": 0.023394,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "8×1×1×4×1",
+          "shape": "4×1×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028249,
+          "predicted_hit_prob": 0.023687,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×1×1×3×3",
+          "shape": "3×1×3×3×1",
           "num_tickets": 27,
           "cost_yen": 2700,
-          "predicted_hit_prob": 0.021458,
+          "predicted_hit_prob": 0.016446,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4612,35 +4809,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021866,
+          "predicted_hit_prob": 0.016832,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×2×2×1×2",
+          "shape": "2×4×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025449,
+          "predicted_hit_prob": 0.019454,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×2×2×1×2",
+          "shape": "2×4×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025449,
+          "predicted_hit_prob": 0.019454,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×3×3×1×1",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.014783,
-          "legs_hit": 3,
+          "shape": "4×2×4×1×1",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.010526,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -4700,34 +4897,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.020007,
+          "predicted_hit_prob": 0.01689,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×4×2×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025675,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.01689,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×4×2×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025675,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.01689,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×4×1×1×4",
+          "shape": "2×4×4×1×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.023156,
+          "predicted_hit_prob": 0.017786,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4788,35 +4985,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025771,
+          "predicted_hit_prob": 0.022387,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×5×1×6",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.043036,
-          "legs_hit": 4,
+          "shape": "2×1×4×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.028958,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×5×1×6",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.043036,
-          "legs_hit": 4,
+          "shape": "2×1×4×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.028958,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×6×1×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.04049,
-          "legs_hit": 4,
+          "shape": "4×1×4×1×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.029382,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -4876,7 +5073,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026127,
+          "predicted_hit_prob": 0.023265,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4885,7 +5082,7 @@
           "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.03003,
+          "predicted_hit_prob": 0.026387,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4894,17 +5091,17 @@
           "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.03003,
+          "predicted_hit_prob": 0.026387,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×2×1×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.027975,
-          "legs_hit": 3,
+          "shape": "3×3×1×3×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.018171,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -4964,25 +5161,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.085112,
+          "predicted_hit_prob": 0.082016,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "3×1×1×5×2",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.113813,
+          "shape": "2×1×2×4×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.098384,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "3×1×1×5×2",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.113813,
+          "shape": "2×1×2×4×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.098384,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -4991,7 +5188,7 @@
           "shape": "4×1×1×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.111639,
+          "predicted_hit_prob": 0.097369,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5052,7 +5249,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.083208,
+          "predicted_hit_prob": 0.068578,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5061,7 +5258,7 @@
           "shape": "1×1×1×4×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.109385,
+          "predicted_hit_prob": 0.103777,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5070,7 +5267,7 @@
           "shape": "1×1×1×4×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.109385,
+          "predicted_hit_prob": 0.103777,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5079,7 +5276,7 @@
           "shape": "1×1×1×4×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.109385,
+          "predicted_hit_prob": 0.103777,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5140,34 +5337,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014447,
+          "predicted_hit_prob": 0.011922,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×1×2×4",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018546,
+          "predicted_hit_prob": 0.011721,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×1×4×4",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01892,
+          "predicted_hit_prob": 0.011922,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×2×1×2×2",
+          "shape": "4×4×1×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.017666,
+          "predicted_hit_prob": 0.00991,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5228,35 +5425,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022733,
+          "predicted_hit_prob": 0.017854,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024054,
+          "predicted_hit_prob": 0.018295,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×4×2×2",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024054,
+          "predicted_hit_prob": 0.018295,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×4×2×1",
+          "shape": "4×1×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022927,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.015632,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -5316,7 +5513,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016353,
+          "predicted_hit_prob": 0.013582,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5325,7 +5522,7 @@
           "shape": "4×1×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.0221,
+          "predicted_hit_prob": 0.019941,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5334,16 +5531,16 @@
           "shape": "4×1×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.0221,
+          "predicted_hit_prob": 0.020315,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "5×1×3×1×2",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.020249,
+          "shape": "8×1×1×1×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.018807,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5404,35 +5601,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.010185,
+          "predicted_hit_prob": 0.010101,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×4×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011608,
+          "predicted_hit_prob": 0.010101,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×1×4×1×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011608,
+          "predicted_hit_prob": 0.010101,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×8×1×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.010933,
-          "legs_hit": 1,
+          "shape": "2×1×5×1×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.009928,
+          "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -5492,35 +5689,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01893,
+          "predicted_hit_prob": 0.014728,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×4×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028323,
+          "predicted_hit_prob": 0.014513,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×4×4×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028323,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.014728,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×2×8×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.025063,
-          "legs_hit": 3,
+          "shape": "2×1×3×5×1",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.019559,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -5580,25 +5777,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013243,
+          "predicted_hit_prob": 0.01348,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×8×1×4",
+          "shape": "2×2×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021787,
+          "predicted_hit_prob": 0.014509,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×8×1×4",
+          "shape": "2×2×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021787,
+          "predicted_hit_prob": 0.014509,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5607,7 +5804,7 @@
           "shape": "1×1×6×1×5",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.020456,
+          "predicted_hit_prob": 0.019463,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5668,37 +5865,37 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.052466,
-          "legs_hit": 4,
-          "is_win5_hit": 0,
-          "realized_payout_yen": 0
+          "predicted_hit_prob": 0.048064,
+          "legs_hit": 5,
+          "is_win5_hit": 1,
+          "realized_payout_yen": 28600
         },
         "balance": {
-          "shape": "2×2×4×2×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.062966,
+          "predicted_hit_prob": 0.048064,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 28600
         },
         "solid": {
-          "shape": "2×2×4×2×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.062966,
+          "predicted_hit_prob": 0.048064,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 28600
         },
         "high_payout": {
-          "shape": "2×2×3×2×1",
-          "num_tickets": 24,
-          "cost_yen": 2400,
-          "predicted_hit_prob": 0.05613,
-          "legs_hit": 5,
-          "is_win5_hit": 1,
-          "realized_payout_yen": 28600
+          "shape": "1×5×3×2×1",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.052078,
+          "legs_hit": 4,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
         }
       }
     },
@@ -5756,34 +5953,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.025966,
+          "predicted_hit_prob": 0.02647,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×4×2×2",
+          "shape": "1×1×4×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.039981,
+          "predicted_hit_prob": 0.040394,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.040698,
+          "shape": "1×1×5×3×2",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.040699,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×4×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.035509,
+          "shape": "1×1×5×3×2",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.036762,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5844,25 +6041,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024144,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.021832,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×2×4",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035101,
+          "predicted_hit_prob": 0.027741,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×4×2×4",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035101,
+          "predicted_hit_prob": 0.027741,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5871,7 +6068,7 @@
           "shape": "1×1×4×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.03369,
+          "predicted_hit_prob": 0.028729,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -5932,35 +6129,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.012464,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.009903,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×4×1×4",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021045,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.011867,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×1×4",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.021045,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.011909,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×6×1×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.019169,
-          "legs_hit": 1,
+          "shape": "1×1×8×1×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.018302,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -6020,7 +6217,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.017472,
+          "predicted_hit_prob": 0.014913,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6029,7 +6226,7 @@
           "shape": "4×1×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024924,
+          "predicted_hit_prob": 0.02129,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6038,7 +6235,7 @@
           "shape": "4×1×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.02503,
+          "predicted_hit_prob": 0.02129,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6047,7 +6244,7 @@
           "shape": "4×1×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024924,
+          "predicted_hit_prob": 0.02054,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6108,7 +6305,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.011008,
+          "predicted_hit_prob": 0.00898,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6117,7 +6314,7 @@
           "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013483,
+          "predicted_hit_prob": 0.010301,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6126,16 +6323,16 @@
           "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013483,
+          "predicted_hit_prob": 0.010301,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×3×5×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.013169,
+          "shape": "1×2×2×2×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.007957,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6196,7 +6393,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.05637,
+          "predicted_hit_prob": 0.047836,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6205,7 +6402,7 @@
           "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.067115,
+          "predicted_hit_prob": 0.053026,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6214,17 +6411,17 @@
           "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.067115,
+          "predicted_hit_prob": 0.053026,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×2×2×2×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.067115,
-          "legs_hit": 3,
+          "shape": "2×7×1×2×1",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.044899,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -6284,25 +6481,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.040917,
+          "predicted_hit_prob": 0.03883,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×2×1×8",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.046165,
+          "predicted_hit_prob": 0.038798,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×2×1×8",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.046165,
+          "predicted_hit_prob": 0.03883,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6311,7 +6508,7 @@
           "shape": "4×2×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.045483,
+          "predicted_hit_prob": 0.041221,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6372,34 +6569,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024601,
+          "predicted_hit_prob": 0.020184,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×3×2×1×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.037453,
-          "legs_hit": 3,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.020184,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×3×2×1×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.037453,
-          "legs_hit": 3,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.020184,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×4×1×4",
+          "shape": "1×4×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.036597,
+          "predicted_hit_prob": 0.030049,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6460,34 +6657,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034322,
+          "predicted_hit_prob": 0.031363,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×2×2×2",
+          "shape": "2×4×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.042001,
+          "predicted_hit_prob": 0.034701,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×2×2",
+          "shape": "2×4×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.042001,
+          "predicted_hit_prob": 0.034701,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×2×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.042001,
+          "shape": "1×5×2×3×1",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.032232,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6548,34 +6745,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.043552,
+          "predicted_hit_prob": 0.041676,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×2×2×2",
+          "shape": "1×4×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.050609,
+          "predicted_hit_prob": 0.04876,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×2×2",
+          "shape": "1×4×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.050609,
+          "predicted_hit_prob": 0.04876,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×2×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.050609,
+          "shape": "1×3×4×2×1",
+          "num_tickets": 24,
+          "cost_yen": 2400,
+          "predicted_hit_prob": 0.037182,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6636,35 +6833,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.041283,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.037438,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.067161,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.055827,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.067161,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.055827,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.067161,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.055827,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -6724,7 +6921,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.027899,
+          "predicted_hit_prob": 0.022398,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6733,7 +6930,7 @@
           "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.039517,
+          "predicted_hit_prob": 0.030625,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6742,17 +6939,17 @@
           "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.039517,
+          "predicted_hit_prob": 0.030625,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×4×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.039517,
-          "legs_hit": 4,
+          "shape": "1×1×5×3×2",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.024796,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -6812,26 +7009,26 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.029848,
+          "predicted_hit_prob": 0.025395,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035613,
+          "predicted_hit_prob": 0.028958,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035613,
-          "legs_hit": 0,
+          "predicted_hit_prob": 0.029416,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
@@ -6839,7 +7036,7 @@
           "shape": "1×4×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035613,
+          "predicted_hit_prob": 0.034042,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6900,7 +7097,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.018649,
+          "predicted_hit_prob": 0.014767,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6909,7 +7106,7 @@
           "shape": "1×4×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.023744,
+          "predicted_hit_prob": 0.020804,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6918,7 +7115,7 @@
           "shape": "1×4×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.023744,
+          "predicted_hit_prob": 0.020804,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -6927,8 +7124,8 @@
           "shape": "1×4×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.023744,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.01981,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -6988,34 +7185,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024373,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.021542,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×4×2×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.038477,
+          "predicted_hit_prob": 0.021542,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×4×2×1",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.038477,
+          "predicted_hit_prob": 0.021542,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×4×2×1",
+          "shape": "1×8×4×1×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.038477,
+          "predicted_hit_prob": 0.0332,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7076,35 +7273,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.045056,
+          "predicted_hit_prob": 0.036566,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×2×4×1",
+          "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.063805,
+          "predicted_hit_prob": 0.046453,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×1×2×4×1",
+          "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.063805,
+          "predicted_hit_prob": 0.046453,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×1×1×5×1",
-          "num_tickets": 20,
-          "cost_yen": 2000,
-          "predicted_hit_prob": 0.050916,
-          "legs_hit": 2,
+          "shape": "3×3×1×3×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.038181,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -7164,34 +7361,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.046445,
+          "predicted_hit_prob": 0.04289,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.088729,
+          "predicted_hit_prob": 0.069035,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×4×1×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.088729,
+          "predicted_hit_prob": 0.069035,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×4×4×1×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.088729,
+          "shape": "1×3×5×1×2",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.074188,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7252,25 +7449,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.067423,
+          "predicted_hit_prob": 0.05893,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×1×6×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.202585,
+          "shape": "2×1×2×2×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.091019,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×1×6×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.202585,
+          "shape": "2×1×2×2×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.091571,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7279,7 +7476,7 @@
           "shape": "1×1×1×6×5",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.202585,
+          "predicted_hit_prob": 0.179372,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7340,34 +7537,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.032572,
+          "predicted_hit_prob": 0.030432,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×4×4×1",
+          "shape": "2×1×4×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.045696,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.037936,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×4×1",
+          "shape": "2×1×4×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.045696,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.037936,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×7×4×1",
-          "num_tickets": 28,
-          "cost_yen": 2800,
-          "predicted_hit_prob": 0.039164,
+          "shape": "1×1×8×4×1",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.042409,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7428,7 +7625,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014323,
+          "predicted_hit_prob": 0.013695,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7437,7 +7634,7 @@
           "shape": "2×4×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.015389,
+          "predicted_hit_prob": 0.014603,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7446,16 +7643,16 @@
           "shape": "2×4×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.015389,
+          "predicted_hit_prob": 0.014603,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×5×2×1×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.014687,
+          "shape": "2×4×2×1×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.014065,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7516,7 +7713,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035586,
+          "predicted_hit_prob": 0.034341,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7525,7 +7722,7 @@
           "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.048877,
+          "predicted_hit_prob": 0.044632,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7534,16 +7731,16 @@
           "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.048877,
+          "predicted_hit_prob": 0.044632,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×2×1×4",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.048877,
+          "shape": "2×2×1×1×7",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.036127,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7604,35 +7801,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.059784,
+          "predicted_hit_prob": 0.053776,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×2×2×2",
+          "shape": "2×2×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.059784,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.053925,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×2×2×2",
+          "shape": "2×2×4×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.059784,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.053925,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×2×2×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.059784,
-          "legs_hit": 1,
+          "shape": "2×1×5×1×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.045008,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -7692,35 +7889,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019759,
+          "predicted_hit_prob": 0.020215,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×1×4×2",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.027944,
+          "predicted_hit_prob": 0.021958,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×1×4×2",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028194,
+          "predicted_hit_prob": 0.021958,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "3×2×1×5×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.026213,
-          "legs_hit": 3,
+          "shape": "3×3×1×3×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.021077,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -7780,7 +7977,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016208,
+          "predicted_hit_prob": 0.013238,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7789,7 +7986,7 @@
           "shape": "2×4×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019069,
+          "predicted_hit_prob": 0.016152,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7798,16 +7995,16 @@
           "shape": "2×4×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019069,
+          "predicted_hit_prob": 0.016152,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×4×1×1×2",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.017766,
+          "shape": "3×5×1×1×2",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.01507,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7868,26 +8065,26 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.029942,
+          "predicted_hit_prob": 0.026343,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.051401,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.034003,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.051401,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.034003,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
@@ -7895,7 +8092,7 @@
           "shape": "1×1×3×3×3",
           "num_tickets": 27,
           "cost_yen": 2700,
-          "predicted_hit_prob": 0.043369,
+          "predicted_hit_prob": 0.037041,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -7956,35 +8153,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.022556,
+          "predicted_hit_prob": 0.021537,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×1×4×2",
+          "shape": "1×4×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028973,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.029189,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×1×4×2",
+          "shape": "1×4×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028973,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.029189,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×3×1×5×2",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.028018,
-          "legs_hit": 2,
+          "shape": "1×3×3×3×1",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.024034,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -8044,7 +8241,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024788,
+          "predicted_hit_prob": 0.022992,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8053,7 +8250,7 @@
           "shape": "2×2×1×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034531,
+          "predicted_hit_prob": 0.03358,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8062,7 +8259,7 @@
           "shape": "2×2×1×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034798,
+          "predicted_hit_prob": 0.03358,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8071,7 +8268,7 @@
           "shape": "2×2×1×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.034531,
+          "predicted_hit_prob": 0.03358,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8132,35 +8329,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.04602,
+          "predicted_hit_prob": 0.04384,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×4×2×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.051351,
+          "predicted_hit_prob": 0.04384,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×2×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.051351,
+          "predicted_hit_prob": 0.04384,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×4×4×1",
+          "shape": "1×2×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.050266,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.048501,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -8220,34 +8417,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.040232,
+          "predicted_hit_prob": 0.034961,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×2×1×4",
+          "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.055469,
+          "predicted_hit_prob": 0.04183,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×1×2×1×4",
+          "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.055469,
+          "predicted_hit_prob": 0.04183,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×1×2×1×4",
+          "shape": "2×1×4×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.055469,
+          "predicted_hit_prob": 0.043684,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8308,7 +8505,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.033537,
+          "predicted_hit_prob": 0.02966,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 35100
@@ -8317,7 +8514,7 @@
           "shape": "2×1×1×4×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.053146,
+          "predicted_hit_prob": 0.048559,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 35100
@@ -8326,19 +8523,19 @@
           "shape": "2×1×1×4×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.053146,
+          "predicted_hit_prob": 0.048559,
           "legs_hit": 5,
           "is_win5_hit": 1,
           "realized_payout_yen": 35100
         },
         "high_payout": {
-          "shape": "2×1×1×4×4",
+          "shape": "1×1×1×4×8",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.053146,
-          "legs_hit": 5,
-          "is_win5_hit": 1,
-          "realized_payout_yen": 35100
+          "predicted_hit_prob": 0.045677,
+          "legs_hit": 4,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
         }
       }
     },
@@ -8396,35 +8593,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.031147,
+          "predicted_hit_prob": 0.029982,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×2×4",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035477,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.031593,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×4×2×4",
+          "shape": "2×1×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035477,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.031593,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×3×3×3",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.032057,
-          "legs_hit": 3,
+          "shape": "1×1×2×5×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.033692,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -8484,34 +8681,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.044771,
+          "predicted_hit_prob": 0.041635,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×4×2×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.058639,
+          "shape": "3×2×1×5×1",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.058858,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×4×2×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.058639,
+          "shape": "3×2×1×5×1",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.058858,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×2×4×2×1",
+          "shape": "2×2×1×8×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.058639,
+          "predicted_hit_prob": 0.057681,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8572,34 +8769,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028035,
+          "predicted_hit_prob": 0.021319,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×1×2×2×2",
+          "shape": "4×2×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.033909,
+          "predicted_hit_prob": 0.021989,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×1×2×2×2",
+          "shape": "4×2×2×1×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.033909,
+          "predicted_hit_prob": 0.021989,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "5×1×2×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.031796,
+          "shape": "4×1×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.025868,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8660,34 +8857,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.032989,
+          "predicted_hit_prob": 0.029561,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×8×1×2×2",
+          "shape": "2×8×1×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.050458,
+          "predicted_hit_prob": 0.03718,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×8×1×2×2",
+          "shape": "2×8×1×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.050458,
+          "predicted_hit_prob": 0.03718,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×8×1×2×2",
+          "shape": "1×8×1×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.050458,
+          "predicted_hit_prob": 0.042512,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8748,35 +8945,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.036167,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.030254,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×2×1×2×2",
+          "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.041949,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.033068,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×2×1×2×2",
+          "shape": "4×2×2×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.041949,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.033068,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×1×3×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.031616,
-          "legs_hit": 4,
+          "shape": "1×2×1×7×2",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.021957,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -8836,34 +9033,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.027291,
+          "predicted_hit_prob": 0.024281,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×8×1×1×2",
+          "shape": "2×4×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.037671,
+          "predicted_hit_prob": 0.032829,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×8×1×1×2",
+          "shape": "2×4×1×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.037671,
+          "predicted_hit_prob": 0.032829,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×5×1×3×2",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.034331,
+          "shape": "1×5×1×5×1",
+          "num_tickets": 25,
+          "cost_yen": 2500,
+          "predicted_hit_prob": 0.0248,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -8924,34 +9121,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028164,
+          "predicted_hit_prob": 0.023083,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×4×2×1",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.031178,
+          "predicted_hit_prob": 0.025586,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×4×2×1",
+          "shape": "2×2×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.031178,
+          "predicted_hit_prob": 0.025586,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×3×3×3×1",
-          "num_tickets": 27,
-          "cost_yen": 2700,
-          "predicted_hit_prob": 0.025689,
+          "shape": "1×4×2×4×1",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.021548,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9012,16 +9209,16 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013219,
+          "predicted_hit_prob": 0.013591,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×2×4×2",
+          "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016452,
+          "predicted_hit_prob": 0.015501,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9030,16 +9227,16 @@
           "shape": "1×2×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016452,
+          "predicted_hit_prob": 0.015961,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×2×4×2",
+          "shape": "1×2×2×2×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.016452,
+          "predicted_hit_prob": 0.015501,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9100,34 +9297,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.005602,
+          "predicted_hit_prob": 0.004623,
           "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×4×1×2×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.006202,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.004623,
+          "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×4×1×2×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.006202,
-          "legs_hit": 1,
+          "predicted_hit_prob": 0.004623,
+          "legs_hit": 0,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×5×1×2×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.005391,
+          "shape": "1×4×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.002941,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9188,25 +9385,25 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.0195,
+          "predicted_hit_prob": 0.019168,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028154,
+          "predicted_hit_prob": 0.02343,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×4×4×2",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028154,
+          "predicted_hit_prob": 0.023792,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9215,7 +9412,7 @@
           "shape": "1×1×4×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.028154,
+          "predicted_hit_prob": 0.029352,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9276,34 +9473,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.029855,
+          "predicted_hit_prob": 0.025361,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×5×1×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.036666,
-          "legs_hit": 4,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.025361,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×5×1×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.036666,
-          "legs_hit": 4,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.025361,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×5×1×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.035705,
+          "shape": "3×3×1×1×3",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.023181,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9364,34 +9561,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019076,
-          "legs_hit": 0,
+          "predicted_hit_prob": 0.014446,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×1×3×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.028105,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.014446,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×1×3×5",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.028105,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.014446,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×5×1×1×5",
-          "num_tickets": 25,
-          "cost_yen": 2500,
-          "predicted_hit_prob": 0.018757,
+          "shape": "1×2×1×4×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.015514,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9452,34 +9649,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.029462,
+          "predicted_hit_prob": 0.026791,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×4×2×2",
+          "shape": "1×4×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.030176,
+          "predicted_hit_prob": 0.030066,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×4×2×2",
+          "shape": "1×4×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.030176,
+          "predicted_hit_prob": 0.030066,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×4×2×4",
+          "shape": "1×4×4×2×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.029417,
+          "predicted_hit_prob": 0.029692,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9540,34 +9737,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.020916,
+          "predicted_hit_prob": 0.017248,
           "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×1×2×4×2",
+          "shape": "4×1×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.030672,
+          "predicted_hit_prob": 0.024964,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×1×2×4×2",
+          "shape": "4×1×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.030672,
+          "predicted_hit_prob": 0.024964,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×1×3×5×2",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.026658,
+          "shape": "3×1×3×1×3",
+          "num_tickets": 27,
+          "cost_yen": 2700,
+          "predicted_hit_prob": 0.018266,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9628,7 +9825,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035284,
+          "predicted_hit_prob": 0.03095,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9637,7 +9834,7 @@
           "shape": "1×2×1×4×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.07408,
+          "predicted_hit_prob": 0.066628,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9646,7 +9843,7 @@
           "shape": "1×2×1×4×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.07408,
+          "predicted_hit_prob": 0.066628,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9655,7 +9852,7 @@
           "shape": "1×2×1×4×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.068459,
+          "predicted_hit_prob": 0.066628,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9716,26 +9913,26 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.014546,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.011702,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "6×1×1×5×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.028587,
-          "legs_hit": 3,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.011702,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "6×1×1×5×1",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.028587,
-          "legs_hit": 3,
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.011702,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
@@ -9743,8 +9940,8 @@
           "shape": "8×1×1×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.027721,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.018898,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
@@ -9804,7 +10001,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.031407,
+          "predicted_hit_prob": 0.027992,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9813,16 +10010,16 @@
           "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035142,
+          "predicted_hit_prob": 0.03276,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "2×2×1×2×4",
+          "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035532,
+          "predicted_hit_prob": 0.03276,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9831,7 +10028,7 @@
           "shape": "2×2×2×1×4",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.035142,
+          "predicted_hit_prob": 0.03276,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9892,34 +10089,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.013036,
+          "predicted_hit_prob": 0.011355,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "4×4×1×2×1",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.020105,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.01487,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "4×4×1×2×1",
+          "shape": "2×2×2×4×1",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.020105,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.01487,
+          "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "4×7×1×1×1",
-          "num_tickets": 28,
-          "cost_yen": 2800,
-          "predicted_hit_prob": 0.01475,
+          "shape": "4×4×2×1×1",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.013665,
           "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -9980,34 +10177,34 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.01661,
+          "predicted_hit_prob": 0.014315,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×2×4×1×4",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024045,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.015085,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×2×4×1×4",
+          "shape": "2×1×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024045,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.015085,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "1×2×5×1×3",
-          "num_tickets": 30,
-          "cost_yen": 3000,
-          "predicted_hit_prob": 0.022723,
+          "shape": "1×2×4×1×4",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.01889,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -10068,26 +10265,26 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.024373,
+          "predicted_hit_prob": 0.021775,
           "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×4×2×2×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026405,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.021775,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×4×2×2×2",
+          "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026405,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.021775,
+          "legs_hit": 4,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
@@ -10095,7 +10292,7 @@
           "shape": "1×4×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.026405,
+          "predicted_hit_prob": 0.021495,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -10156,16 +10353,16 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.073939,
+          "predicted_hit_prob": 0.060259,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "2×2×2×2×2",
+          "shape": "1×2×4×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.073939,
+          "predicted_hit_prob": 0.058927,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -10174,7 +10371,7 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.073939,
+          "predicted_hit_prob": 0.060259,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -10183,7 +10380,7 @@
           "shape": "1×2×3×5×1",
           "num_tickets": 30,
           "cost_yen": 3000,
-          "predicted_hit_prob": 0.064256,
+          "predicted_hit_prob": 0.056602,
           "legs_hit": 3,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
@@ -10244,35 +10441,35 @@
           "shape": "2×2×2×2×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.015173,
-          "legs_hit": 3,
+          "predicted_hit_prob": 0.01275,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "balance": {
-          "shape": "1×1×2×4×4",
+          "shape": "1×2×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019493,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.013736,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "solid": {
-          "shape": "1×1×2×4×4",
+          "shape": "1×2×2×4×2",
           "num_tickets": 32,
           "cost_yen": 3200,
-          "predicted_hit_prob": 0.019493,
-          "legs_hit": 2,
+          "predicted_hit_prob": 0.013736,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         },
         "high_payout": {
-          "shape": "2×1×2×8×1",
-          "num_tickets": 32,
-          "cost_yen": 3200,
-          "predicted_hit_prob": 0.018166,
-          "legs_hit": 2,
+          "shape": "1×1×2×5×3",
+          "num_tickets": 30,
+          "cost_yen": 3000,
+          "predicted_hit_prob": 0.014232,
+          "legs_hit": 1,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }

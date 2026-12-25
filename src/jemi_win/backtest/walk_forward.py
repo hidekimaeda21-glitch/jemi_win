@@ -12,17 +12,26 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 
-from jemi_win.config import DEFAULT_BUDGET_YEN, DEFAULT_EXPECTED_TICKETS
+from jemi_win.config import (
+    DEFAULT_BUDGET_YEN,
+    DEFAULT_CALIBRATION_METHOD,
+    DEFAULT_EXPECTED_TICKETS,
+    DEFAULT_VER21_SOFTMAX_TEMP,
+    DEFAULT_VER21_WEIGHT,
+)
 from jemi_win.db.repository import DatabaseRepository
-from jemi_win.features.win_features import FEATURE_COLUMNS, build_win_feature_table
+from jemi_win.features.win_features import build_win_feature_table
 from jemi_win.market.overlay import audit_payout_simulator
 from jemi_win.model.metrics import compute_win_metrics
+from jemi_win.model.ver21_scoring import blend_lgbm_and_ver21_probs, score_race_ver21
 from jemi_win.model.win_model import WinLightGBMModel
+from jemi_win.optimizer.entropy import ChaosRank, assess_race_chaos
 from jemi_win.optimizer.formation import (
     StrategyPlan,
     build_uniform_plan,
     generate_all_strategy_plans,
 )
+from jemi_win.predict import merge_chaos_rank
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +43,13 @@ class WalkForwardConfig:
     budget_yen: int = DEFAULT_BUDGET_YEN  # 3,200 yen = 32 tickets (apples-to-apples with 2^5=32)
     min_train_events: int = 40
     retrain_every_events: int = 10
-    calibration_method: Literal["platt", "isotonic", "temperature"] = "platt"
+    calibration_method: Literal["platt", "isotonic", "temperature"] = DEFAULT_CALIBRATION_METHOD
     use_market_blend: bool = True
+    use_ver21_blend: bool = True
+    ver21_weight: float = DEFAULT_VER21_WEIGHT
+    ver21_softmax_temperature: float = DEFAULT_VER21_SOFTMAX_TEMP
     uniform_picks_per_leg: int = 2
-    model_version: str = "jemi-win-lgbm-v1"
+    model_version: str = "jemi-win-lgbm-ver21-v2"
     random_state: int = 42
 
 
@@ -172,7 +184,7 @@ def run_walk_forward_backtest(
             random_state=cfg.random_state,
         )
         model.fit(train_slice)
-        test_slice["win_prob"] = model.predict_win_proba(test_slice)
+        test_slice["lgbm_win_prob"] = model.predict_win_proba(test_slice)
         oos_frames.append(test_slice)
         last_model = model
         retrain_count += 1
@@ -182,8 +194,33 @@ def run_walk_forward_backtest(
 
     oos_df = pd.concat(oos_frames, ignore_index=True)
 
-    # 1. Model vs Market 1st-place accuracy metrics
+    # Apply strictly odds-free Ver.2.1 100pt scoring & log-linear probability blending
+    ver21_probs_arr = np.zeros(len(oos_df), dtype=float)
+    ver21_blended_arr = np.zeros(len(oos_df), dtype=float)
+    race_chaos_meta: dict[str, tuple[str, float]] = {}
+    for rid, idx_labels in oos_df.groupby("race_id", sort=False).groups.items():
+        pos = np.asarray(idx_labels, dtype=int)
+        scored_r, v21_sum = score_race_ver21(
+            oos_df.iloc[pos],
+            softmax_temperature=cfg.ver21_softmax_temperature,
+        )
+        v_p = scored_r["ver21_win_prob"].to_numpy(dtype=float)
+        ver21_probs_arr[pos] = v_p
+        ver21_blended_arr[pos] = blend_lgbm_and_ver21_probs(
+            lgbm_probs=oos_df["lgbm_win_prob"].to_numpy(dtype=float)[pos],
+            ver21_probs=v_p,
+            ver21_weight=cfg.ver21_weight,
+        )
+        race_chaos_meta[str(rid)] = (v21_sum.ver21_chaos_rank, float(v21_sum.race_chaos_deduction))
+
+    oos_df["ver21_win_prob"] = ver21_probs_arr
+    oos_df["ver21_blended_prob"] = ver21_blended_arr
+    oos_df["win_prob"] = ver21_blended_arr if cfg.use_ver21_blend else oos_df["lgbm_win_prob"].to_numpy(dtype=float)
+
+    # 1. Model vs Market (and LightGBM-only vs Ver.2.1-blended) 1st-place accuracy metrics
     ai_metrics = compute_win_metrics(oos_df, prob_col="win_prob", target_col="target_win")
+    lgbm_only_metrics = compute_win_metrics(oos_df, prob_col="lgbm_win_prob", target_col="target_win")
+    ver21_blended_metrics = compute_win_metrics(oos_df, prob_col="ver21_blended_prob", target_col="target_win")
     market_metrics = compute_win_metrics(oos_df, prob_col="market_implied_prob", target_col="target_win")
 
     # 2. Simulate WIN5 betting across all out-of-sample events
@@ -205,6 +242,7 @@ def run_walk_forward_backtest(
         ev_df = oos_df[oos_df["event_id"] == eid]
 
         leg_runners: list[list[dict[str, Any]]] = []
+        chaos_ranks_for_opt: list[ChaosRank] = []
         winners_by_leg: list[set[int]] = []
         leg_summaries: list[dict[str, Any]] = []
         winner_q_prod = 1.0
@@ -228,6 +266,12 @@ def run_walk_forward_backtest(
                 for _, r in ldf.iterrows()
             ]
             leg_runners.append(runners)
+            rid_str = str(ldf["race_id"].iloc[0])
+            ent_chaos = assess_race_chaos([r["win_prob"] for r in runners])
+            v21_rank, v21_ded = race_chaos_meta.get(rid_str, ("standard", 0.0))
+            c_rank, _, _, _ = merge_chaos_rank(ent_chaos.rank, v21_rank, v21_ded)
+            chaos_ranks_for_opt.append(c_rank)
+
             w_set = _parse_winner_set(ldf)
             winners_by_leg.append(w_set)
             w_q = sum(r["market_prob"] for r in runners if r["horse_no"] in w_set)
@@ -257,6 +301,7 @@ def run_walk_forward_backtest(
             budget_yen=cfg.budget_yen,
             total_tickets=est_pool_tickets,
             carry_over_in_yen=carry_in,
+            chaos_ranks_override=chaos_ranks_for_opt,
         )
         uniform_plan = build_uniform_plan(
             leg_runners=leg_runners,
@@ -366,6 +411,9 @@ def run_walk_forward_backtest(
             "retrain_folds": retrain_count,
             "calibration_method": cfg.calibration_method,
             "use_market_blend": cfg.use_market_blend,
+            "use_ver21_blend": cfg.use_ver21_blend,
+            "ver21_weight": cfg.ver21_weight,
+            "ver21_softmax_temperature": cfg.ver21_softmax_temperature,
             "model_version": cfg.model_version,
         },
         "dataset": {
@@ -379,6 +427,12 @@ def run_walk_forward_backtest(
         "model_metrics": {
             "ai_calibrated": ai_metrics,
             "market_baseline": market_metrics,
+            "ver21_comparison": {
+                "lgbm_only": lgbm_only_metrics,
+                "ver21_blended": ver21_blended_metrics,
+                "ver21_weight": cfg.ver21_weight,
+                "softmax_temperature": cfg.ver21_softmax_temperature,
+            },
             "payout_simulator_audit": payout_sim_audit,
             "calibrator_params": {
                 "ability_weight": round(last_model.calibrator_.ability_weight, 4) if (last_model and last_model.calibrator_) else None,
@@ -446,6 +500,21 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         f"| 上位2頭 1着率 (Top-2) | **{ai_m['top2_hit_rate']*100:.2f}%** | {mk_m['top2_hit_rate']*100:.2f}% |",
         f"| 上位3頭 1着率 (Top-3) | **{ai_m['top3_hit_rate']*100:.2f}%** | {mk_m['top3_hit_rate']*100:.2f}% |",
         f"| レース内確率合計の最大誤差 | `{ai_m['prob_sum_max_err']:.2e}` | `{mk_m['prob_sum_max_err']:.2e}` |",
+    ])
+    v21_comp = report["model_metrics"].get("ver21_comparison")
+    if v21_comp and v21_comp.get("lgbm_only") and v21_comp.get("ver21_blended"):
+        lo = v21_comp["lgbm_only"]
+        vb = v21_comp["ver21_blended"]
+        lines.extend([
+            "",
+            f"### LightGBM単独 vs Ver.2.1統合（`ver21_weight={v21_comp['ver21_weight']}`, `temp={v21_comp['softmax_temperature']}`）",
+            "",
+            "| モデル | Win LogLoss | Brier | Win AUC | Win ECE | Top-1 |",
+            "|---|---:|---:|---:|---:|---:|",
+            f"| LightGBM単独 | {lo['win_logloss']:.5f} | {lo['brier_score']:.5f} | {lo['win_auc']:.5f} | {lo['win_ece']:.5f} | {lo['top1_hit_rate']*100:.2f}% |",
+            f"| Ver.2.1統合 | **{vb['win_logloss']:.5f}** | **{vb['brier_score']:.5f}** | **{vb['win_auc']:.5f}** | **{vb['win_ece']:.5f}** | **{vb['top1_hit_rate']*100:.2f}%** |",
+        ])
+    lines.extend([
         "",
         "## 2. 均等買い vs 傾斜配分最適化（同一予算32点以内）パフォーマンス比較",
         "",

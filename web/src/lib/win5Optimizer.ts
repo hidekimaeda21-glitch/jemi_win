@@ -26,8 +26,21 @@ export const STRATEGY_META: Record<StrategyKey, { name_jp: string; description: 
   },
 }
 
+const OVERLAY_SHRINKAGE_K = 0.55
+const OVERLAY_SHRUNK_MIN = 0.5
+const OVERLAY_SHRUNK_MAX = 2.5
+
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v))
+}
+
+export function shrinkOverlayRatio(
+  rawOv: number,
+  k = OVERLAY_SHRINKAGE_K,
+  lo = OVERLAY_SHRUNK_MIN,
+  hi = OVERLAY_SHRUNK_MAX,
+): number {
+  return clamp(1.0 + k * (rawOv - 1.0), lo, hi)
 }
 
 export function estimateComboPayout(
@@ -56,32 +69,38 @@ function rankRunnersForStrategy(
   locked: Set<number>,
   excluded: Set<number>,
 ): RunnerData[] {
-  let eligible = runners.filter((r) => !excluded.has(r.horse_no))
+  const activeRunners = runners.filter((r) => !r.is_scratched)
+  let eligible = activeRunners.filter((r) => !excluded.has(r.horse_no))
   if (eligible.length === 0) {
-    eligible = [...runners]
+    eligible = [...activeRunners]
   }
 
   const scoreFn = (r: RunnerData): number => {
     const p = Math.max(1e-6, r.win_prob)
     const q = Math.max(1e-6, r.market_prob)
-    const ov = p / q
+    const ovShrunk = shrinkOverlayRatio(p / q)
     if (strategy === 'solid') {
       return p
     }
     if (strategy === 'balance') {
-      return p * Math.pow(clamp(ov, 0.5, 3.0), 0.85)
+      return p * Math.pow(ovShrunk, 0.85)
     }
     const viability = p >= 0.03 ? 1.0 : 0.2
-    const midPayoutBoost = q >= 0.04 && q <= 0.22 && ov >= 1.0 ? 1.15 : 1.0
-    return viability * midPayoutBoost * Math.pow(p, 0.55) * Math.pow(clamp(ov, 0.4, 5.0), 2.2)
+    const midPayoutBoost = q >= 0.04 && q <= 0.22 && ovShrunk >= 1.0 ? 1.15 : 1.0
+    return viability * midPayoutBoost * Math.pow(p, 0.55) * Math.pow(ovShrunk, 2.2)
   }
 
-  const lockedList = eligible
-    .filter((r) => locked.has(r.horse_no))
-    .sort((a, b) => scoreFn(b) - scoreFn(a))
-  const freeList = eligible
-    .filter((r) => !locked.has(r.horse_no))
-    .sort((a, b) => scoreFn(b) - scoreFn(a))
+  // Deterministic tie-break: (score desc, win_prob desc, horse_no asc)
+  const cmp = (a: RunnerData, b: RunnerData): number => {
+    const sa = scoreFn(a)
+    const sb = scoreFn(b)
+    if (sb !== sa) return sb - sa
+    if (b.win_prob !== a.win_prob) return b.win_prob - a.win_prob
+    return a.horse_no - b.horse_no
+  }
+
+  const lockedList = eligible.filter((r) => locked.has(r.horse_no)).sort(cmp)
+  const freeList = eligible.filter((r) => !locked.has(r.horse_no)).sort(cmp)
   return [...lockedList, ...freeList]
 }
 
@@ -101,8 +120,8 @@ function legMarginalUtility(
   const ovPower = Math.max(
     1e-9,
     subset.reduce((acc, r) => {
-      const ov = clamp(r.win_prob / Math.max(1e-6, r.market_prob), 0.35, 4.5)
-      return acc + r.win_prob * Math.pow(ov, 1.4)
+      const ovShrunk = shrinkOverlayRatio(r.win_prob / Math.max(1e-6, r.market_prob))
+      return acc + r.win_prob * Math.pow(ovShrunk, 1.4)
     }, 0),
   )
 
@@ -160,22 +179,29 @@ function evaluateSelectedPicks(
     let ovSum = 0
 
     const [l0, l1, l2, l3, l4] = selectedByLeg
-    for (const r0 of l0) {
-      for (const r1 of l1) {
-        for (const r2 of l2) {
-          for (const r3 of l3) {
-            for (const r4 of l4) {
-              const p = r0.win_prob * r1.win_prob * r2.win_prob * r3.win_prob * r4.win_prob
-              const q =
-                Math.max(1e-6, r0.market_prob) *
-                Math.max(1e-6, r1.market_prob) *
-                Math.max(1e-6, r2.market_prob) *
-                Math.max(1e-6, r3.market_prob) *
-                Math.max(1e-6, r4.market_prob)
+    const ovShrunkLegs = selectedByLeg.map((leg) =>
+      leg.map((r) => shrinkOverlayRatio(r.win_prob / Math.max(1e-6, r.market_prob))),
+    )
+    for (let i0 = 0; i0 < l0.length; i0++) {
+      const q0 = Math.max(1e-6, l0[i0].market_prob)
+      const o0 = ovShrunkLegs[0][i0]
+      for (let i1 = 0; i1 < l1.length; i1++) {
+        const q01 = q0 * Math.max(1e-6, l1[i1].market_prob)
+        const o01 = o0 * ovShrunkLegs[1][i1]
+        for (let i2 = 0; i2 < l2.length; i2++) {
+          const q012 = q01 * Math.max(1e-6, l2[i2].market_prob)
+          const o012 = o01 * ovShrunkLegs[2][i2]
+          for (let i3 = 0; i3 < l3.length; i3++) {
+            const q0123 = q012 * Math.max(1e-6, l3[i3].market_prob)
+            const o0123 = o012 * ovShrunkLegs[3][i3]
+            for (let i4 = 0; i4 < l4.length; i4++) {
+              const q = q0123 * Math.max(1e-6, l4[i4].market_prob)
+              const ovProd = o0123 * ovShrunkLegs[4][i4]
+              const pEff = q * ovProd
               const pay = estimateComboPayout(q, totalTickets, carryOverInYen)
               payouts.push(pay)
-              expReturn += p * pay
-              ovSum += p / q
+              expReturn += pEff * pay
+              ovSum += ovProd
             }
           }
         }
@@ -211,7 +237,11 @@ function evaluateSelectedPicks(
   const avgOv = selectedByLeg.reduce(
     (prod, leg) =>
       prod *
-      (leg.reduce((s, r) => s + r.win_prob / Math.max(1e-6, r.market_prob), 0) / leg.length),
+      (leg.reduce(
+        (s, r) => s + shrinkOverlayRatio(r.win_prob / Math.max(1e-6, r.market_prob)),
+        0,
+      ) /
+        leg.length),
     1.0,
   )
   const minPay = estimateComboPayout(qMaxProd, totalTickets, carryOverInYen)
@@ -268,9 +298,31 @@ export function optimizeFormationDp(
     maxKByLeg.push(maxK)
   }
 
-  const minProd = minKByLeg.reduce((a, b) => a * b, 1)
+  let minProd = minKByLeg.reduce((a, b) => a * b, 1)
   const budgetExceededByLocks = minProd > maxTickets
   const effectiveMaxTickets = Math.max(maxTickets, minProd)
+
+  // Mirror Python chaotic-leg floor: avoid 1-horse bank on chaotic legs in balance/solid when budget permits
+  if (strategy === 'balance' || strategy === 'solid') {
+    const chaoticIndices = orderedLegs
+      .map((leg, i) => ({
+        i,
+        rank: leg.chaos.rank,
+        entropy: leg.chaos.normalized_entropy,
+      }))
+      .filter((x) => x.rank === 'chaotic' && minKByLeg[x.i] < 2 && maxKByLeg[x.i] >= 2)
+      .sort((a, b) => (b.entropy !== a.entropy ? b.entropy - a.entropy : a.i - b.i))
+
+    let curProd = minProd
+    for (const item of chaoticIndices) {
+      const nextProd = Math.floor(curProd / minKByLeg[item.i]) * 2
+      if (nextProd <= effectiveMaxTickets) {
+        minKByLeg[item.i] = 2
+        curProd = nextProd
+      }
+    }
+    minProd = curProd
+  }
 
   const legUtils: Map<number, number>[] = rankedByLeg.map((ranked, i) => {
     const map = new Map<number, number>()

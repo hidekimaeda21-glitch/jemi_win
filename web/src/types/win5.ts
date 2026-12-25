@@ -27,6 +27,15 @@ export interface Ver21LegFilter {
   ver21_chaos_label_jp: string
 }
 
+export interface ScratchedRunnerData {
+  horse_no: number
+  bracket: number | null
+  horse_id: string
+  horse_name: string
+  jockey_name: string
+  finish_status: string
+}
+
 export interface RunnerData {
   horse_no: number
   bracket: number
@@ -58,6 +67,7 @@ export interface RunnerData {
   pace_front_advantage: number
   pace_closer_advantage: number
   finish_pos: number | null
+  is_scratched?: boolean
   shap_positives: ShapFactor[]
   shap_negatives: ShapFactor[]
 }
@@ -93,6 +103,7 @@ export interface Win5LegData {
   ver21_filter?: Ver21LegFilter
   chaos: ChaosData
   runners: RunnerData[]
+  scratched_runners?: ScratchedRunnerData[]
 }
 
 export interface OfficialResult {
@@ -242,6 +253,9 @@ export interface BacktestReportData {
     retrain_every_events: number
     retrain_folds: number
     calibration_method: string
+    use_ver21_blend?: boolean
+    ver21_weight?: number
+    ver21_softmax_temperature?: number
     model_version: string
   }
   dataset: {
@@ -255,6 +269,12 @@ export interface BacktestReportData {
   model_metrics: {
     ai_calibrated: WinMetrics
     market_baseline: WinMetrics
+    ver21_comparison?: {
+      lgbm_only: WinMetrics
+      ver21_blended: WinMetrics
+      ver21_weight: number
+      softmax_temperature: number
+    }
     payout_simulator_audit: {
       n_events: number
       log10_corr: number

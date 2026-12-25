@@ -8,7 +8,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from jemi_win.config import DEFAULT_BUDGET_YEN, DEFAULT_EXPECTED_TICKETS
+from jemi_win.config import (
+    DEFAULT_BUDGET_YEN,
+    DEFAULT_EXPECTED_TICKETS,
+    DEFAULT_VER21_SOFTMAX_TEMP,
+    DEFAULT_VER21_WEIGHT,
+    DEFAULT_VER21_WEIGHT_PRE_DRAW,
+)
 from jemi_win.market.overlay import compute_overlay_ratios
 from jemi_win.model.ver21_scoring import blend_lgbm_and_ver21_probs, score_race_ver21
 from jemi_win.model.win_model import WinLightGBMModel
@@ -34,6 +40,9 @@ def _merge_chaos_rank(
     return "standard", CHAOS_LABELS_JP["standard"], 2, 3
 
 
+merge_chaos_rank = _merge_chaos_rank
+
+
 def build_event_prediction_payload(
     event_id: str,
     event_date: str,
@@ -47,6 +56,7 @@ def build_event_prediction_payload(
     event_meta: dict[str, Any] | None = None,
     draw_confirmed: bool = True,
     odds_meta: dict[str, Any] | None = None,
+    scratched_by_race: dict[str, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Predict calibrated win probabilities integrated with WIN5 Ver.2.1 (100pt odds-free + chaos filter)."""
     df = event_feat_df.sort_values(["leg_no", "horse_no"]).reset_index(drop=True).copy()
@@ -58,10 +68,11 @@ def build_event_prediction_payload(
         else [{"positives": [], "negatives": []} for _ in range(len(df))]
     )
 
-    # Higher Ver.2.1 weight before official odds/draw are finalized; balanced blend once live odds exist
-    ver21_weight = 0.28 if draw_confirmed else 0.45
+    # Higher Ver.2.1 weight before official odds/draw are finalized; OOS-calibrated blend once live odds exist
+    ver21_weight = DEFAULT_VER21_WEIGHT if draw_confirmed else DEFAULT_VER21_WEIGHT_PRE_DRAW
 
     leg_runners_for_opt: list[list[dict[str, Any]]] = []
+    chaos_ranks_for_opt: list[ChaosRank] = []
     legs_payload: list[dict[str, Any]] = []
     leg_odds_statuses: list[str] = []
     leg_official_dts: list[str] = []
@@ -73,7 +84,10 @@ def build_event_prediction_payload(
             raise ValueError(f"Missing leg {leg_no} for event {event_id}")
 
         # Run strictly odds-free WIN5 Ver.2.1 100-point scoring + chaos deduction filter
-        ldf_v21, v21_summary = score_race_ver21(ldf_raw)
+        ldf_v21, v21_summary = score_race_ver21(
+            ldf_raw,
+            softmax_temperature=DEFAULT_VER21_SOFTMAX_TEMP,
+        )
         blended_probs = blend_lgbm_and_ver21_probs(
             lgbm_probs=ldf_v21["lgbm_win_prob"].to_numpy(dtype=float),
             ver21_probs=ldf_v21["ver21_win_prob"].to_numpy(dtype=float),
@@ -91,6 +105,7 @@ def build_event_prediction_payload(
             v21_summary.ver21_chaos_rank,
             v21_summary.race_chaos_deduction,
         )
+        chaos_ranks_for_opt.append(c_rank)
 
         runners_out: list[dict[str, Any]] = []
         for idx, row in ldf_v21.iterrows():
@@ -220,6 +235,7 @@ def build_event_prediction_payload(
                     "recommended_max_picks": rec_max,
                 },
                 "runners": runners_sorted,
+                "scratched_runners": (scratched_by_race or {}).get(race_id_str, []),
             }
         )
 
@@ -228,6 +244,7 @@ def build_event_prediction_payload(
         budget_yen=budget_yen,
         total_tickets=total_tickets,
         carry_over_in_yen=carry_over_in_yen,
+        chaos_ranks_override=chaos_ranks_for_opt,
     )
 
     now_utc = datetime.now(timezone.utc)

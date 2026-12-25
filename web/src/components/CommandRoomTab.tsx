@@ -17,6 +17,7 @@ interface CommandRoomTabProps {
   onSelectStrategy: (s: StrategyKey) => void
   lockedHorses: HorseConstraintMap
   excludedHorses: HorseConstraintMap
+  excludeWarning?: string | null
   onToggleLock: (legNo: number, horseNo: number) => void
   onToggleExclude: (legNo: number, horseNo: number) => void
   onClearConstraints: () => void
@@ -38,6 +39,7 @@ export function CommandRoomTab({
   onSelectStrategy,
   lockedHorses,
   excludedHorses,
+  excludeWarning,
   onToggleLock,
   onToggleExclude,
   onClearConstraints,
@@ -199,6 +201,13 @@ export function CommandRoomTab({
             </div>
           </div>
         </div>
+
+        {/* Last-horse exclusion guard warning */}
+        {excludeWarning && (
+          <div className="constraint-bar warn" role="alert">
+            <span>{excludeWarning}</span>
+          </div>
+        )}
 
         {/* Active Lock / Exclude Constraint Banner */}
         {(hasConstraints || activePlan.budget_exceeded_by_locks) && (
@@ -369,6 +378,52 @@ export function CommandRoomTab({
                   )
                 })}
               </div>
+
+              {leg.scratched_runners && leg.scratched_runners.length > 0 && (
+                <div
+                  style={{
+                    marginTop: 6,
+                    paddingTop: 6,
+                    borderTop: '1px dashed var(--border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                  }}
+                >
+                  {leg.scratched_runners.map((sr) => (
+                    <div
+                      key={`sc-${sr.horse_no}-${sr.horse_id}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        opacity: 0.55,
+                        fontSize: '0.75rem',
+                        color: 'var(--ink-muted)',
+                      }}
+                    >
+                      <span className={`waku-chip waku-${Math.min(8, Math.max(1, sr.bracket ?? 1))}`}>
+                        {sr.horse_no}
+                      </span>
+                      <span style={{ textDecoration: 'line-through', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {sr.horse_name}
+                      </span>
+                      <span
+                        style={{
+                          padding: '1px 6px',
+                          borderRadius: 4,
+                          background: 'hsl(0, 0%, 88%)',
+                          color: 'hsl(0, 0%, 30%)',
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {sr.finish_status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {leg.runners.length > 5 && (
                 <button

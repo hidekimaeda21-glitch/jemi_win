@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from jemi_win.config import DEFAULT_VER21_SOFTMAX_TEMP, DEFAULT_VER21_WEIGHT
 from jemi_win.model.calibration import race_softmax
 
 # Ver.2.1 軸別満点定数（合計 100.0点）
@@ -60,7 +61,7 @@ def _col(df: pd.DataFrame, name: str, default: float) -> np.ndarray:
 
 def score_race_ver21(
     race_df: pd.DataFrame,
-    softmax_temperature: float = 8.5,
+    softmax_temperature: float = DEFAULT_VER21_SOFTMAX_TEMP,
 ) -> tuple[pd.DataFrame, Ver21RaceSummary]:
     """Compute strictly odds-free Ver.2.1 100-point breakdown, chaos deduction, and Win Probabilities.
 
@@ -264,7 +265,7 @@ def score_race_ver21(
 def blend_lgbm_and_ver21_probs(
     lgbm_probs: np.ndarray,
     ver21_probs: np.ndarray,
-    ver21_weight: float = 0.28,
+    ver21_weight: float = DEFAULT_VER21_WEIGHT,
 ) -> np.ndarray:
     """Log-linearly integrate calibrated LightGBM win probs with odds-free Ver.2.1 probs."""
     w = float(np.clip(ver21_weight, 0.0, 1.0))

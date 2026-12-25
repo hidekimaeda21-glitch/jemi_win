@@ -39,8 +39,19 @@ export function BacktestAuditTab({ report }: BacktestAuditTabProps) {
     return rev
   }, [report.events, filter])
 
-  // Calibration curve SVG coordinates
-  const maxCal = 0.55
+  const budgetTickets = Math.floor(report.config.budget_yen / 100)
+  const v21Comp = report.model_metrics.ver21_comparison
+
+  // Calibration curve SVG coordinates (dynamic ceiling to prevent clipping high-confidence bins)
+  const maxBin = Math.max(
+    0.5,
+    ...ai.calibration_bins.map((b) => Math.max(b.mean_pred, b.mean_actual)),
+  )
+  const maxCal = Math.min(1.0, Math.ceil(Math.max(0.7, maxBin + 0.05) * 10) / 10)
+  const calTicks: number[] = []
+  for (let t = 0; t <= maxCal + 1e-9; t += maxCal > 0.8 ? 0.2 : 0.1) {
+    calTicks.push(Number(t.toFixed(1)))
+  }
   const padL = 44
   const padB = 34
   const padT = 16
@@ -109,9 +120,20 @@ export function BacktestAuditTab({ report }: BacktestAuditTabProps) {
             <div className="kpi-val" style={{ color: 'var(--positive-ink)' }}>
               +{report.tilted_vs_uniform.solid?.predicted_hit_prob_lift_pct.toFixed(1)}%
             </div>
-            <div className="kpi-sub">同一32点予算・均等買い比</div>
+            <div className="kpi-sub">同一{budgetTickets}点予算・均等買い比</div>
           </div>
         </div>
+        {v21Comp && (
+          <div style={{ marginTop: 10, fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+            Ver.2.1統合比較（重み {v21Comp.ver21_weight} / 温度 {v21Comp.softmax_temperature}）：
+            LightGBM単独 LogLoss <strong>{v21Comp.lgbm_only.win_logloss.toFixed(5)}</strong> / ECE{' '}
+            <strong>{v21Comp.lgbm_only.win_ece.toFixed(5)}</strong> / AUC{' '}
+            <strong>{v21Comp.lgbm_only.win_auc.toFixed(5)}</strong> → Ver.2.1統合 LogLoss{' '}
+            <strong>{v21Comp.ver21_blended.win_logloss.toFixed(5)}</strong> / ECE{' '}
+            <strong>{v21Comp.ver21_blended.win_ece.toFixed(5)}</strong> / AUC{' '}
+            <strong>{v21Comp.ver21_blended.win_auc.toFixed(5)}</strong>
+          </div>
+        )}
       </section>
 
       {/* Uniform vs Tilted Strategy Comparison Table */}
@@ -119,10 +141,11 @@ export function BacktestAuditTab({ report }: BacktestAuditTabProps) {
         <div className="section-header">
           <div>
             <h2 className="section-title">
-              均等買い（2×2×2×2×2＝32点）vs 傾斜配分最適化（32点以内）比較表
+              均等買い（2×2×2×2×2＝32点）vs 傾斜配分最適化（{budgetTickets}点以内）比較表
             </h2>
             <p className="section-sub">
-              同一110開催日・同一3,200円予算枠でのOut-of-Sample実測パフォーマンス
+              同一{report.dataset.evaluated_oos_events}開催日・同一{formatYen(report.config.budget_yen)}
+              予算枠でのOut-of-Sample実測パフォーマンス
             </p>
           </div>
         </div>
@@ -216,7 +239,7 @@ export function BacktestAuditTab({ report }: BacktestAuditTabProps) {
             aria-label="1着勝率キャリブレーション曲線"
           >
             {/* Gridlines */}
-            {[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((tick) => (
+            {calTicks.map((tick) => (
               <g key={tick}>
                 <line
                   x1={padL}

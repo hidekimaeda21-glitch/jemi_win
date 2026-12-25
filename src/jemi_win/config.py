@@ -47,6 +47,12 @@ MIN_BUDGET_YEN = 1_000
 MAX_BUDGET_YEN = 20_000
 MAX_PICKS_PER_LEG = 8
 
+# OOS-calibrated model & Ver.2.1 blending defaults (110-event walk-forward benchmark)
+DEFAULT_CALIBRATION_METHOD = "temperature"
+DEFAULT_VER21_WEIGHT = 0.10
+DEFAULT_VER21_WEIGHT_PRE_DRAW = 0.35
+DEFAULT_VER21_SOFTMAX_TEMP = 10.5
+
 # Entropy / chaos classification thresholds (normalized Shannon entropy in [0, 1])
 CHAOS_SOLID_MAX_NORM_ENTROPY = 0.68
 CHAOS_SOLID_MIN_TOP1_PROB = 0.34
