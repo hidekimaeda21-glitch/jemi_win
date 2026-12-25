@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -416,25 +417,69 @@ def test_python_and_typescript_dp_parity(tmp_path: Path) -> None:
         for p in [optimize_formation_dp(legs, strategy=s, budget_yen=3200, total_tickets=6_500_000, carry_over_in_yen=0, chaos_ranks_override=chaos_ranks)]
     }
 
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed")
+
     repo_root = Path(__file__).resolve().parents[1]
-    out_dir = tmp_path / "ts_dp"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    ts_path = repo_root / "web" / "src" / "lib" / "win5Optimizer.ts"
+    esm_runner = """
+import { pathToFileURL } from 'node:url';
+const { generateAllPlansClient } = await import(pathToFileURL(process.argv[1]).href);
+const legs = JSON.parse(process.argv[2]);
+const out = generateAllPlansClient(legs, 3200, 6500000, 0, {}, {});
+const slim = {};
+for (const [k, v] of Object.entries(out)) {
+  slim[k] = {
+    shape: v.shape,
+    picks: v.legs.map((l) => l.horse_nos),
+    hit_prob: v.hit_prob,
+    ev_ratio: v.ev_ratio,
+  };
+}
+console.log(JSON.stringify(slim));
+"""
+    proc = subprocess.run(
         [
-            str(repo_root / "web" / "node_modules" / ".bin" / "tsc"),
-            str(repo_root / "web" / "src" / "lib" / "win5Optimizer.ts"),
-            "--target", "ES2022",
-            "--module", "commonjs",
-            "--skipLibCheck",
-            "--esModuleInterop",
-            "--outDir", str(out_dir),
+            node,
+            "--no-warnings",
+            "--experimental-strip-types",
+            "--input-type=module",
+            "-e",
+            esm_runner,
+            str(ts_path),
+            json.dumps(ts_legs),
         ],
-        check=True,
+        cwd=str(repo_root),
         capture_output=True,
         text=True,
     )
-    js_file = next(out_dir.rglob("win5Optimizer.js"))
-    runner_js = f"""
+    if proc.returncode != 0:
+        tsc_bin = repo_root / "web" / "node_modules" / ".bin" / "tsc"
+        if not tsc_bin.exists():
+            tsc_bin = repo_root / "web" / "node_modules" / ".bin" / "tsc.cmd"
+        if not tsc_bin.exists():
+            pytest.skip(
+                f"Node.js --experimental-strip-types unavailable and tsc not found: {proc.stderr.strip()}"
+            )
+        out_dir = tmp_path / "ts_dp"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [
+                str(tsc_bin),
+                str(ts_path),
+                "--target", "ES2022",
+                "--module", "commonjs",
+                "--skipLibCheck",
+                "--esModuleInterop",
+                "--outDir", str(out_dir),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        js_file = next(out_dir.rglob("win5Optimizer.js"))
+        cjs_runner = f"""
 const {{ generateAllPlansClient }} = require({json.dumps(str(js_file))});
 const legs = JSON.parse(process.argv[1]);
 const out = generateAllPlansClient(legs, 3200, 6500000, 0, {{}}, {{}});
@@ -449,13 +494,13 @@ for (const [k, v] of Object.entries(out)) {{
 }}
 console.log(JSON.stringify(slim));
 """
-    proc = subprocess.run(
-        ["node", "-e", runner_js, json.dumps(ts_legs)],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+        proc = subprocess.run(
+            [node, "-e", cjs_runner, json.dumps(ts_legs)],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
     ts_res = json.loads(proc.stdout.strip())
 
     for strat in ("balance", "solid", "high_payout"):
