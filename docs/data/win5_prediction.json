@@ -5,12 +5,12 @@
   "draw_confirmed": true,
   "first_leg_post_time": "14:20",
   "odds_status": "middle",
-  "odds_updated_at_jst": "2026-12-25 20:40 JST",
+  "odds_updated_at_jst": "2026-12-26 03:17 JST",
   "prediction_locked": false,
   "scoring_system": "WIN5専用システム Ver.2.1（絶対能力40・勝ち切り再現性25・コース物理20・展開シナリオ15＋混戦減算）× Benter校正LightGBM",
-  "phase": "sunday_final",
-  "generated_at_utc": "2026-12-25T11:41:04.174449+00:00",
-  "generated_at_jst": "2026-12-25 20:41 JST",
+  "phase": "saturday_preview",
+  "generated_at_utc": "2026-12-25T18:23:44.201055+00:00",
+  "generated_at_jst": "2026-12-26 03:23 JST",
   "budget_yen": 3200,
   "expected_total_tickets": 6500000,
   "carry_over_in_yen": 0,
@@ -23,7 +23,7 @@
       "race_name": "ベストウィッシュC",
       "post_time": "14:20",
       "odds_status": "middle",
-      "odds_official_datetime": "2026-12-25 20:17:03",
+      "odds_official_datetime": "2026-12-26 03:17:09",
       "grade": "2勝クラス",
       "surface": "芝",
       "distance": 1200,
@@ -46,89 +46,15 @@
       "chaos": {
         "rank": "chaotic",
         "label_jp": "波乱",
-        "shannon_entropy": 3.3608,
-        "normalized_entropy": 0.8402,
-        "effective_contenders": 10.27,
-        "top1_prob": 0.2892,
-        "top2_prob_sum": 0.4179,
+        "shannon_entropy": 3.4925,
+        "normalized_entropy": 0.8731,
+        "effective_contenders": 11.25,
+        "top1_prob": 0.1868,
+        "top2_prob_sum": 0.3633,
         "recommended_min_picks": 3,
         "recommended_max_picks": 5
       },
       "runners": [
-        {
-          "horse_no": 8,
-          "bracket": 4,
-          "horse_id": "2023107279",
-          "horse_name": "ガラベイヤ",
-          "jockey_name": "武豊",
-          "age": 3,
-          "sex": "牝",
-          "burden_weight": 55.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 2.4,
-          "popularity": 1,
-          "win_prob": 0.28924,
-          "lgbm_win_prob": 0.32379,
-          "ver21_win_prob": 0.07038,
-          "market_prob": 0.32999,
-          "overlay": 0.877,
-          "ver21": {
-            "ability": 19.4,
-            "win_repro": 8.9,
-            "course_physics": 11.8,
-            "pace_scenario": 8.0,
-            "raw_score": 48.2,
-            "chaos_deduction": 1.2,
-            "final_score": 46.9
-          },
-          "win_conversion_index": 0.333,
-          "horse_win_rate": 0.139,
-          "horse_place_rate": 0.417,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.099,
-          "jockey_win_conversion": 0.338,
-          "running_style": "先行",
-          "early_pos_pct": 0.333,
-          "closing_gain": 0.133,
-          "pace_front_advantage": 0.125,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.2205
-            },
-            {
-              "feature": "horse_recent5_win_conversion",
-              "label": "直近5走の勝ち切り力",
-              "shap": 0.16
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.116
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "field_size",
-              "label": "出走頭数",
-              "shap": -0.0734
-            },
-            {
-              "feature": "trainer_win_rate",
-              "label": "調教師1着率",
-              "shap": -0.0624
-            },
-            {
-              "feature": "horse_recent5_win_rate_z",
-              "label": "レース内近走勝率相対値",
-              "shap": -0.0399
-            }
-          ]
-        },
         {
           "horse_no": 9,
           "bracket": 5,
@@ -140,13 +66,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 6.5,
-          "popularity": 2,
-          "win_prob": 0.12869,
-          "lgbm_win_prob": 0.12514,
+          "win_odds": 4.1,
+          "popularity": 1,
+          "win_prob": 0.18683,
+          "lgbm_win_prob": 0.19276,
           "ver21_win_prob": 0.11117,
-          "market_prob": 0.12184,
-          "overlay": 1.056,
+          "market_prob": 0.19384,
+          "overlay": 0.964,
           "ver21": {
             "ability": 26.7,
             "win_repro": 9.2,
@@ -204,76 +130,76 @@
           ]
         },
         {
-          "horse_no": 1,
-          "bracket": 1,
-          "horse_id": "2022101405",
-          "horse_name": "ララバニュルス",
-          "jockey_name": "津村",
-          "age": 4,
-          "sex": "牡",
-          "burden_weight": 58.0,
+          "horse_no": 8,
+          "bracket": 4,
+          "horse_id": "2023107279",
+          "horse_name": "ガラベイヤ",
+          "jockey_name": "武豊",
+          "age": 3,
+          "sex": "牝",
+          "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 7.4,
-          "popularity": 3,
-          "win_prob": 0.10024,
-          "lgbm_win_prob": 0.10274,
-          "ver21_win_prob": 0.05392,
-          "market_prob": 0.10702,
-          "overlay": 0.937,
+          "win_odds": 4.2,
+          "popularity": 2,
+          "win_prob": 0.17645,
+          "lgbm_win_prob": 0.19032,
+          "ver21_win_prob": 0.07038,
+          "market_prob": 0.18923,
+          "overlay": 0.932,
           "ver21": {
             "ability": 19.4,
-            "win_repro": 8.8,
-            "course_physics": 10.4,
-            "pace_scenario": 6.7,
-            "raw_score": 45.4,
+            "win_repro": 8.9,
+            "course_physics": 11.8,
+            "pace_scenario": 8.0,
+            "raw_score": 48.2,
             "chaos_deduction": 1.2,
-            "final_score": 44.1
+            "final_score": 46.9
           },
           "win_conversion_index": 0.333,
-          "horse_win_rate": 0.159,
-          "horse_place_rate": 0.477,
+          "horse_win_rate": 0.139,
+          "horse_place_rate": 0.417,
           "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.076,
-          "jockey_win_conversion": 0.383,
-          "running_style": "差し",
-          "early_pos_pct": 0.643,
-          "closing_gain": 0.071,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.108,
+          "jockey_win_rate": 0.099,
+          "jockey_win_conversion": 0.338,
+          "running_style": "先行",
+          "early_pos_pct": 0.333,
+          "closing_gain": 0.133,
+          "pace_front_advantage": 0.125,
+          "pace_closer_advantage": 0.0,
           "finish_pos": null,
           "shap_positives": [
             {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.2205
+            },
+            {
               "feature": "horse_recent5_win_conversion",
               "label": "直近5走の勝ち切り力",
-              "shap": 0.1767
+              "shap": 0.16
             },
             {
               "feature": "horse_win_rate_z",
               "label": "レース内1着率相対値",
-              "shap": 0.1551
-            },
-            {
-              "feature": "jockey_venue_win_rate",
-              "label": "騎手コース1着率",
-              "shap": 0.0874
+              "shap": 0.116
             }
           ],
           "shap_negatives": [
             {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.1582
+              "feature": "field_size",
+              "label": "出走頭数",
+              "shap": -0.0734
             },
             {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": -0.1273
+              "feature": "trainer_win_rate",
+              "label": "調教師1着率",
+              "shap": -0.0624
             },
             {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.1076
+              "feature": "horse_recent5_win_rate_z",
+              "label": "レース内近走勝率相対値",
+              "shap": -0.0399
             }
           ]
         },
@@ -288,13 +214,13 @@
           "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 11.3,
-          "popularity": 5,
-          "win_prob": 0.07871,
-          "lgbm_win_prob": 0.07578,
+          "win_odds": 7.8,
+          "popularity": 3,
+          "win_prob": 0.10584,
+          "lgbm_win_prob": 0.1072,
           "ver21_win_prob": 0.07436,
-          "market_prob": 0.07009,
-          "overlay": 1.123,
+          "market_prob": 0.10189,
+          "overlay": 1.039,
           "ver21": {
             "ability": 18.2,
             "win_repro": 12.8,
@@ -362,13 +288,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 11.8,
-          "popularity": 6,
-          "win_prob": 0.07298,
-          "lgbm_win_prob": 0.0708,
+          "win_odds": 8.0,
+          "popularity": 4,
+          "win_prob": 0.09965,
+          "lgbm_win_prob": 0.10187,
           "ver21_win_prob": 0.06442,
-          "market_prob": 0.06712,
-          "overlay": 1.087,
+          "market_prob": 0.09934,
+          "overlay": 1.003,
           "ver21": {
             "ability": 21.7,
             "win_repro": 9.4,
@@ -426,6 +352,80 @@
           ]
         },
         {
+          "horse_no": 1,
+          "bracket": 1,
+          "horse_id": "2022101405",
+          "horse_name": "ララバニュルス",
+          "jockey_name": "津村",
+          "age": 4,
+          "sex": "牡",
+          "burden_weight": 58.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 8.4,
+          "popularity": 5,
+          "win_prob": 0.08833,
+          "lgbm_win_prob": 0.09088,
+          "ver21_win_prob": 0.05392,
+          "market_prob": 0.09461,
+          "overlay": 0.934,
+          "ver21": {
+            "ability": 19.4,
+            "win_repro": 8.8,
+            "course_physics": 10.4,
+            "pace_scenario": 6.7,
+            "raw_score": 45.4,
+            "chaos_deduction": 1.2,
+            "final_score": 44.1
+          },
+          "win_conversion_index": 0.333,
+          "horse_win_rate": 0.159,
+          "horse_place_rate": 0.477,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.076,
+          "jockey_win_conversion": 0.383,
+          "running_style": "差し",
+          "early_pos_pct": 0.643,
+          "closing_gain": 0.071,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.108,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_recent5_win_conversion",
+              "label": "直近5走の勝ち切り力",
+              "shap": 0.1767
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.1551
+            },
+            {
+              "feature": "jockey_venue_win_rate",
+              "label": "騎手コース1着率",
+              "shap": 0.0874
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.1582
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": -0.1273
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.1076
+            }
+          ]
+        },
+        {
           "horse_no": 4,
           "bracket": 2,
           "horse_id": "2021103303",
@@ -436,13 +436,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 10.8,
-          "popularity": 4,
-          "win_prob": 0.07228,
-          "lgbm_win_prob": 0.07073,
+          "win_odds": 10.1,
+          "popularity": 6,
+          "win_prob": 0.07509,
+          "lgbm_win_prob": 0.07512,
           "ver21_win_prob": 0.05903,
-          "market_prob": 0.07333,
-          "overlay": 0.986,
+          "market_prob": 0.07869,
+          "overlay": 0.954,
           "ver21": {
             "ability": 21.2,
             "win_repro": 8.0,
@@ -510,13 +510,13 @@
           "burden_weight": 57.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 16.1,
-          "popularity": 8,
-          "win_prob": 0.06229,
-          "lgbm_win_prob": 0.0537,
+          "win_odds": 12.7,
+          "popularity": 7,
+          "win_prob": 0.07478,
+          "lgbm_win_prob": 0.06698,
           "ver21_win_prob": 0.15895,
-          "market_prob": 0.04919,
-          "overlay": 1.266,
+          "market_prob": 0.06258,
+          "overlay": 1.195,
           "ver21": {
             "ability": 26.4,
             "win_repro": 15.1,
@@ -574,302 +574,6 @@
           ]
         },
         {
-          "horse_no": 10,
-          "bracket": 5,
-          "horse_id": "2021104200",
-          "horse_name": "サクセスカラー",
-          "jockey_name": "大野",
-          "age": 5,
-          "sex": "牝",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 15.0,
-          "popularity": 7,
-          "win_prob": 0.05283,
-          "lgbm_win_prob": 0.04941,
-          "ver21_win_prob": 0.06487,
-          "market_prob": 0.0528,
-          "overlay": 1.001,
-          "ver21": {
-            "ability": 20.2,
-            "win_repro": 8.9,
-            "course_physics": 9.0,
-            "pace_scenario": 9.2,
-            "raw_score": 47.3,
-            "chaos_deduction": 1.2,
-            "final_score": 46.1
-          },
-          "win_conversion_index": 0.333,
-          "horse_win_rate": 0.093,
-          "horse_place_rate": 0.278,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.059,
-          "jockey_win_conversion": 0.303,
-          "running_style": "追込",
-          "early_pos_pct": 0.845,
-          "closing_gain": 0.416,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.32,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.3064
-            },
-            {
-              "feature": "horse_prior_last3f_rank_pct",
-              "label": "上がり3F切れ味",
-              "shap": 0.0498
-            },
-            {
-              "feature": "jockey_win_conversion",
-              "label": "騎手1着勝負度",
-              "shap": 0.0375
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.2525
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": -0.1845
-            },
-            {
-              "feature": "horse_place_rate",
-              "label": "通算複勝率（3着内率）",
-              "shap": -0.1511
-            }
-          ]
-        },
-        {
-          "horse_no": 15,
-          "bracket": 8,
-          "horse_id": "2022105445",
-          "horse_name": "イスラコラソン",
-          "jockey_name": "杉原",
-          "age": 4,
-          "sex": "牝",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 32.5,
-          "popularity": 9,
-          "win_prob": 0.02582,
-          "lgbm_win_prob": 0.02497,
-          "ver21_win_prob": 0.02346,
-          "market_prob": 0.02437,
-          "overlay": 1.06,
-          "ver21": {
-            "ability": 13.2,
-            "win_repro": 10.6,
-            "course_physics": 9.9,
-            "pace_scenario": 2.9,
-            "raw_score": 36.7,
-            "chaos_deduction": 1.2,
-            "final_score": 35.4
-          },
-          "win_conversion_index": 0.466,
-          "horse_win_rate": 0.119,
-          "horse_place_rate": 0.262,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.071,
-          "jockey_win_conversion": 0.45,
-          "running_style": "逃げ",
-          "early_pos_pct": 0.067,
-          "closing_gain": -0.8,
-          "pace_front_advantage": 0.325,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_prior_early_pos_pct",
-              "label": "先行力（過去コーナー位置）",
-              "shap": 0.3045
-            },
-            {
-              "feature": "pace_front_advantage",
-              "label": "展開・逃げ切り適性",
-              "shap": 0.2359
-            },
-            {
-              "feature": "horse_recent5_win_conversion",
-              "label": "直近5走の勝ち切り力",
-              "shap": 0.2298
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.5862
-            },
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.0949
-            },
-            {
-              "feature": "horse_place_rate",
-              "label": "通算複勝率（3着内率）",
-              "shap": -0.0886
-            }
-          ]
-        },
-        {
-          "horse_no": 13,
-          "bracket": 7,
-          "horse_id": "2022101469",
-          "horse_name": "ヴェナートル",
-          "jockey_name": "武藤",
-          "age": 4,
-          "sex": "牡",
-          "burden_weight": 58.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 35.0,
-          "popularity": 10,
-          "win_prob": 0.02339,
-          "lgbm_win_prob": 0.02206,
-          "ver21_win_prob": 0.0266,
-          "market_prob": 0.02263,
-          "overlay": 1.034,
-          "ver21": {
-            "ability": 16.7,
-            "win_repro": 7.9,
-            "course_physics": 6.2,
-            "pace_scenario": 7.2,
-            "raw_score": 38.0,
-            "chaos_deduction": 1.2,
-            "final_score": 36.7
-          },
-          "win_conversion_index": 0.33,
-          "horse_win_rate": 0.05,
-          "horse_place_rate": 0.15,
-          "horse_recent5_win_rate": 0.044,
-          "jockey_win_rate": 0.03,
-          "jockey_win_conversion": 0.182,
-          "running_style": "先行",
-          "early_pos_pct": 0.368,
-          "closing_gain": -0.314,
-          "pace_front_advantage": 0.099,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.2013
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": 0.0672
-            },
-            {
-              "feature": "horse_days_since_last",
-              "label": "ローテーション（休養間隔）",
-              "shap": 0.0474
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.2836
-            },
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.1836
-            },
-            {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": -0.1714
-            }
-          ]
-        },
-        {
-          "horse_no": 7,
-          "bracket": 4,
-          "horse_id": "2019101643",
-          "horse_name": "バシレウスシチー",
-          "jockey_name": "池添",
-          "age": 7,
-          "sex": "牡",
-          "burden_weight": 58.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 38.0,
-          "popularity": 11,
-          "win_prob": 0.02098,
-          "lgbm_win_prob": 0.02013,
-          "ver21_win_prob": 0.02046,
-          "market_prob": 0.02084,
-          "overlay": 1.007,
-          "ver21": {
-            "ability": 13.2,
-            "win_repro": 8.4,
-            "course_physics": 6.4,
-            "pace_scenario": 7.3,
-            "raw_score": 35.2,
-            "chaos_deduction": 1.2,
-            "final_score": 34.0
-          },
-          "win_conversion_index": 0.271,
-          "horse_win_rate": 0.096,
-          "horse_place_rate": 0.351,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.073,
-          "jockey_win_conversion": 0.394,
-          "running_style": "先行",
-          "early_pos_pct": 0.4,
-          "closing_gain": 0.0,
-          "pace_front_advantage": 0.075,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "jockey_venue_win_rate",
-              "label": "騎手コース1着率",
-              "shap": 0.1346
-            },
-            {
-              "feature": "horse_recent5_win_conversion",
-              "label": "直近5走の勝ち切り力",
-              "shap": 0.0849
-            },
-            {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": 0.0407
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.6007
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.2094
-            },
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.1303
-            }
-          ]
-        },
-        {
           "horse_no": 14,
           "bracket": 7,
           "horse_id": "2021103561",
@@ -880,13 +584,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 44.1,
-          "popularity": 12,
-          "win_prob": 0.01865,
-          "lgbm_win_prob": 0.01681,
+          "win_odds": 21.8,
+          "popularity": 8,
+          "win_prob": 0.03331,
+          "lgbm_win_prob": 0.03258,
           "ver21_win_prob": 0.032,
-          "market_prob": 0.01796,
-          "overlay": 1.039,
+          "market_prob": 0.03646,
+          "overlay": 0.914,
           "ver21": {
             "ability": 15.5,
             "win_repro": 9.7,
@@ -944,76 +648,76 @@
           ]
         },
         {
-          "horse_no": 6,
-          "bracket": 3,
-          "horse_id": "2022110006",
-          "horse_name": "カラヴァジェスティ",
-          "jockey_name": "石川",
-          "age": 4,
-          "sex": "せん",
-          "burden_weight": 58.0,
+          "horse_no": 10,
+          "bracket": 5,
+          "horse_id": "2021104200",
+          "horse_name": "サクセスカラー",
+          "jockey_name": "大野",
+          "age": 5,
+          "sex": "牝",
+          "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 59.5,
-          "popularity": 13,
-          "win_prob": 0.01585,
-          "lgbm_win_prob": 0.01323,
-          "ver21_win_prob": 0.05383,
-          "market_prob": 0.01331,
-          "overlay": 1.19,
+          "win_odds": 29.4,
+          "popularity": 9,
+          "win_prob": 0.02927,
+          "lgbm_win_prob": 0.02609,
+          "ver21_win_prob": 0.06487,
+          "market_prob": 0.02703,
+          "overlay": 1.083,
           "ver21": {
-            "ability": 13.4,
-            "win_repro": 13.5,
-            "course_physics": 11.7,
-            "pace_scenario": 6.8,
-            "raw_score": 45.4,
+            "ability": 20.2,
+            "win_repro": 8.9,
+            "course_physics": 9.0,
+            "pace_scenario": 9.2,
+            "raw_score": 47.3,
             "chaos_deduction": 1.2,
-            "final_score": 44.1
+            "final_score": 46.1
           },
-          "win_conversion_index": 0.777,
-          "horse_win_rate": 0.132,
-          "horse_place_rate": 0.184,
+          "win_conversion_index": 0.333,
+          "horse_win_rate": 0.093,
+          "horse_place_rate": 0.278,
           "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.05,
-          "jockey_win_conversion": 0.269,
+          "jockey_win_rate": 0.059,
+          "jockey_win_conversion": 0.303,
           "running_style": "追込",
-          "early_pos_pct": 0.907,
-          "closing_gain": 0.093,
+          "early_pos_pct": 0.845,
+          "closing_gain": 0.416,
           "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.276,
+          "pace_closer_advantage": 0.32,
           "finish_pos": null,
           "shap_positives": [
             {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.1064
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.3064
             },
             {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": 0.0467
+              "feature": "horse_prior_last3f_rank_pct",
+              "label": "上がり3F切れ味",
+              "shap": 0.0498
             },
             {
-              "feature": "horse_dist_change",
-              "label": "前走からの距離増減",
-              "shap": 0.0401
+              "feature": "jockey_win_conversion",
+              "label": "騎手1着勝負度",
+              "shap": 0.0375
             }
           ],
           "shap_negatives": [
             {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.2738
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.2525
             },
             {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.1761
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": -0.1845
             },
             {
               "feature": "horse_place_rate",
               "label": "通算複勝率（3着内率）",
-              "shap": -0.141
+              "shap": -0.1511
             }
           ]
         },
@@ -1028,13 +732,13 @@
           "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 68.4,
-          "popularity": 15,
-          "win_prob": 0.01575,
-          "lgbm_win_prob": 0.01244,
+          "win_odds": 32.5,
+          "popularity": 10,
+          "win_prob": 0.02909,
+          "lgbm_win_prob": 0.02503,
           "ver21_win_prob": 0.08852,
-          "market_prob": 0.01158,
-          "overlay": 1.36,
+          "market_prob": 0.02445,
+          "overlay": 1.189,
           "ver21": {
             "ability": 20.2,
             "win_repro": 15.1,
@@ -1092,6 +796,80 @@
           ]
         },
         {
+          "horse_no": 13,
+          "bracket": 7,
+          "horse_id": "2022101469",
+          "horse_name": "ヴェナートル",
+          "jockey_name": "武藤",
+          "age": 4,
+          "sex": "牡",
+          "burden_weight": 58.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 38.4,
+          "popularity": 11,
+          "win_prob": 0.02122,
+          "lgbm_win_prob": 0.02015,
+          "ver21_win_prob": 0.0266,
+          "market_prob": 0.0207,
+          "overlay": 1.025,
+          "ver21": {
+            "ability": 16.7,
+            "win_repro": 7.9,
+            "course_physics": 6.2,
+            "pace_scenario": 7.2,
+            "raw_score": 38.0,
+            "chaos_deduction": 1.2,
+            "final_score": 36.7
+          },
+          "win_conversion_index": 0.33,
+          "horse_win_rate": 0.05,
+          "horse_place_rate": 0.15,
+          "horse_recent5_win_rate": 0.044,
+          "jockey_win_rate": 0.03,
+          "jockey_win_conversion": 0.182,
+          "running_style": "先行",
+          "early_pos_pct": 0.368,
+          "closing_gain": -0.314,
+          "pace_front_advantage": 0.099,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.2013
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": 0.0672
+            },
+            {
+              "feature": "horse_days_since_last",
+              "label": "ローテーション（休養間隔）",
+              "shap": 0.0474
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.2836
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.1836
+            },
+            {
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": -0.1714
+            }
+          ]
+        },
+        {
           "horse_no": 11,
           "bracket": 6,
           "horse_id": "2022107130",
@@ -1102,13 +880,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 59.5,
-          "popularity": 14,
-          "win_prob": 0.01566,
-          "lgbm_win_prob": 0.01319,
+          "win_odds": 47.2,
+          "popularity": 12,
+          "win_prob": 0.01871,
+          "lgbm_win_prob": 0.01636,
           "ver21_win_prob": 0.04936,
-          "market_prob": 0.01331,
-          "overlay": 1.177,
+          "market_prob": 0.01684,
+          "overlay": 1.111,
           "ver21": {
             "ability": 18.1,
             "win_repro": 8.3,
@@ -1166,6 +944,80 @@
           ]
         },
         {
+          "horse_no": 6,
+          "bracket": 3,
+          "horse_id": "2022110006",
+          "horse_name": "カラヴァジェスティ",
+          "jockey_name": "石川",
+          "age": 4,
+          "sex": "せん",
+          "burden_weight": 58.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 47.9,
+          "popularity": 13,
+          "win_prob": 0.0187,
+          "lgbm_win_prob": 0.01619,
+          "ver21_win_prob": 0.05383,
+          "market_prob": 0.01659,
+          "overlay": 1.127,
+          "ver21": {
+            "ability": 13.4,
+            "win_repro": 13.5,
+            "course_physics": 11.7,
+            "pace_scenario": 6.8,
+            "raw_score": 45.4,
+            "chaos_deduction": 1.2,
+            "final_score": 44.1
+          },
+          "win_conversion_index": 0.777,
+          "horse_win_rate": 0.132,
+          "horse_place_rate": 0.184,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.05,
+          "jockey_win_conversion": 0.269,
+          "running_style": "追込",
+          "early_pos_pct": 0.907,
+          "closing_gain": 0.093,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.276,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.1064
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": 0.0467
+            },
+            {
+              "feature": "horse_dist_change",
+              "label": "前走からの距離増減",
+              "shap": 0.0401
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.2738
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.1761
+            },
+            {
+              "feature": "horse_place_rate",
+              "label": "通算複勝率（3着内率）",
+              "shap": -0.141
+            }
+          ]
+        },
+        {
           "horse_no": 3,
           "bracket": 2,
           "horse_id": "2022102993",
@@ -1176,13 +1028,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 171.1,
-          "popularity": 16,
-          "win_prob": 0.00664,
-          "lgbm_win_prob": 0.00509,
+          "win_odds": 55.8,
+          "popularity": 15,
+          "win_prob": 0.01687,
+          "lgbm_win_prob": 0.01461,
           "ver21_win_prob": 0.04866,
-          "market_prob": 0.00463,
-          "overlay": 1.434,
+          "market_prob": 0.01424,
+          "overlay": 1.185,
           "ver21": {
             "ability": 19.2,
             "win_repro": 10.8,
@@ -1238,6 +1090,154 @@
               "shap": -0.1256
             }
           ]
+        },
+        {
+          "horse_no": 7,
+          "bracket": 4,
+          "horse_id": "2019101643",
+          "horse_name": "バシレウスシチー",
+          "jockey_name": "池添",
+          "age": 7,
+          "sex": "牡",
+          "burden_weight": 58.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 53.8,
+          "popularity": 14,
+          "win_prob": 0.01532,
+          "lgbm_win_prob": 0.01445,
+          "ver21_win_prob": 0.02046,
+          "market_prob": 0.01477,
+          "overlay": 1.037,
+          "ver21": {
+            "ability": 13.2,
+            "win_repro": 8.4,
+            "course_physics": 6.4,
+            "pace_scenario": 7.3,
+            "raw_score": 35.2,
+            "chaos_deduction": 1.2,
+            "final_score": 34.0
+          },
+          "win_conversion_index": 0.271,
+          "horse_win_rate": 0.096,
+          "horse_place_rate": 0.351,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.073,
+          "jockey_win_conversion": 0.394,
+          "running_style": "先行",
+          "early_pos_pct": 0.4,
+          "closing_gain": 0.0,
+          "pace_front_advantage": 0.075,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "jockey_venue_win_rate",
+              "label": "騎手コース1着率",
+              "shap": 0.1346
+            },
+            {
+              "feature": "horse_recent5_win_conversion",
+              "label": "直近5走の勝ち切り力",
+              "shap": 0.0849
+            },
+            {
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": 0.0407
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.6007
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.2094
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.1303
+            }
+          ]
+        },
+        {
+          "horse_no": 15,
+          "bracket": 8,
+          "horse_id": "2022105445",
+          "horse_name": "イスラコラソン",
+          "jockey_name": "杉原",
+          "age": 4,
+          "sex": "牝",
+          "burden_weight": 56.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 91.1,
+          "popularity": 16,
+          "win_prob": 0.01056,
+          "lgbm_win_prob": 0.00941,
+          "ver21_win_prob": 0.02346,
+          "market_prob": 0.00872,
+          "overlay": 1.21,
+          "ver21": {
+            "ability": 13.2,
+            "win_repro": 10.6,
+            "course_physics": 9.9,
+            "pace_scenario": 2.9,
+            "raw_score": 36.7,
+            "chaos_deduction": 1.2,
+            "final_score": 35.4
+          },
+          "win_conversion_index": 0.466,
+          "horse_win_rate": 0.119,
+          "horse_place_rate": 0.262,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.071,
+          "jockey_win_conversion": 0.45,
+          "running_style": "逃げ",
+          "early_pos_pct": 0.067,
+          "closing_gain": -0.8,
+          "pace_front_advantage": 0.325,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_prior_early_pos_pct",
+              "label": "先行力（過去コーナー位置）",
+              "shap": 0.3045
+            },
+            {
+              "feature": "pace_front_advantage",
+              "label": "展開・逃げ切り適性",
+              "shap": 0.2359
+            },
+            {
+              "feature": "horse_recent5_win_conversion",
+              "label": "直近5走の勝ち切り力",
+              "shap": 0.2298
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.5862
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.0949
+            },
+            {
+              "feature": "horse_place_rate",
+              "label": "通算複勝率（3着内率）",
+              "shap": -0.0886
+            }
+          ]
         }
       ],
       "scratched_runners": []
@@ -1249,7 +1249,7 @@
       "race_name": "摩耶S",
       "post_time": "14:45",
       "odds_status": "middle",
-      "odds_official_datetime": "2026-12-25 20:40:08",
+      "odds_official_datetime": "2026-12-26 02:42:29",
       "grade": "3勝クラス",
       "surface": "ダート",
       "distance": 1800,
@@ -1272,11 +1272,11 @@
       "chaos": {
         "rank": "chaotic",
         "label_jp": "波乱",
-        "shannon_entropy": 3.0728,
-        "normalized_entropy": 0.8571,
-        "effective_contenders": 8.41,
-        "top1_prob": 0.228,
-        "top2_prob_sum": 0.4206,
+        "shannon_entropy": 3.1848,
+        "normalized_entropy": 0.8884,
+        "effective_contenders": 9.09,
+        "top1_prob": 0.1735,
+        "top2_prob_sum": 0.3406,
         "recommended_min_picks": 3,
         "recommended_max_picks": 5
       },
@@ -1292,13 +1292,13 @@
           "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 3.8,
-          "popularity": 1,
-          "win_prob": 0.22803,
-          "lgbm_win_prob": 0.21916,
+          "win_odds": 5.3,
+          "popularity": 2,
+          "win_prob": 0.17355,
+          "lgbm_win_prob": 0.16147,
           "ver21_win_prob": 0.26853,
-          "market_prob": 0.20944,
-          "overlay": 1.089,
+          "market_prob": 0.15012,
+          "overlay": 1.156,
           "ver21": {
             "ability": 31.0,
             "win_repro": 17.8,
@@ -1356,80 +1356,6 @@
           ]
         },
         {
-          "horse_no": 9,
-          "bracket": 7,
-          "horse_id": "2023100922",
-          "horse_name": "ジャイアンバローズ",
-          "jockey_name": "川田",
-          "age": 3,
-          "sex": "牡",
-          "burden_weight": 55.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 4.8,
-          "popularity": 3,
-          "win_prob": 0.19254,
-          "lgbm_win_prob": 0.18446,
-          "ver21_win_prob": 0.2333,
-          "market_prob": 0.16581,
-          "overlay": 1.161,
-          "ver21": {
-            "ability": 29.3,
-            "win_repro": 16.8,
-            "course_physics": 18.2,
-            "pace_scenario": 9.2,
-            "raw_score": 73.5,
-            "chaos_deduction": 7.0,
-            "final_score": 66.5
-          },
-          "win_conversion_index": 0.619,
-          "horse_win_rate": 0.281,
-          "horse_place_rate": 0.469,
-          "horse_recent5_win_rate": 0.34,
-          "jockey_win_rate": 0.156,
-          "jockey_win_conversion": 0.327,
-          "running_style": "先行",
-          "early_pos_pct": 0.273,
-          "closing_gain": 0.091,
-          "pace_front_advantage": 0.265,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.5042
-            },
-            {
-              "feature": "jockey_win_rate_z",
-              "label": "レース内騎手勝率相対値",
-              "shap": 0.3051
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.2351
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "trainer_win_rate",
-              "label": "調教師1着率",
-              "shap": -0.0999
-            },
-            {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": -0.071
-            },
-            {
-              "feature": "horse_days_since_last",
-              "label": "ローテーション（休養間隔）",
-              "shap": -0.03
-            }
-          ]
-        },
-        {
           "horse_no": 6,
           "bracket": 5,
           "horse_id": "2023104733",
@@ -1440,12 +1366,12 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 4.4,
-          "popularity": 2,
-          "win_prob": 0.15582,
-          "lgbm_win_prob": 0.16773,
+          "win_odds": 4.1,
+          "popularity": 1,
+          "win_prob": 0.16706,
+          "lgbm_win_prob": 0.18084,
           "ver21_win_prob": 0.06616,
-          "market_prob": 0.18088,
+          "market_prob": 0.19406,
           "overlay": 0.861,
           "ver21": {
             "ability": 19.5,
@@ -1504,76 +1430,76 @@
           ]
         },
         {
-          "horse_no": 8,
-          "bracket": 6,
-          "horse_id": "2023106546",
-          "horse_name": "サンライズケヴィン",
-          "jockey_name": "松若",
+          "horse_no": 9,
+          "bracket": 7,
+          "horse_id": "2023100922",
+          "horse_name": "ジャイアンバローズ",
+          "jockey_name": "川田",
           "age": 3,
           "sex": "牡",
-          "burden_weight": 56.0,
+          "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 5.8,
-          "popularity": 4,
-          "win_prob": 0.11393,
-          "lgbm_win_prob": 0.12499,
-          "ver21_win_prob": 0.04076,
-          "market_prob": 0.13722,
-          "overlay": 0.83,
+          "win_odds": 6.4,
+          "popularity": 5,
+          "win_prob": 0.15225,
+          "lgbm_win_prob": 0.14181,
+          "ver21_win_prob": 0.2333,
+          "market_prob": 0.12432,
+          "overlay": 1.225,
           "ver21": {
-            "ability": 16.2,
-            "win_repro": 13.5,
-            "course_physics": 14.9,
-            "pace_scenario": 5.4,
-            "raw_score": 50.0,
-            "chaos_deduction": 1.8,
-            "final_score": 48.2
+            "ability": 29.3,
+            "win_repro": 16.8,
+            "course_physics": 18.2,
+            "pace_scenario": 9.2,
+            "raw_score": 73.5,
+            "chaos_deduction": 7.0,
+            "final_score": 66.5
           },
-          "win_conversion_index": 0.481,
-          "horse_win_rate": 0.214,
-          "horse_place_rate": 0.452,
-          "horse_recent5_win_rate": 0.24,
-          "jockey_win_rate": 0.046,
-          "jockey_win_conversion": 0.31,
+          "win_conversion_index": 0.619,
+          "horse_win_rate": 0.281,
+          "horse_place_rate": 0.469,
+          "horse_recent5_win_rate": 0.34,
+          "jockey_win_rate": 0.156,
+          "jockey_win_conversion": 0.327,
           "running_style": "先行",
-          "early_pos_pct": 0.421,
-          "closing_gain": -0.222,
-          "pace_front_advantage": 0.093,
+          "early_pos_pct": 0.273,
+          "closing_gain": 0.091,
+          "pace_front_advantage": 0.265,
           "pace_closer_advantage": 0.0,
           "finish_pos": null,
           "shap_positives": [
             {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": 0.1138
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.5042
             },
             {
-              "feature": "field_size",
-              "label": "出走頭数",
-              "shap": 0.0861
+              "feature": "jockey_win_rate_z",
+              "label": "レース内騎手勝率相対値",
+              "shap": 0.3051
             },
             {
-              "feature": "horse_place_rate",
-              "label": "通算複勝率（3着内率）",
-              "shap": 0.0752
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.2351
             }
           ],
           "shap_negatives": [
             {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.6589
+              "feature": "trainer_win_rate",
+              "label": "調教師1着率",
+              "shap": -0.0999
             },
             {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.1993
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": -0.071
             },
             {
-              "feature": "jockey_venue_win_rate",
-              "label": "騎手コース1着率",
-              "shap": -0.082
+              "feature": "horse_days_since_last",
+              "label": "ローテーション（休養間隔）",
+              "shap": -0.03
             }
           ]
         },
@@ -1588,13 +1514,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 8.2,
-          "popularity": 5,
-          "win_prob": 0.10216,
-          "lgbm_win_prob": 0.10019,
+          "win_odds": 6.1,
+          "popularity": 4,
+          "win_prob": 0.13263,
+          "lgbm_win_prob": 0.13361,
           "ver21_win_prob": 0.10026,
-          "market_prob": 0.09706,
-          "overlay": 1.053,
+          "market_prob": 0.13044,
+          "overlay": 1.017,
           "ver21": {
             "ability": 23.0,
             "win_repro": 11.6,
@@ -1652,76 +1578,76 @@
           ]
         },
         {
-          "horse_no": 2,
-          "bracket": 2,
-          "horse_id": "2021106635",
-          "horse_name": "インザモーメント",
-          "jockey_name": "田山",
-          "age": 5,
-          "sex": "せん",
-          "burden_weight": 55.0,
+          "horse_no": 8,
+          "bracket": 6,
+          "horse_id": "2023106546",
+          "horse_name": "サンライズケヴィン",
+          "jockey_name": "松若",
+          "age": 3,
+          "sex": "牡",
+          "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 14.9,
-          "popularity": 6,
-          "win_prob": 0.05034,
-          "lgbm_win_prob": 0.05193,
-          "ver21_win_prob": 0.03136,
-          "market_prob": 0.05341,
-          "overlay": 0.942,
+          "win_odds": 5.8,
+          "popularity": 3,
+          "win_prob": 0.11503,
+          "lgbm_win_prob": 0.12607,
+          "ver21_win_prob": 0.04076,
+          "market_prob": 0.13718,
+          "overlay": 0.839,
           "ver21": {
-            "ability": 21.9,
-            "win_repro": 10.6,
-            "course_physics": 8.4,
-            "pace_scenario": 6.3,
-            "raw_score": 47.2,
+            "ability": 16.2,
+            "win_repro": 13.5,
+            "course_physics": 14.9,
+            "pace_scenario": 5.4,
+            "raw_score": 50.0,
             "chaos_deduction": 1.8,
-            "final_score": 45.5
+            "final_score": 48.2
           },
-          "win_conversion_index": 0.476,
-          "horse_win_rate": 0.121,
-          "horse_place_rate": 0.259,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.06,
-          "jockey_win_conversion": 0.353,
-          "running_style": "差し",
-          "early_pos_pct": 0.518,
-          "closing_gain": -0.014,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.009,
+          "win_conversion_index": 0.481,
+          "horse_win_rate": 0.214,
+          "horse_place_rate": 0.452,
+          "horse_recent5_win_rate": 0.24,
+          "jockey_win_rate": 0.046,
+          "jockey_win_conversion": 0.31,
+          "running_style": "先行",
+          "early_pos_pct": 0.421,
+          "closing_gain": -0.222,
+          "pace_front_advantage": 0.093,
+          "pace_closer_advantage": 0.0,
           "finish_pos": null,
           "shap_positives": [
             {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.3707
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": 0.1138
             },
             {
               "feature": "field_size",
               "label": "出走頭数",
-              "shap": 0.113
-            },
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.0942
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.2825
+              "shap": 0.0861
             },
             {
               "feature": "horse_place_rate",
               "label": "通算複勝率（3着内率）",
-              "shap": -0.1916
+              "shap": 0.0752
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.6589
             },
             {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": -0.1816
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.1993
+            },
+            {
+              "feature": "jockey_venue_win_rate",
+              "label": "騎手コース1着率",
+              "shap": -0.082
             }
           ]
         },
@@ -1736,13 +1662,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 19.3,
-          "popularity": 7,
-          "win_prob": 0.04962,
-          "lgbm_win_prob": 0.04216,
+          "win_odds": 9.6,
+          "popularity": 6,
+          "win_prob": 0.09068,
+          "lgbm_win_prob": 0.08222,
           "ver21_win_prob": 0.17698,
-          "market_prob": 0.04124,
-          "overlay": 1.203,
+          "market_prob": 0.08288,
+          "overlay": 1.094,
           "ver21": {
             "ability": 26.5,
             "win_repro": 20.3,
@@ -1800,6 +1726,80 @@
           ]
         },
         {
+          "horse_no": 2,
+          "bracket": 2,
+          "horse_id": "2021106635",
+          "horse_name": "インザモーメント",
+          "jockey_name": "田山",
+          "age": 5,
+          "sex": "せん",
+          "burden_weight": 55.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 16.1,
+          "popularity": 7,
+          "win_prob": 0.04759,
+          "lgbm_win_prob": 0.04868,
+          "ver21_win_prob": 0.03136,
+          "market_prob": 0.04942,
+          "overlay": 0.963,
+          "ver21": {
+            "ability": 21.9,
+            "win_repro": 10.6,
+            "course_physics": 8.4,
+            "pace_scenario": 6.3,
+            "raw_score": 47.2,
+            "chaos_deduction": 1.8,
+            "final_score": 45.5
+          },
+          "win_conversion_index": 0.476,
+          "horse_win_rate": 0.121,
+          "horse_place_rate": 0.259,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.06,
+          "jockey_win_conversion": 0.353,
+          "running_style": "差し",
+          "early_pos_pct": 0.518,
+          "closing_gain": -0.014,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.009,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.3707
+            },
+            {
+              "feature": "field_size",
+              "label": "出走頭数",
+              "shap": 0.113
+            },
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.0942
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.2825
+            },
+            {
+              "feature": "horse_place_rate",
+              "label": "通算複勝率（3着内率）",
+              "shap": -0.1916
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": -0.1816
+            }
+          ]
+        },
+        {
           "horse_no": 7,
           "bracket": 6,
           "horse_id": "2022105694",
@@ -1810,13 +1810,13 @@
           "burden_weight": 54.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 20.2,
+          "win_odds": 17.4,
           "popularity": 8,
-          "win_prob": 0.03578,
-          "lgbm_win_prob": 0.03682,
+          "win_prob": 0.04101,
+          "lgbm_win_prob": 0.04276,
           "ver21_win_prob": 0.02275,
-          "market_prob": 0.0394,
-          "overlay": 0.908,
+          "market_prob": 0.04573,
+          "overlay": 0.897,
           "ver21": {
             "ability": 14.0,
             "win_repro": 13.8,
@@ -1884,13 +1884,13 @@
           "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 35.8,
+          "win_odds": 27.6,
           "popularity": 10,
-          "win_prob": 0.02169,
-          "lgbm_win_prob": 0.02189,
+          "win_prob": 0.02732,
+          "lgbm_win_prob": 0.02823,
           "ver21_win_prob": 0.01644,
-          "market_prob": 0.02223,
-          "overlay": 0.976,
+          "market_prob": 0.02883,
+          "overlay": 0.948,
           "ver21": {
             "ability": 16.8,
             "win_repro": 8.6,
@@ -1958,13 +1958,13 @@
           "burden_weight": 55.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 33.0,
+          "win_odds": 26.5,
           "popularity": 9,
-          "win_prob": 0.02147,
-          "lgbm_win_prob": 0.02274,
+          "win_prob": 0.02612,
+          "lgbm_win_prob": 0.02822,
           "ver21_win_prob": 0.01053,
-          "market_prob": 0.02412,
-          "overlay": 0.89,
+          "market_prob": 0.03002,
+          "overlay": 0.87,
           "ver21": {
             "ability": 12.6,
             "win_repro": 8.4,
@@ -2032,13 +2032,13 @@
           "burden_weight": 54.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 44.8,
+          "win_odds": 42.8,
           "popularity": 11,
-          "win_prob": 0.01655,
-          "lgbm_win_prob": 0.01683,
+          "win_prob": 0.01737,
+          "lgbm_win_prob": 0.01772,
           "ver21_win_prob": 0.01174,
-          "market_prob": 0.01777,
-          "overlay": 0.932,
+          "market_prob": 0.01859,
+          "overlay": 0.935,
           "ver21": {
             "ability": 13.7,
             "win_repro": 8.8,
@@ -2106,13 +2106,13 @@
           "burden_weight": 53.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 69.7,
+          "win_odds": 94.7,
           "popularity": 12,
-          "win_prob": 0.01206,
-          "lgbm_win_prob": 0.01109,
+          "win_prob": 0.00939,
+          "lgbm_win_prob": 0.00837,
           "ver21_win_prob": 0.02119,
-          "market_prob": 0.01142,
-          "overlay": 1.056,
+          "market_prob": 0.0084,
+          "overlay": 1.117,
           "ver21": {
             "ability": 13.0,
             "win_repro": 14.2,
@@ -2179,7 +2179,7 @@
       "race_name": "中山大障害",
       "post_time": "15:00",
       "odds_status": "middle",
-      "odds_official_datetime": "2026-12-25 19:57:53",
+      "odds_official_datetime": "2026-12-26 02:58:24",
       "grade": "G1",
       "surface": "ダート",
       "distance": 4100,
@@ -2201,11 +2201,11 @@
       "chaos": {
         "rank": "solid",
         "label_jp": "鉄板",
-        "shannon_entropy": 2.171,
-        "normalized_entropy": 0.6535,
-        "effective_contenders": 4.5,
-        "top1_prob": 0.5424,
-        "top2_prob_sum": 0.6842,
+        "shannon_entropy": 2.1483,
+        "normalized_entropy": 0.6467,
+        "effective_contenders": 4.43,
+        "top1_prob": 0.5673,
+        "top2_prob_sum": 0.6809,
         "recommended_min_picks": 1,
         "recommended_max_picks": 2
       },
@@ -2221,13 +2221,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 1.4,
+          "win_odds": 1.3,
           "popularity": 1,
-          "win_prob": 0.5424,
-          "lgbm_win_prob": 0.55106,
+          "win_prob": 0.5673,
+          "lgbm_win_prob": 0.57934,
           "ver21_win_prob": 0.37001,
-          "market_prob": 0.56022,
-          "overlay": 0.968,
+          "market_prob": 0.59078,
+          "overlay": 0.96,
           "ver21": {
             "ability": 27.6,
             "win_repro": 15.9,
@@ -2295,13 +2295,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 4.8,
+          "win_odds": 6.1,
           "popularity": 2,
-          "win_prob": 0.14178,
-          "lgbm_win_prob": 0.15576,
+          "win_prob": 0.11359,
+          "lgbm_win_prob": 0.12177,
           "ver21_win_prob": 0.04785,
-          "market_prob": 0.1634,
-          "overlay": 0.868,
+          "market_prob": 0.1259,
+          "overlay": 0.902,
           "ver21": {
             "ability": 18.4,
             "win_repro": 11.3,
@@ -2369,13 +2369,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 7.3,
+          "win_odds": 7.2,
           "popularity": 3,
-          "win_prob": 0.11278,
-          "lgbm_win_prob": 0.11239,
+          "win_prob": 0.11206,
+          "lgbm_win_prob": 0.11161,
           "ver21_win_prob": 0.09156,
-          "market_prob": 0.10744,
-          "overlay": 1.05,
+          "market_prob": 0.10667,
+          "overlay": 1.051,
           "ver21": {
             "ability": 24.7,
             "win_repro": 13.0,
@@ -2433,80 +2433,6 @@
           ]
         },
         {
-          "horse_no": 10,
-          "bracket": 8,
-          "horse_id": "2019105654",
-          "horse_name": "シホノスペランツァ",
-          "jockey_name": "森一",
-          "age": 7,
-          "sex": "牡",
-          "burden_weight": 63.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 11.5,
-          "popularity": 4,
-          "win_prob": 0.08595,
-          "lgbm_win_prob": 0.0737,
-          "ver21_win_prob": 0.2699,
-          "market_prob": 0.0682,
-          "overlay": 1.26,
-          "ver21": {
-            "ability": 28.3,
-            "win_repro": 16.2,
-            "course_physics": 13.8,
-            "pace_scenario": 7.3,
-            "raw_score": 65.5,
-            "chaos_deduction": 1.9,
-            "final_score": 63.6
-          },
-          "win_conversion_index": 0.583,
-          "horse_win_rate": 0.227,
-          "horse_place_rate": 0.409,
-          "horse_recent5_win_rate": 0.24,
-          "jockey_win_rate": 0.079,
-          "jockey_win_conversion": 0.333,
-          "running_style": "先行",
-          "early_pos_pct": 0.286,
-          "closing_gain": 0.073,
-          "pace_front_advantage": 0.107,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.2962
-            },
-            {
-              "feature": "field_size",
-              "label": "出走頭数",
-              "shap": 0.2489
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.235
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.1776
-            },
-            {
-              "feature": "horse_second_third_rate",
-              "label": "2〜3着善戦率（勝ち切れなさ）",
-              "shap": -0.0521
-            },
-            {
-              "feature": "race_class_rank",
-              "label": "レースクラス階層",
-              "shap": -0.0494
-            }
-          ]
-        },
-        {
           "horse_no": 4,
           "bracket": 4,
           "horse_id": "2020110020",
@@ -2517,13 +2443,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 21.8,
-          "popularity": 5,
-          "win_prob": 0.04176,
-          "lgbm_win_prob": 0.03788,
+          "win_odds": 12.9,
+          "popularity": 4,
+          "win_prob": 0.06404,
+          "lgbm_win_prob": 0.06094,
           "ver21_win_prob": 0.07887,
-          "market_prob": 0.03598,
-          "overlay": 1.161,
+          "market_prob": 0.05954,
+          "overlay": 1.076,
           "ver21": {
             "ability": 21.2,
             "win_repro": 10.9,
@@ -2581,6 +2507,80 @@
           ]
         },
         {
+          "horse_no": 10,
+          "bracket": 8,
+          "horse_id": "2019105654",
+          "horse_name": "シホノスペランツァ",
+          "jockey_name": "森一",
+          "age": 7,
+          "sex": "牡",
+          "burden_weight": 63.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 17.0,
+          "popularity": 5,
+          "win_prob": 0.06056,
+          "lgbm_win_prob": 0.04995,
+          "ver21_win_prob": 0.2699,
+          "market_prob": 0.04518,
+          "overlay": 1.341,
+          "ver21": {
+            "ability": 28.3,
+            "win_repro": 16.2,
+            "course_physics": 13.8,
+            "pace_scenario": 7.3,
+            "raw_score": 65.5,
+            "chaos_deduction": 1.9,
+            "final_score": 63.6
+          },
+          "win_conversion_index": 0.583,
+          "horse_win_rate": 0.227,
+          "horse_place_rate": 0.409,
+          "horse_recent5_win_rate": 0.24,
+          "jockey_win_rate": 0.079,
+          "jockey_win_conversion": 0.333,
+          "running_style": "先行",
+          "early_pos_pct": 0.286,
+          "closing_gain": 0.073,
+          "pace_front_advantage": 0.107,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.2962
+            },
+            {
+              "feature": "field_size",
+              "label": "出走頭数",
+              "shap": 0.2489
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.235
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.1776
+            },
+            {
+              "feature": "horse_second_third_rate",
+              "label": "2〜3着善戦率（勝ち切れなさ）",
+              "shap": -0.0521
+            },
+            {
+              "feature": "race_class_rank",
+              "label": "レースクラス階層",
+              "shap": -0.0494
+            }
+          ]
+        },
+        {
           "horse_no": 5,
           "bracket": 5,
           "horse_id": "2021104800",
@@ -2591,13 +2591,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 31.4,
+          "win_odds": 28.0,
           "popularity": 6,
-          "win_prob": 0.02968,
-          "lgbm_win_prob": 0.02735,
+          "win_prob": 0.03212,
+          "lgbm_win_prob": 0.02988,
           "ver21_win_prob": 0.04861,
-          "market_prob": 0.02498,
-          "overlay": 1.188,
+          "market_prob": 0.02743,
+          "overlay": 1.171,
           "ver21": {
             "ability": 19.0,
             "win_repro": 11.0,
@@ -2665,13 +2665,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 49.2,
+          "win_odds": 50.2,
           "popularity": 7,
-          "win_prob": 0.01662,
-          "lgbm_win_prob": 0.01659,
+          "win_prob": 0.01605,
+          "lgbm_win_prob": 0.01596,
           "ver21_win_prob": 0.0133,
-          "market_prob": 0.01594,
-          "overlay": 1.043,
+          "market_prob": 0.0153,
+          "overlay": 1.049,
           "ver21": {
             "ability": 16.5,
             "win_repro": 7.3,
@@ -2729,80 +2729,6 @@
           ]
         },
         {
-          "horse_no": 7,
-          "bracket": 7,
-          "horse_id": "2022103255",
-          "horse_name": "メイショウソウセキ",
-          "jockey_name": "小野寺",
-          "age": 4,
-          "sex": "牡",
-          "burden_weight": 63.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 77.9,
-          "popularity": 8,
-          "win_prob": 0.01244,
-          "lgbm_win_prob": 0.01076,
-          "ver21_win_prob": 0.03594,
-          "market_prob": 0.01007,
-          "overlay": 1.235,
-          "ver21": {
-            "ability": 17.3,
-            "win_repro": 11.0,
-            "course_physics": 8.4,
-            "pace_scenario": 6.4,
-            "raw_score": 43.1,
-            "chaos_deduction": 0.6,
-            "final_score": 42.5
-          },
-          "win_conversion_index": 0.333,
-          "horse_win_rate": 0.136,
-          "horse_place_rate": 0.409,
-          "horse_recent5_win_rate": 0.14,
-          "jockey_win_rate": 0.079,
-          "jockey_win_conversion": 0.333,
-          "running_style": "先行",
-          "early_pos_pct": 0.331,
-          "closing_gain": -0.109,
-          "pace_front_advantage": 0.085,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.2386
-            },
-            {
-              "feature": "field_size",
-              "label": "出走頭数",
-              "shap": 0.1974
-            },
-            {
-              "feature": "horse_place_rate",
-              "label": "通算複勝率（3着内率）",
-              "shap": 0.1261
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.5995
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.1382
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.0863
-            }
-          ]
-        },
-        {
           "horse_no": 9,
           "bracket": 8,
           "horse_id": "2018106474",
@@ -2813,13 +2739,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 99.4,
-          "popularity": 9,
-          "win_prob": 0.00955,
-          "lgbm_win_prob": 0.00841,
+          "win_odds": 60.2,
+          "popularity": 8,
+          "win_prob": 0.01436,
+          "lgbm_win_prob": 0.01324,
           "ver21_win_prob": 0.02357,
-          "market_prob": 0.00789,
-          "overlay": 1.21,
+          "market_prob": 0.01276,
+          "overlay": 1.126,
           "ver21": {
             "ability": 18.9,
             "win_repro": 7.2,
@@ -2877,6 +2803,80 @@
           ]
         },
         {
+          "horse_no": 7,
+          "bracket": 7,
+          "horse_id": "2022103255",
+          "horse_name": "メイショウソウセキ",
+          "jockey_name": "小野寺",
+          "age": 4,
+          "sex": "牡",
+          "burden_weight": 63.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 85.3,
+          "popularity": 9,
+          "win_prob": 0.01131,
+          "lgbm_win_prob": 0.00968,
+          "ver21_win_prob": 0.03594,
+          "market_prob": 0.009,
+          "overlay": 1.256,
+          "ver21": {
+            "ability": 17.3,
+            "win_repro": 11.0,
+            "course_physics": 8.4,
+            "pace_scenario": 6.4,
+            "raw_score": 43.1,
+            "chaos_deduction": 0.6,
+            "final_score": 42.5
+          },
+          "win_conversion_index": 0.333,
+          "horse_win_rate": 0.136,
+          "horse_place_rate": 0.409,
+          "horse_recent5_win_rate": 0.14,
+          "jockey_win_rate": 0.079,
+          "jockey_win_conversion": 0.333,
+          "running_style": "先行",
+          "early_pos_pct": 0.331,
+          "closing_gain": -0.109,
+          "pace_front_advantage": 0.085,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.2386
+            },
+            {
+              "feature": "field_size",
+              "label": "出走頭数",
+              "shap": 0.1974
+            },
+            {
+              "feature": "horse_place_rate",
+              "label": "通算複勝率（3着内率）",
+              "shap": 0.1261
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.5995
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.1382
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.0863
+            }
+          ]
+        },
+        {
           "horse_no": 6,
           "bracket": 6,
           "horse_id": "2020104328",
@@ -2887,13 +2887,13 @@
           "burden_weight": 63.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 133.4,
+          "win_odds": 103.1,
           "popularity": 10,
-          "win_prob": 0.00704,
-          "lgbm_win_prob": 0.00609,
+          "win_prob": 0.00861,
+          "lgbm_win_prob": 0.00761,
           "ver21_win_prob": 0.02039,
-          "market_prob": 0.00588,
-          "overlay": 1.197,
+          "market_prob": 0.00745,
+          "overlay": 1.155,
           "ver21": {
             "ability": 13.8,
             "win_repro": 10.2,
@@ -2960,7 +2960,7 @@
       "race_name": "阪神C",
       "post_time": "15:20",
       "odds_status": "middle",
-      "odds_official_datetime": "2026-12-25 20:17:58",
+      "odds_official_datetime": "2026-12-26 03:15:04",
       "grade": "G2",
       "surface": "芝",
       "distance": 1400,
@@ -2980,11 +2980,11 @@
       "chaos": {
         "rank": "standard",
         "label_jp": "標準",
-        "shannon_entropy": 3.092,
-        "normalized_entropy": 0.8121,
-        "effective_contenders": 8.53,
-        "top1_prob": 0.3166,
-        "top2_prob_sum": 0.482,
+        "shannon_entropy": 3.1386,
+        "normalized_entropy": 0.8244,
+        "effective_contenders": 8.81,
+        "top1_prob": 0.3071,
+        "top2_prob_sum": 0.4805,
         "recommended_min_picks": 2,
         "recommended_max_picks": 3
       },
@@ -3000,13 +3000,13 @@
           "burden_weight": 57.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 2.6,
+          "win_odds": 2.7,
           "popularity": 1,
-          "win_prob": 0.31655,
-          "lgbm_win_prob": 0.31013,
+          "win_prob": 0.30707,
+          "lgbm_win_prob": 0.30047,
           "ver21_win_prob": 0.22759,
-          "market_prob": 0.30429,
-          "overlay": 1.04,
+          "market_prob": 0.2943,
+          "overlay": 1.043,
           "ver21": {
             "ability": 29.8,
             "win_repro": 19.2,
@@ -3074,13 +3074,13 @@
           "burden_weight": 57.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 5.8,
+          "win_odds": 5.5,
           "popularity": 3,
-          "win_prob": 0.16546,
-          "lgbm_win_prob": 0.14067,
+          "win_prob": 0.17339,
+          "lgbm_win_prob": 0.1485,
           "ver21_win_prob": 0.42635,
-          "market_prob": 0.13641,
-          "overlay": 1.213,
+          "market_prob": 0.14448,
+          "overlay": 1.2,
           "ver21": {
             "ability": 31.8,
             "win_repro": 22.1,
@@ -3150,11 +3150,11 @@
           "horse_weight_diff": 0,
           "win_odds": 4.7,
           "popularity": 2,
-          "win_prob": 0.12929,
-          "lgbm_win_prob": 0.15553,
+          "win_prob": 0.12951,
+          "lgbm_win_prob": 0.15615,
           "ver21_win_prob": 0.01466,
-          "market_prob": 0.16833,
-          "overlay": 0.768,
+          "market_prob": 0.16907,
+          "overlay": 0.766,
           "ver21": {
             "ability": 17.1,
             "win_repro": 10.1,
@@ -3222,13 +3222,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 8.2,
+          "win_odds": 10.2,
           "popularity": 4,
-          "win_prob": 0.09591,
-          "lgbm_win_prob": 0.09809,
+          "win_prob": 0.07981,
+          "lgbm_win_prob": 0.08014,
           "ver21_win_prob": 0.04684,
-          "market_prob": 0.09648,
-          "overlay": 0.994,
+          "market_prob": 0.0779,
+          "overlay": 1.024,
           "ver21": {
             "ability": 21.5,
             "win_repro": 14.9,
@@ -3286,80 +3286,6 @@
           ]
         },
         {
-          "horse_no": 9,
-          "bracket": 6,
-          "horse_id": "2022106768",
-          "horse_name": "マイネルチケット",
-          "jockey_name": "Ｍデムーロ",
-          "age": 4,
-          "sex": "牡",
-          "burden_weight": 58.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 13.0,
-          "popularity": 5,
-          "win_prob": 0.0569,
-          "lgbm_win_prob": 0.0603,
-          "ver21_win_prob": 0.02016,
-          "market_prob": 0.06086,
-          "overlay": 0.935,
-          "ver21": {
-            "ability": 18.5,
-            "win_repro": 9.9,
-            "course_physics": 10.4,
-            "pace_scenario": 9.0,
-            "raw_score": 47.8,
-            "chaos_deduction": 0.4,
-            "final_score": 47.5
-          },
-          "win_conversion_index": 0.333,
-          "horse_win_rate": 0.167,
-          "horse_place_rate": 0.5,
-          "horse_recent5_win_rate": 0.14,
-          "jockey_win_rate": 0.061,
-          "jockey_win_conversion": 0.333,
-          "running_style": "先行",
-          "early_pos_pct": 0.395,
-          "closing_gain": 0.23,
-          "pace_front_advantage": 0.097,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_place_rate",
-              "label": "通算複勝率（3着内率）",
-              "shap": 0.1034
-            },
-            {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": 0.0882
-            },
-            {
-              "feature": "horse_second_third_rate",
-              "label": "2〜3着善戦率（勝ち切れなさ）",
-              "shap": 0.0582
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.1712
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.1638
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": -0.1351
-            }
-          ]
-        },
-        {
           "horse_no": 13,
           "bracket": 8,
           "horse_id": "2019100213",
@@ -3370,13 +3296,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 13.8,
-          "popularity": 6,
-          "win_prob": 0.05421,
-          "lgbm_win_prob": 0.05732,
+          "win_odds": 13.4,
+          "popularity": 5,
+          "win_prob": 0.05568,
+          "lgbm_win_prob": 0.05917,
           "ver21_win_prob": 0.01963,
-          "market_prob": 0.05733,
-          "overlay": 0.946,
+          "market_prob": 0.0593,
+          "overlay": 0.939,
           "ver21": {
             "ability": 17.4,
             "win_repro": 10.6,
@@ -3434,80 +3360,6 @@
           ]
         },
         {
-          "horse_no": 6,
-          "bracket": 4,
-          "horse_id": "2021101436",
-          "horse_name": "エコロヴァルツ",
-          "jockey_name": "田口",
-          "age": 5,
-          "sex": "牡",
-          "burden_weight": 58.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 20.5,
-          "popularity": 7,
-          "win_prob": 0.03286,
-          "lgbm_win_prob": 0.03803,
-          "ver21_win_prob": 0.00526,
-          "market_prob": 0.03859,
-          "overlay": 0.851,
-          "ver21": {
-            "ability": 13.8,
-            "win_repro": 7.7,
-            "course_physics": 6.9,
-            "pace_scenario": 5.4,
-            "raw_score": 33.7,
-            "chaos_deduction": 0.4,
-            "final_score": 33.4
-          },
-          "win_conversion_index": 0.303,
-          "horse_win_rate": 0.125,
-          "horse_place_rate": 0.411,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.06,
-          "jockey_win_conversion": 0.324,
-          "running_style": "先行",
-          "early_pos_pct": 0.323,
-          "closing_gain": -0.261,
-          "pace_front_advantage": 0.165,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_place_rate",
-              "label": "通算複勝率（3着内率）",
-              "shap": 0.0997
-            },
-            {
-              "feature": "horse_recent5_win_conversion",
-              "label": "直近5走の勝ち切り力",
-              "shap": 0.0978
-            },
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.0873
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": -0.511
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.1607
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": -0.1278
-            }
-          ]
-        },
-        {
           "horse_no": 14,
           "bracket": 8,
           "horse_id": "2021103116",
@@ -3518,13 +3370,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 28.4,
-          "popularity": 9,
-          "win_prob": 0.03099,
-          "lgbm_win_prob": 0.02933,
+          "win_odds": 19.2,
+          "popularity": 8,
+          "win_prob": 0.0433,
+          "lgbm_win_prob": 0.04262,
           "ver21_win_prob": 0.03041,
-          "market_prob": 0.02786,
-          "overlay": 1.113,
+          "market_prob": 0.04139,
+          "overlay": 1.046,
           "ver21": {
             "ability": 21.2,
             "win_repro": 10.2,
@@ -3582,76 +3434,150 @@
           ]
         },
         {
-          "horse_no": 3,
-          "bracket": 3,
-          "horse_id": "2021106601",
-          "horse_name": "ヤマニンアルリフラ",
-          "jockey_name": "幸",
-          "age": 5,
+          "horse_no": 9,
+          "bracket": 6,
+          "horse_id": "2022106768",
+          "horse_name": "マイネルチケット",
+          "jockey_name": "Ｍデムーロ",
+          "age": 4,
           "sex": "牡",
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 24.5,
-          "popularity": 8,
-          "win_prob": 0.03086,
-          "lgbm_win_prob": 0.03172,
-          "ver21_win_prob": 0.01439,
-          "market_prob": 0.03229,
-          "overlay": 0.956,
+          "win_odds": 19.2,
+          "popularity": 7,
+          "win_prob": 0.04092,
+          "lgbm_win_prob": 0.0419,
+          "ver21_win_prob": 0.02016,
+          "market_prob": 0.04139,
+          "overlay": 0.989,
           "ver21": {
             "ability": 18.5,
-            "win_repro": 9.1,
-            "course_physics": 9.3,
-            "pace_scenario": 7.4,
-            "raw_score": 44.3,
+            "win_repro": 9.9,
+            "course_physics": 10.4,
+            "pace_scenario": 9.0,
+            "raw_score": 47.8,
             "chaos_deduction": 0.4,
-            "final_score": 43.9
+            "final_score": 47.5
           },
-          "win_conversion_index": 0.309,
-          "horse_win_rate": 0.132,
-          "horse_place_rate": 0.426,
-          "horse_recent5_win_rate": 0.04,
-          "jockey_win_rate": 0.084,
-          "jockey_win_conversion": 0.39,
-          "running_style": "追込",
-          "early_pos_pct": 0.758,
-          "closing_gain": 0.164,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.185,
+          "win_conversion_index": 0.333,
+          "horse_win_rate": 0.167,
+          "horse_place_rate": 0.5,
+          "horse_recent5_win_rate": 0.14,
+          "jockey_win_rate": 0.061,
+          "jockey_win_conversion": 0.333,
+          "running_style": "先行",
+          "early_pos_pct": 0.395,
+          "closing_gain": 0.23,
+          "pace_front_advantage": 0.097,
+          "pace_closer_advantage": 0.0,
           "finish_pos": null,
           "shap_positives": [
             {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.1832
-            },
-            {
-              "feature": "jockey_venue_win_rate",
-              "label": "騎手コース1着率",
-              "shap": 0.1271
-            },
-            {
               "feature": "horse_place_rate",
               "label": "通算複勝率（3着内率）",
-              "shap": 0.0947
+              "shap": 0.1034
+            },
+            {
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": 0.0882
+            },
+            {
+              "feature": "horse_second_third_rate",
+              "label": "2〜3着善戦率（勝ち切れなさ）",
+              "shap": 0.0582
             }
           ],
           "shap_negatives": [
             {
               "feature": "horse_best_past_rating_z",
               "label": "レース内最高レーティング相対値",
-              "shap": -0.2391
+              "shap": -0.1712
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.1638
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": -0.1351
+            }
+          ]
+        },
+        {
+          "horse_no": 6,
+          "bracket": 4,
+          "horse_id": "2021101436",
+          "horse_name": "エコロヴァルツ",
+          "jockey_name": "田口",
+          "age": 5,
+          "sex": "牡",
+          "burden_weight": 58.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 17.7,
+          "popularity": 6,
+          "win_prob": 0.03729,
+          "lgbm_win_prob": 0.04387,
+          "ver21_win_prob": 0.00526,
+          "market_prob": 0.04489,
+          "overlay": 0.831,
+          "ver21": {
+            "ability": 13.8,
+            "win_repro": 7.7,
+            "course_physics": 6.9,
+            "pace_scenario": 5.4,
+            "raw_score": 33.7,
+            "chaos_deduction": 0.4,
+            "final_score": 33.4
+          },
+          "win_conversion_index": 0.303,
+          "horse_win_rate": 0.125,
+          "horse_place_rate": 0.411,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.06,
+          "jockey_win_conversion": 0.324,
+          "running_style": "先行",
+          "early_pos_pct": 0.323,
+          "closing_gain": -0.261,
+          "pace_front_advantage": 0.165,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_place_rate",
+              "label": "通算複勝率（3着内率）",
+              "shap": 0.0997
+            },
+            {
+              "feature": "horse_recent5_win_conversion",
+              "label": "直近5走の勝ち切り力",
+              "shap": 0.0978
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.0873
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": -0.511
             },
             {
               "feature": "horse_win_rate_z",
               "label": "レース内1着率相対値",
-              "shap": -0.2263
+              "shap": -0.1607
             },
             {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": -0.1964
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": -0.1278
             }
           ]
         },
@@ -3666,13 +3592,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 30.4,
+          "win_odds": 24.2,
           "popularity": 10,
-          "win_prob": 0.02808,
-          "lgbm_win_prob": 0.02563,
+          "win_prob": 0.03414,
+          "lgbm_win_prob": 0.03191,
           "ver21_win_prob": 0.03823,
-          "market_prob": 0.02602,
-          "overlay": 1.079,
+          "market_prob": 0.03284,
+          "overlay": 1.04,
           "ver21": {
             "ability": 18.6,
             "win_repro": 14.4,
@@ -3730,80 +3656,6 @@
           ]
         },
         {
-          "horse_no": 11,
-          "bracket": 7,
-          "horse_id": "2023106431",
-          "horse_name": "トライアンフパス",
-          "jockey_name": "斎藤",
-          "age": 3,
-          "sex": "牝",
-          "burden_weight": 55.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 56.2,
-          "popularity": 12,
-          "win_prob": 0.01968,
-          "lgbm_win_prob": 0.01517,
-          "ver21_win_prob": 0.1224,
-          "market_prob": 0.01408,
-          "overlay": 1.398,
-          "ver21": {
-            "ability": 24.6,
-            "win_repro": 18.5,
-            "course_physics": 15.7,
-            "pace_scenario": 8.4,
-            "raw_score": 67.2,
-            "chaos_deduction": 0.8,
-            "final_score": 66.4
-          },
-          "win_conversion_index": 0.575,
-          "horse_win_rate": 0.271,
-          "horse_place_rate": 0.479,
-          "horse_recent5_win_rate": 0.34,
-          "jockey_win_rate": 0.084,
-          "jockey_win_conversion": 0.438,
-          "running_style": "差し",
-          "early_pos_pct": 0.659,
-          "closing_gain": 0.294,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.131,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.2479
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.2218
-            },
-            {
-              "feature": "horse_recent5_win_rate_z",
-              "label": "レース内近走勝率相対値",
-              "shap": 0.1458
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.2428
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.1897
-            },
-            {
-              "feature": "horse_last_pop_overperf",
-              "label": "前走人気比パフォーマンス",
-              "shap": -0.1896
-            }
-          ]
-        },
-        {
           "horse_no": 4,
           "bracket": 3,
           "horse_id": "2019105859",
@@ -3814,13 +3666,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 41.9,
-          "popularity": 11,
-          "win_prob": 0.01908,
-          "lgbm_win_prob": 0.01929,
+          "win_odds": 21.8,
+          "popularity": 9,
+          "win_prob": 0.03329,
+          "lgbm_win_prob": 0.03589,
           "ver21_win_prob": 0.01031,
-          "market_prob": 0.01888,
-          "overlay": 1.01,
+          "market_prob": 0.03645,
+          "overlay": 0.913,
           "ver21": {
             "ability": 16.5,
             "win_repro": 7.5,
@@ -3878,6 +3730,154 @@
           ]
         },
         {
+          "horse_no": 3,
+          "bracket": 3,
+          "horse_id": "2021106601",
+          "horse_name": "ヤマニンアルリフラ",
+          "jockey_name": "幸",
+          "age": 5,
+          "sex": "牡",
+          "burden_weight": 58.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 34.7,
+          "popularity": 11,
+          "win_prob": 0.023,
+          "lgbm_win_prob": 0.02293,
+          "ver21_win_prob": 0.01439,
+          "market_prob": 0.0229,
+          "overlay": 1.004,
+          "ver21": {
+            "ability": 18.5,
+            "win_repro": 9.1,
+            "course_physics": 9.3,
+            "pace_scenario": 7.4,
+            "raw_score": 44.3,
+            "chaos_deduction": 0.4,
+            "final_score": 43.9
+          },
+          "win_conversion_index": 0.309,
+          "horse_win_rate": 0.132,
+          "horse_place_rate": 0.426,
+          "horse_recent5_win_rate": 0.04,
+          "jockey_win_rate": 0.084,
+          "jockey_win_conversion": 0.39,
+          "running_style": "追込",
+          "early_pos_pct": 0.758,
+          "closing_gain": 0.164,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.185,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.1832
+            },
+            {
+              "feature": "jockey_venue_win_rate",
+              "label": "騎手コース1着率",
+              "shap": 0.1271
+            },
+            {
+              "feature": "horse_place_rate",
+              "label": "通算複勝率（3着内率）",
+              "shap": 0.0947
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.2391
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.2263
+            },
+            {
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": -0.1964
+            }
+          ]
+        },
+        {
+          "horse_no": 11,
+          "bracket": 7,
+          "horse_id": "2023106431",
+          "horse_name": "トライアンフパス",
+          "jockey_name": "斎藤",
+          "age": 3,
+          "sex": "牝",
+          "burden_weight": 55.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 49.2,
+          "popularity": 12,
+          "win_prob": 0.02207,
+          "lgbm_win_prob": 0.01727,
+          "ver21_win_prob": 0.1224,
+          "market_prob": 0.01615,
+          "overlay": 1.366,
+          "ver21": {
+            "ability": 24.6,
+            "win_repro": 18.5,
+            "course_physics": 15.7,
+            "pace_scenario": 8.4,
+            "raw_score": 67.2,
+            "chaos_deduction": 0.8,
+            "final_score": 66.4
+          },
+          "win_conversion_index": 0.575,
+          "horse_win_rate": 0.271,
+          "horse_place_rate": 0.479,
+          "horse_recent5_win_rate": 0.34,
+          "jockey_win_rate": 0.084,
+          "jockey_win_conversion": 0.438,
+          "running_style": "差し",
+          "early_pos_pct": 0.659,
+          "closing_gain": 0.294,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.131,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.2479
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.2218
+            },
+            {
+              "feature": "horse_recent5_win_rate_z",
+              "label": "レース内近走勝率相対値",
+              "shap": 0.1458
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.2428
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.1897
+            },
+            {
+              "feature": "horse_last_pop_overperf",
+              "label": "前走人気比パフォーマンス",
+              "shap": -0.1896
+            }
+          ]
+        },
+        {
           "horse_no": 10,
           "bracket": 6,
           "horse_id": "2022103051",
@@ -3888,13 +3888,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 57.4,
+          "win_odds": 62.3,
           "popularity": 13,
-          "win_prob": 0.01445,
-          "lgbm_win_prob": 0.01378,
+          "win_prob": 0.0135,
+          "lgbm_win_prob": 0.01281,
           "ver21_win_prob": 0.01326,
-          "market_prob": 0.01378,
-          "overlay": 1.048,
+          "market_prob": 0.01275,
+          "overlay": 1.059,
           "ver21": {
             "ability": 16.1,
             "win_repro": 10.2,
@@ -3962,13 +3962,13 @@
           "burden_weight": 58.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 165.0,
+          "win_odds": 128.2,
           "popularity": 14,
-          "win_prob": 0.00567,
-          "lgbm_win_prob": 0.005,
+          "win_prob": 0.00704,
+          "lgbm_win_prob": 0.00638,
           "ver21_win_prob": 0.0105,
-          "market_prob": 0.00479,
-          "overlay": 1.183,
+          "market_prob": 0.0062,
+          "overlay": 1.136,
           "ver21": {
             "ability": 15.4,
             "win_repro": 11.1,
@@ -4035,7 +4035,7 @@
       "race_name": "ホープフルS",
       "post_time": "15:45",
       "odds_status": "middle",
-      "odds_official_datetime": "2026-12-25 19:42:08",
+      "odds_official_datetime": "2026-12-26 02:42:39",
       "grade": "G1",
       "surface": "芝",
       "distance": 2000,
@@ -4058,11 +4058,11 @@
       "chaos": {
         "rank": "chaotic",
         "label_jp": "波乱",
-        "shannon_entropy": 2.8774,
-        "normalized_entropy": 0.7039,
-        "effective_contenders": 7.35,
-        "top1_prob": 0.3205,
-        "top2_prob_sum": 0.5944,
+        "shannon_entropy": 3.1183,
+        "normalized_entropy": 0.7629,
+        "effective_contenders": 8.68,
+        "top1_prob": 0.2443,
+        "top2_prob_sum": 0.4857,
         "recommended_min_picks": 3,
         "recommended_max_picks": 5
       },
@@ -4078,13 +4078,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 2.2,
+          "win_odds": 2.9,
           "popularity": 1,
-          "win_prob": 0.32053,
-          "lgbm_win_prob": 0.35288,
+          "win_prob": 0.24428,
+          "lgbm_win_prob": 0.26549,
           "ver21_win_prob": 0.07345,
-          "market_prob": 0.3622,
-          "overlay": 0.885,
+          "market_prob": 0.27155,
+          "overlay": 0.9,
           "ver21": {
             "ability": 26.9,
             "win_repro": 13.9,
@@ -4152,13 +4152,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 2.7,
+          "win_odds": 3.0,
           "popularity": 2,
-          "win_prob": 0.27392,
-          "lgbm_win_prob": 0.27536,
+          "win_prob": 0.24138,
+          "lgbm_win_prob": 0.24343,
           "ver21_win_prob": 0.1423,
-          "market_prob": 0.29512,
-          "overlay": 0.928,
+          "market_prob": 0.2625,
+          "overlay": 0.92,
           "ver21": {
             "ability": 29.8,
             "win_repro": 20.5,
@@ -4226,13 +4226,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 9.8,
+          "win_odds": 6.0,
           "popularity": 3,
-          "win_prob": 0.09206,
-          "lgbm_win_prob": 0.0875,
+          "win_prob": 0.1346,
+          "lgbm_win_prob": 0.13578,
           "ver21_win_prob": 0.07917,
-          "market_prob": 0.08131,
-          "overlay": 1.132,
+          "market_prob": 0.13125,
+          "overlay": 1.026,
           "ver21": {
             "ability": 24.0,
             "win_repro": 18.6,
@@ -4300,13 +4300,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 10.0,
+          "win_odds": 7.7,
           "popularity": 4,
-          "win_prob": 0.0737,
-          "lgbm_win_prob": 0.08119,
+          "win_prob": 0.08869,
+          "lgbm_win_prob": 0.10148,
           "ver21_win_prob": 0.01678,
-          "market_prob": 0.07968,
-          "overlay": 0.925,
+          "market_prob": 0.10227,
+          "overlay": 0.867,
           "ver21": {
             "ability": 18.4,
             "win_repro": 11.0,
@@ -4364,80 +4364,6 @@
           ]
         },
         {
-          "horse_no": 3,
-          "bracket": 2,
-          "horse_id": "2024106399",
-          "horse_name": "デアグランツ",
-          "jockey_name": "浜中",
-          "age": 2,
-          "sex": "牡",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 15.7,
-          "popularity": 5,
-          "win_prob": 0.06333,
-          "lgbm_win_prob": 0.05422,
-          "ver21_win_prob": 0.13947,
-          "market_prob": 0.05075,
-          "overlay": 1.248,
-          "ver21": {
-            "ability": 28.3,
-            "win_repro": 22.1,
-            "course_physics": 16.2,
-            "pace_scenario": 8.7,
-            "raw_score": 75.3,
-            "chaos_deduction": 3.5,
-            "final_score": 71.8
-          },
-          "win_conversion_index": 0.777,
-          "horse_win_rate": 0.312,
-          "horse_place_rate": 0.438,
-          "horse_recent5_win_rate": 0.343,
-          "jockey_win_rate": 0.123,
-          "jockey_win_conversion": 0.442,
-          "running_style": "追込",
-          "early_pos_pct": 0.829,
-          "closing_gain": 0.829,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.208,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.4763
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.2911
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.2613
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_win_streak",
-              "label": "連勝勢い",
-              "shap": -0.1465
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.1439
-            },
-            {
-              "feature": "jockey_win_conversion",
-              "label": "騎手1着勝負度",
-              "shap": -0.1342
-            }
-          ]
-        },
-        {
           "horse_no": 11,
           "bracket": 6,
           "horse_id": "2024106264",
@@ -4448,13 +4374,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 27.8,
-          "popularity": 6,
-          "win_prob": 0.0397,
-          "lgbm_win_prob": 0.03247,
+          "win_odds": 14.6,
+          "popularity": 5,
+          "win_prob": 0.06613,
+          "lgbm_win_prob": 0.05823,
           "ver21_win_prob": 0.13217,
-          "market_prob": 0.02866,
-          "overlay": 1.385,
+          "market_prob": 0.05394,
+          "overlay": 1.226,
           "ver21": {
             "ability": 28.3,
             "win_repro": 22.2,
@@ -4512,6 +4438,80 @@
           ]
         },
         {
+          "horse_no": 3,
+          "bracket": 2,
+          "horse_id": "2024106399",
+          "horse_name": "デアグランツ",
+          "jockey_name": "浜中",
+          "age": 2,
+          "sex": "牡",
+          "burden_weight": 56.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 15.9,
+          "popularity": 6,
+          "win_prob": 0.06038,
+          "lgbm_win_prob": 0.05232,
+          "ver21_win_prob": 0.13947,
+          "market_prob": 0.04953,
+          "overlay": 1.219,
+          "ver21": {
+            "ability": 28.3,
+            "win_repro": 22.1,
+            "course_physics": 16.2,
+            "pace_scenario": 8.7,
+            "raw_score": 75.3,
+            "chaos_deduction": 3.5,
+            "final_score": 71.8
+          },
+          "win_conversion_index": 0.777,
+          "horse_win_rate": 0.312,
+          "horse_place_rate": 0.438,
+          "horse_recent5_win_rate": 0.343,
+          "jockey_win_rate": 0.123,
+          "jockey_win_conversion": 0.442,
+          "running_style": "追込",
+          "early_pos_pct": 0.829,
+          "closing_gain": 0.829,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.208,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.4763
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.2911
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.2613
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_win_streak",
+              "label": "連勝勢い",
+              "shap": -0.1465
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.1439
+            },
+            {
+              "feature": "jockey_win_conversion",
+              "label": "騎手1着勝負度",
+              "shap": -0.1342
+            }
+          ]
+        },
+        {
           "horse_no": 14,
           "bracket": 7,
           "horse_id": "2024104321",
@@ -4522,13 +4522,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 34.0,
-          "popularity": 8,
-          "win_prob": 0.0326,
-          "lgbm_win_prob": 0.02749,
+          "win_odds": 25.4,
+          "popularity": 7,
+          "win_prob": 0.04025,
+          "lgbm_win_prob": 0.03536,
           "ver21_win_prob": 0.0822,
-          "market_prob": 0.02344,
-          "overlay": 1.391,
+          "market_prob": 0.031,
+          "overlay": 1.298,
           "ver21": {
             "ability": 23.7,
             "win_repro": 20.2,
@@ -4586,154 +4586,6 @@
           ]
         },
         {
-          "horse_no": 6,
-          "bracket": 3,
-          "horse_id": "2024105106",
-          "horse_name": "サトノセブンス",
-          "jockey_name": "坂井",
-          "age": 2,
-          "sex": "牡",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 33.0,
-          "popularity": 7,
-          "win_prob": 0.02951,
-          "lgbm_win_prob": 0.02693,
-          "ver21_win_prob": 0.03658,
-          "market_prob": 0.02415,
-          "overlay": 1.222,
-          "ver21": {
-            "ability": 22.2,
-            "win_repro": 14.7,
-            "course_physics": 12.9,
-            "pace_scenario": 9.6,
-            "raw_score": 59.5,
-            "chaos_deduction": 1.8,
-            "final_score": 57.7
-          },
-          "win_conversion_index": 0.443,
-          "horse_win_rate": 0.188,
-          "horse_place_rate": 0.438,
-          "horse_recent5_win_rate": 0.2,
-          "jockey_win_rate": 0.119,
-          "jockey_win_conversion": 0.403,
-          "running_style": "先行",
-          "early_pos_pct": 0.431,
-          "closing_gain": 0.331,
-          "pace_front_advantage": 0.077,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.3022
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.2247
-            },
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.1724
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.2208
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.1555
-            },
-            {
-              "feature": "field_size",
-              "label": "出走頭数",
-              "shap": -0.1064
-            }
-          ]
-        },
-        {
-          "horse_no": 13,
-          "bracket": 7,
-          "horse_id": "2024105444",
-          "horse_name": "アゴルディーノ",
-          "jockey_name": "横山和",
-          "age": 2,
-          "sex": "牡",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 64.9,
-          "popularity": 9,
-          "win_prob": 0.01771,
-          "lgbm_win_prob": 0.01383,
-          "ver21_win_prob": 0.08962,
-          "market_prob": 0.01228,
-          "overlay": 1.443,
-          "ver21": {
-            "ability": 27.9,
-            "win_repro": 18.1,
-            "course_physics": 12.4,
-            "pace_scenario": 10.5,
-            "raw_score": 68.9,
-            "chaos_deduction": 1.8,
-            "final_score": 67.1
-          },
-          "win_conversion_index": 0.555,
-          "horse_win_rate": 0.318,
-          "horse_place_rate": 0.591,
-          "horse_recent5_win_rate": 0.34,
-          "jockey_win_rate": 0.11,
-          "jockey_win_conversion": 0.373,
-          "running_style": "追込",
-          "early_pos_pct": 0.8,
-          "closing_gain": 0.8,
-          "pace_front_advantage": 0.0,
-          "pace_closer_advantage": 0.265,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": 0.3249
-            },
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.2053
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.194
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": -0.257
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.2395
-            },
-            {
-              "feature": "horse_win_streak",
-              "label": "連勝勢い",
-              "shap": -0.1543
-            }
-          ]
-        },
-        {
           "horse_no": 10,
           "bracket": 5,
           "horse_id": "2024105780",
@@ -4744,13 +4596,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 85.8,
-          "popularity": 11,
-          "win_prob": 0.01411,
-          "lgbm_win_prob": 0.0107,
+          "win_odds": 37.4,
+          "popularity": 8,
+          "win_prob": 0.02753,
+          "lgbm_win_prob": 0.02288,
           "ver21_win_prob": 0.09273,
-          "market_prob": 0.00929,
-          "overlay": 1.519,
+          "market_prob": 0.02106,
+          "overlay": 1.308,
           "ver21": {
             "ability": 27.5,
             "win_repro": 15.5,
@@ -4808,6 +4660,154 @@
           ]
         },
         {
+          "horse_no": 13,
+          "bracket": 7,
+          "horse_id": "2024105444",
+          "horse_name": "アゴルディーノ",
+          "jockey_name": "横山和",
+          "age": 2,
+          "sex": "牡",
+          "burden_weight": 56.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 38.5,
+          "popularity": 9,
+          "win_prob": 0.0266,
+          "lgbm_win_prob": 0.02211,
+          "ver21_win_prob": 0.08962,
+          "market_prob": 0.02045,
+          "overlay": 1.301,
+          "ver21": {
+            "ability": 27.9,
+            "win_repro": 18.1,
+            "course_physics": 12.4,
+            "pace_scenario": 10.5,
+            "raw_score": 68.9,
+            "chaos_deduction": 1.8,
+            "final_score": 67.1
+          },
+          "win_conversion_index": 0.555,
+          "horse_win_rate": 0.318,
+          "horse_place_rate": 0.591,
+          "horse_recent5_win_rate": 0.34,
+          "jockey_win_rate": 0.11,
+          "jockey_win_conversion": 0.373,
+          "running_style": "追込",
+          "early_pos_pct": 0.8,
+          "closing_gain": 0.8,
+          "pace_front_advantage": 0.0,
+          "pace_closer_advantage": 0.265,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": 0.3249
+            },
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.2053
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.194
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": -0.257
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.2395
+            },
+            {
+              "feature": "horse_win_streak",
+              "label": "連勝勢い",
+              "shap": -0.1543
+            }
+          ]
+        },
+        {
+          "horse_no": 6,
+          "bracket": 3,
+          "horse_id": "2024105106",
+          "horse_name": "サトノセブンス",
+          "jockey_name": "坂井",
+          "age": 2,
+          "sex": "牡",
+          "burden_weight": 56.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 40.6,
+          "popularity": 10,
+          "win_prob": 0.02385,
+          "lgbm_win_prob": 0.02163,
+          "ver21_win_prob": 0.03658,
+          "market_prob": 0.0194,
+          "overlay": 1.229,
+          "ver21": {
+            "ability": 22.2,
+            "win_repro": 14.7,
+            "course_physics": 12.9,
+            "pace_scenario": 9.6,
+            "raw_score": 59.5,
+            "chaos_deduction": 1.8,
+            "final_score": 57.7
+          },
+          "win_conversion_index": 0.443,
+          "horse_win_rate": 0.188,
+          "horse_place_rate": 0.438,
+          "horse_recent5_win_rate": 0.2,
+          "jockey_win_rate": 0.119,
+          "jockey_win_conversion": 0.403,
+          "running_style": "先行",
+          "early_pos_pct": 0.431,
+          "closing_gain": 0.331,
+          "pace_front_advantage": 0.077,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.3022
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.2247
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.1724
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.2208
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.1555
+            },
+            {
+              "feature": "field_size",
+              "label": "出走頭数",
+              "shap": -0.1064
+            }
+          ]
+        },
+        {
           "horse_no": 12,
           "bracket": 6,
           "horse_id": "2024107009",
@@ -4818,13 +4818,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 66.7,
-          "popularity": 10,
-          "win_prob": 0.01405,
-          "lgbm_win_prob": 0.01345,
+          "win_odds": 57.4,
+          "popularity": 11,
+          "win_prob": 0.01538,
+          "lgbm_win_prob": 0.01514,
           "ver21_win_prob": 0.01128,
-          "market_prob": 0.01195,
-          "overlay": 1.176,
+          "market_prob": 0.01372,
+          "overlay": 1.121,
           "ver21": {
             "ability": 16.5,
             "win_repro": 11.2,
@@ -4882,6 +4882,80 @@
           ]
         },
         {
+          "horse_no": 9,
+          "bracket": 5,
+          "horse_id": "2024103472",
+          "horse_name": "オンザボー",
+          "jockey_name": "プーシャン",
+          "age": 2,
+          "sex": "牡",
+          "burden_weight": 56.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 157.3,
+          "popularity": 12,
+          "win_prob": 0.00687,
+          "lgbm_win_prob": 0.00574,
+          "ver21_win_prob": 0.022,
+          "market_prob": 0.00501,
+          "overlay": 1.372,
+          "ver21": {
+            "ability": 21.6,
+            "win_repro": 12.0,
+            "course_physics": 11.2,
+            "pace_scenario": 9.3,
+            "raw_score": 54.1,
+            "chaos_deduction": 1.8,
+            "final_score": 52.4
+          },
+          "win_conversion_index": 0.333,
+          "horse_win_rate": 0.167,
+          "horse_place_rate": 0.5,
+          "horse_recent5_win_rate": 0.175,
+          "jockey_win_rate": 0.038,
+          "jockey_win_conversion": 0.333,
+          "running_style": "先行",
+          "early_pos_pct": 0.36,
+          "closing_gain": 0.249,
+          "pace_front_advantage": 0.157,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.2674
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.1775
+            },
+            {
+              "feature": "horse_best_past_rating_z",
+              "label": "レース内最高レーティング相対値",
+              "shap": 0.1727
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "jockey_win_rate_z",
+              "label": "レース内騎手勝率相対値",
+              "shap": -0.2559
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.2113
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.1973
+            }
+          ]
+        },
+        {
           "horse_no": 7,
           "bracket": 4,
           "horse_id": "2024101333",
@@ -4892,13 +4966,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 160.4,
-          "popularity": 12,
-          "win_prob": 0.00569,
-          "lgbm_win_prob": 0.00535,
+          "win_odds": 160.7,
+          "popularity": 13,
+          "win_prob": 0.00548,
+          "lgbm_win_prob": 0.00521,
           "ver21_win_prob": 0.00542,
-          "market_prob": 0.00497,
-          "overlay": 1.146,
+          "market_prob": 0.0049,
+          "overlay": 1.118,
           "ver21": {
             "ability": 15.4,
             "win_repro": 7.2,
@@ -4966,13 +5040,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 208.6,
+          "win_odds": 207.9,
           "popularity": 14,
-          "win_prob": 0.00557,
-          "lgbm_win_prob": 0.00436,
+          "win_prob": 0.00539,
+          "lgbm_win_prob": 0.00427,
           "ver21_win_prob": 0.0279,
-          "market_prob": 0.00382,
-          "overlay": 1.459,
+          "market_prob": 0.00379,
+          "overlay": 1.422,
           "ver21": {
             "ability": 18.2,
             "win_repro": 15.9,
@@ -5030,6 +5104,80 @@
           ]
         },
         {
+          "horse_no": 16,
+          "bracket": 8,
+          "horse_id": "2024106894",
+          "horse_name": "アラータス",
+          "jockey_name": "丸田",
+          "age": 2,
+          "sex": "牡",
+          "burden_weight": 56.0,
+          "horse_weight": 475,
+          "horse_weight_diff": 0,
+          "win_odds": 216.2,
+          "popularity": 15,
+          "win_prob": 0.00535,
+          "lgbm_win_prob": 0.00424,
+          "ver21_win_prob": 0.02742,
+          "market_prob": 0.00364,
+          "overlay": 1.469,
+          "ver21": {
+            "ability": 21.4,
+            "win_repro": 13.1,
+            "course_physics": 12.3,
+            "pace_scenario": 9.5,
+            "raw_score": 56.5,
+            "chaos_deduction": 1.8,
+            "final_score": 54.7
+          },
+          "win_conversion_index": 0.443,
+          "horse_win_rate": 0.167,
+          "horse_place_rate": 0.389,
+          "horse_recent5_win_rate": 0.175,
+          "jockey_win_rate": 0.03,
+          "jockey_win_conversion": 0.286,
+          "running_style": "先行",
+          "early_pos_pct": 0.417,
+          "closing_gain": 0.12,
+          "pace_front_advantage": 0.093,
+          "pace_closer_advantage": 0.0,
+          "finish_pos": null,
+          "shap_positives": [
+            {
+              "feature": "horse_last_finish_pct",
+              "label": "前走着順パーセンタイル",
+              "shap": 0.2682
+            },
+            {
+              "feature": "horse_career_starts",
+              "label": "通算出走数（経験値）",
+              "shap": 0.2006
+            },
+            {
+              "feature": "horse_prior_last3f_rank_pct",
+              "label": "上がり3F切れ味",
+              "shap": 0.1636
+            }
+          ],
+          "shap_negatives": [
+            {
+              "feature": "jockey_win_rate_z",
+              "label": "レース内騎手勝率相対値",
+              "shap": -0.239
+            },
+            {
+              "feature": "horse_win_rate_z",
+              "label": "レース内1着率相対値",
+              "shap": -0.2047
+            },
+            {
+              "feature": "prize_1st_man",
+              "label": "1着賞金（万円）",
+              "shap": -0.1866
+            }
+          ]
+        },
+        {
           "horse_no": 8,
           "bracket": 4,
           "horse_id": "2024103455",
@@ -5040,13 +5188,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 207.6,
-          "popularity": 13,
-          "win_prob": 0.00504,
-          "lgbm_win_prob": 0.00439,
+          "win_odds": 216.9,
+          "popularity": 16,
+          "win_prob": 0.00468,
+          "lgbm_win_prob": 0.00411,
           "ver21_win_prob": 0.00963,
-          "market_prob": 0.00384,
-          "overlay": 1.314,
+          "market_prob": 0.00363,
+          "overlay": 1.29,
           "ver21": {
             "ability": 13.7,
             "win_repro": 16.0,
@@ -5114,13 +5262,13 @@
           "burden_weight": 56.0,
           "horse_weight": 475,
           "horse_weight_diff": 0,
-          "win_odds": 226.2,
-          "popularity": 15,
-          "win_prob": 0.00456,
-          "lgbm_win_prob": 0.00383,
+          "win_odds": 334.1,
+          "popularity": 17,
+          "win_prob": 0.00316,
+          "lgbm_win_prob": 0.00259,
           "ver21_win_prob": 0.01187,
-          "market_prob": 0.00352,
-          "overlay": 1.295,
+          "market_prob": 0.00236,
+          "overlay": 1.339,
           "ver21": {
             "ability": 15.2,
             "win_repro": 15.5,
@@ -5176,154 +5324,6 @@
               "shap": -0.1822
             }
           ]
-        },
-        {
-          "horse_no": 9,
-          "bracket": 5,
-          "horse_id": "2024103472",
-          "horse_name": "オンザボー",
-          "jockey_name": "プーシャン",
-          "age": 2,
-          "sex": "牡",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 280.9,
-          "popularity": 16,
-          "win_prob": 0.00436,
-          "lgbm_win_prob": 0.0034,
-          "ver21_win_prob": 0.022,
-          "market_prob": 0.00284,
-          "overlay": 1.536,
-          "ver21": {
-            "ability": 21.6,
-            "win_repro": 12.0,
-            "course_physics": 11.2,
-            "pace_scenario": 9.3,
-            "raw_score": 54.1,
-            "chaos_deduction": 1.8,
-            "final_score": 52.4
-          },
-          "win_conversion_index": 0.333,
-          "horse_win_rate": 0.167,
-          "horse_place_rate": 0.5,
-          "horse_recent5_win_rate": 0.175,
-          "jockey_win_rate": 0.038,
-          "jockey_win_conversion": 0.333,
-          "running_style": "先行",
-          "early_pos_pct": 0.36,
-          "closing_gain": 0.249,
-          "pace_front_advantage": 0.157,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.2674
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.1775
-            },
-            {
-              "feature": "horse_best_past_rating_z",
-              "label": "レース内最高レーティング相対値",
-              "shap": 0.1727
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "jockey_win_rate_z",
-              "label": "レース内騎手勝率相対値",
-              "shap": -0.2559
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.2113
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.1973
-            }
-          ]
-        },
-        {
-          "horse_no": 16,
-          "bracket": 8,
-          "horse_id": "2024106894",
-          "horse_name": "アラータス",
-          "jockey_name": "丸田",
-          "age": 2,
-          "sex": "牡",
-          "burden_weight": 56.0,
-          "horse_weight": 475,
-          "horse_weight_diff": 0,
-          "win_odds": 364.3,
-          "popularity": 17,
-          "win_prob": 0.00356,
-          "lgbm_win_prob": 0.00265,
-          "ver21_win_prob": 0.02742,
-          "market_prob": 0.00219,
-          "overlay": 1.629,
-          "ver21": {
-            "ability": 21.4,
-            "win_repro": 13.1,
-            "course_physics": 12.3,
-            "pace_scenario": 9.5,
-            "raw_score": 56.5,
-            "chaos_deduction": 1.8,
-            "final_score": 54.7
-          },
-          "win_conversion_index": 0.443,
-          "horse_win_rate": 0.167,
-          "horse_place_rate": 0.389,
-          "horse_recent5_win_rate": 0.175,
-          "jockey_win_rate": 0.03,
-          "jockey_win_conversion": 0.286,
-          "running_style": "先行",
-          "early_pos_pct": 0.417,
-          "closing_gain": 0.12,
-          "pace_front_advantage": 0.093,
-          "pace_closer_advantage": 0.0,
-          "finish_pos": null,
-          "shap_positives": [
-            {
-              "feature": "horse_last_finish_pct",
-              "label": "前走着順パーセンタイル",
-              "shap": 0.2682
-            },
-            {
-              "feature": "horse_career_starts",
-              "label": "通算出走数（経験値）",
-              "shap": 0.2006
-            },
-            {
-              "feature": "horse_prior_last3f_rank_pct",
-              "label": "上がり3F切れ味",
-              "shap": 0.1636
-            }
-          ],
-          "shap_negatives": [
-            {
-              "feature": "jockey_win_rate_z",
-              "label": "レース内騎手勝率相対値",
-              "shap": -0.239
-            },
-            {
-              "feature": "horse_win_rate_z",
-              "label": "レース内1着率相対値",
-              "shap": -0.2047
-            },
-            {
-              "feature": "prize_1st_man",
-              "label": "1着賞金（万円）",
-              "shap": -0.1866
-            }
-          ]
         }
       ],
       "scratched_runners": []
@@ -5345,41 +5345,41 @@
       "shape_str": "2×4×1×2×2",
       "num_tickets": 32,
       "cost_yen": 3200,
-      "hit_prob": 0.044838,
-      "expected_return_yen": 2174.0,
-      "ev_ratio": 0.6794,
-      "min_est_payout_yen": 16400.0,
-      "median_est_payout_yen": 55185.0,
-      "max_est_payout_yen": 185640.0,
-      "avg_overlay_prod": 0.9706,
+      "hit_prob": 0.030079,
+      "expected_return_yen": 2234.6,
+      "ev_ratio": 0.6983,
+      "min_est_payout_yen": 39410.0,
+      "median_est_payout_yen": 72735.0,
+      "max_est_payout_yen": 132800.0,
+      "avg_overlay_prod": 0.9977,
       "legs": [
         {
           "leg_no": 1,
           "chaos_rank": "chaotic",
           "chaos_label_jp": "波乱",
-          "normalized_entropy": 0.8402,
+          "normalized_entropy": 0.8731,
           "pick_count": 2,
           "horse_nos": [
-            8,
-            9
+            9,
+            8
           ],
           "picks": [
             {
-              "horse_no": 8,
-              "horse_name": "ガラベイヤ",
-              "win_prob": 0.2892,
-              "market_prob": 0.33,
-              "win_odds": 2.4,
-              "overlay": 0.877,
+              "horse_no": 9,
+              "horse_name": "マキシマムドライブ",
+              "win_prob": 0.1868,
+              "market_prob": 0.1938,
+              "win_odds": 4.1,
+              "overlay": 0.964,
               "locked": false
             },
             {
-              "horse_no": 9,
-              "horse_name": "マキシマムドライブ",
-              "win_prob": 0.1287,
-              "market_prob": 0.1218,
-              "win_odds": 6.5,
-              "overlay": 1.056,
+              "horse_no": 8,
+              "horse_name": "ガラベイヤ",
+              "win_prob": 0.1764,
+              "market_prob": 0.1892,
+              "win_odds": 4.2,
+              "overlay": 0.932,
               "locked": false
             }
           ]
@@ -5388,49 +5388,49 @@
           "leg_no": 2,
           "chaos_rank": "chaotic",
           "chaos_label_jp": "波乱",
-          "normalized_entropy": 0.8571,
+          "normalized_entropy": 0.8884,
           "pick_count": 4,
           "horse_nos": [
             11,
             9,
             6,
-            8
+            5
           ],
           "picks": [
             {
               "horse_no": 11,
               "horse_name": "レッドイステル",
-              "win_prob": 0.228,
-              "market_prob": 0.2094,
-              "win_odds": 3.8,
-              "overlay": 1.089,
+              "win_prob": 0.1736,
+              "market_prob": 0.1501,
+              "win_odds": 5.3,
+              "overlay": 1.156,
               "locked": false
             },
             {
               "horse_no": 9,
               "horse_name": "ジャイアンバローズ",
-              "win_prob": 0.1925,
-              "market_prob": 0.1658,
-              "win_odds": 4.8,
-              "overlay": 1.161,
+              "win_prob": 0.1522,
+              "market_prob": 0.1243,
+              "win_odds": 6.4,
+              "overlay": 1.225,
               "locked": false
             },
             {
               "horse_no": 6,
               "horse_name": "タガノアバンドーネ",
-              "win_prob": 0.1558,
-              "market_prob": 0.1809,
-              "win_odds": 4.4,
+              "win_prob": 0.1671,
+              "market_prob": 0.1941,
+              "win_odds": 4.1,
               "overlay": 0.861,
               "locked": false
             },
             {
-              "horse_no": 8,
-              "horse_name": "サンライズケヴィン",
-              "win_prob": 0.1139,
-              "market_prob": 0.1372,
-              "win_odds": 5.8,
-              "overlay": 0.83,
+              "horse_no": 5,
+              "horse_name": "ルクスフレンジー",
+              "win_prob": 0.1326,
+              "market_prob": 0.1304,
+              "win_odds": 6.1,
+              "overlay": 1.017,
               "locked": false
             }
           ]
@@ -5439,7 +5439,7 @@
           "leg_no": 3,
           "chaos_rank": "solid",
           "chaos_label_jp": "鉄板",
-          "normalized_entropy": 0.6535,
+          "normalized_entropy": 0.6467,
           "pick_count": 1,
           "horse_nos": [
             2
@@ -5448,10 +5448,10 @@
             {
               "horse_no": 2,
               "horse_name": "エコロデュエル",
-              "win_prob": 0.5424,
-              "market_prob": 0.5602,
-              "win_odds": 1.4,
-              "overlay": 0.968,
+              "win_prob": 0.5673,
+              "market_prob": 0.5908,
+              "win_odds": 1.3,
+              "overlay": 0.96,
               "locked": false
             }
           ]
@@ -5460,7 +5460,7 @@
           "leg_no": 4,
           "chaos_rank": "standard",
           "chaos_label_jp": "標準",
-          "normalized_entropy": 0.8121,
+          "normalized_entropy": 0.8244,
           "pick_count": 2,
           "horse_nos": [
             5,
@@ -5470,19 +5470,19 @@
             {
               "horse_no": 5,
               "horse_name": "ダイヤモンドノット",
-              "win_prob": 0.3165,
-              "market_prob": 0.3043,
-              "win_odds": 2.6,
-              "overlay": 1.04,
+              "win_prob": 0.3071,
+              "market_prob": 0.2943,
+              "win_odds": 2.7,
+              "overlay": 1.043,
               "locked": false
             },
             {
               "horse_no": 1,
               "horse_name": "カヴァレリッツォ",
-              "win_prob": 0.1655,
-              "market_prob": 0.1364,
-              "win_odds": 5.8,
-              "overlay": 1.213,
+              "win_prob": 0.1734,
+              "market_prob": 0.1445,
+              "win_odds": 5.5,
+              "overlay": 1.2,
               "locked": false
             }
           ]
@@ -5491,7 +5491,7 @@
           "leg_no": 5,
           "chaos_rank": "standard",
           "chaos_label_jp": "標準",
-          "normalized_entropy": 0.7039,
+          "normalized_entropy": 0.7629,
           "pick_count": 2,
           "horse_nos": [
             4,
@@ -5501,19 +5501,19 @@
             {
               "horse_no": 4,
               "horse_name": "ショウナンガレオン",
-              "win_prob": 0.3205,
-              "market_prob": 0.3622,
-              "win_odds": 2.2,
-              "overlay": 0.885,
+              "win_prob": 0.2443,
+              "market_prob": 0.2716,
+              "win_odds": 2.9,
+              "overlay": 0.9,
               "locked": false
             },
             {
               "horse_no": 2,
               "horse_name": "オンユアマークス",
-              "win_prob": 0.2739,
-              "market_prob": 0.2951,
-              "win_odds": 2.7,
-              "overlay": 0.928,
+              "win_prob": 0.2414,
+              "market_prob": 0.2625,
+              "win_odds": 3.0,
+              "overlay": 0.92,
               "locked": false
             }
           ]
@@ -5526,50 +5526,70 @@
       "description": "鉄板レースの1頭一点突破を積極活用し、指定予算内の5/5的中確率を最大化。",
       "budget_yen": 3200,
       "shape": [
-        2,
+        4,
         4,
         1,
-        2,
+        1,
         2
       ],
-      "shape_str": "2×4×1×2×2",
+      "shape_str": "4×4×1×1×2",
       "num_tickets": 32,
       "cost_yen": 3200,
-      "hit_prob": 0.044838,
-      "expected_return_yen": 2174.0,
-      "ev_ratio": 0.6794,
-      "min_est_payout_yen": 16400.0,
-      "median_est_payout_yen": 55185.0,
-      "max_est_payout_yen": 185640.0,
-      "avg_overlay_prod": 0.9706,
+      "hit_prob": 0.030098,
+      "expected_return_yen": 2188.6,
+      "ev_ratio": 0.6839,
+      "min_est_payout_yen": 39410.0,
+      "median_est_payout_yen": 70085.0,
+      "max_est_payout_yen": 124190.0,
+      "avg_overlay_prod": 0.9771,
       "legs": [
         {
           "leg_no": 1,
           "chaos_rank": "chaotic",
           "chaos_label_jp": "波乱",
-          "normalized_entropy": 0.8402,
-          "pick_count": 2,
+          "normalized_entropy": 0.8731,
+          "pick_count": 4,
           "horse_nos": [
+            9,
             8,
-            9
+            2,
+            12
           ],
           "picks": [
             {
-              "horse_no": 8,
-              "horse_name": "ガラベイヤ",
-              "win_prob": 0.2892,
-              "market_prob": 0.33,
-              "win_odds": 2.4,
-              "overlay": 0.877,
+              "horse_no": 9,
+              "horse_name": "マキシマムドライブ",
+              "win_prob": 0.1868,
+              "market_prob": 0.1938,
+              "win_odds": 4.1,
+              "overlay": 0.964,
               "locked": false
             },
             {
-              "horse_no": 9,
-              "horse_name": "マキシマムドライブ",
-              "win_prob": 0.1287,
-              "market_prob": 0.1218,
-              "win_odds": 6.5,
-              "overlay": 1.056,
+              "horse_no": 8,
+              "horse_name": "ガラベイヤ",
+              "win_prob": 0.1764,
+              "market_prob": 0.1892,
+              "win_odds": 4.2,
+              "overlay": 0.932,
+              "locked": false
+            },
+            {
+              "horse_no": 2,
+              "horse_name": "フェルミアーク",
+              "win_prob": 0.1058,
+              "market_prob": 0.1019,
+              "win_odds": 7.8,
+              "overlay": 1.039,
+              "locked": false
+            },
+            {
+              "horse_no": 12,
+              "horse_name": "アイルドリアン",
+              "win_prob": 0.0997,
+              "market_prob": 0.0993,
+              "win_odds": 8.0,
+              "overlay": 1.003,
               "locked": false
             }
           ]
@@ -5578,49 +5598,49 @@
           "leg_no": 2,
           "chaos_rank": "chaotic",
           "chaos_label_jp": "波乱",
-          "normalized_entropy": 0.8571,
+          "normalized_entropy": 0.8884,
           "pick_count": 4,
           "horse_nos": [
             11,
-            9,
             6,
-            8
+            9,
+            5
           ],
           "picks": [
             {
               "horse_no": 11,
               "horse_name": "レッドイステル",
-              "win_prob": 0.228,
-              "market_prob": 0.2094,
-              "win_odds": 3.8,
-              "overlay": 1.089,
-              "locked": false
-            },
-            {
-              "horse_no": 9,
-              "horse_name": "ジャイアンバローズ",
-              "win_prob": 0.1925,
-              "market_prob": 0.1658,
-              "win_odds": 4.8,
-              "overlay": 1.161,
+              "win_prob": 0.1736,
+              "market_prob": 0.1501,
+              "win_odds": 5.3,
+              "overlay": 1.156,
               "locked": false
             },
             {
               "horse_no": 6,
               "horse_name": "タガノアバンドーネ",
-              "win_prob": 0.1558,
-              "market_prob": 0.1809,
-              "win_odds": 4.4,
+              "win_prob": 0.1671,
+              "market_prob": 0.1941,
+              "win_odds": 4.1,
               "overlay": 0.861,
               "locked": false
             },
             {
-              "horse_no": 8,
-              "horse_name": "サンライズケヴィン",
-              "win_prob": 0.1139,
-              "market_prob": 0.1372,
-              "win_odds": 5.8,
-              "overlay": 0.83,
+              "horse_no": 9,
+              "horse_name": "ジャイアンバローズ",
+              "win_prob": 0.1522,
+              "market_prob": 0.1243,
+              "win_odds": 6.4,
+              "overlay": 1.225,
+              "locked": false
+            },
+            {
+              "horse_no": 5,
+              "horse_name": "ルクスフレンジー",
+              "win_prob": 0.1326,
+              "market_prob": 0.1304,
+              "win_odds": 6.1,
+              "overlay": 1.017,
               "locked": false
             }
           ]
@@ -5629,7 +5649,7 @@
           "leg_no": 3,
           "chaos_rank": "solid",
           "chaos_label_jp": "鉄板",
-          "normalized_entropy": 0.6535,
+          "normalized_entropy": 0.6467,
           "pick_count": 1,
           "horse_nos": [
             2
@@ -5638,10 +5658,10 @@
             {
               "horse_no": 2,
               "horse_name": "エコロデュエル",
-              "win_prob": 0.5424,
-              "market_prob": 0.5602,
-              "win_odds": 1.4,
-              "overlay": 0.968,
+              "win_prob": 0.5673,
+              "market_prob": 0.5908,
+              "win_odds": 1.3,
+              "overlay": 0.96,
               "locked": false
             }
           ]
@@ -5650,29 +5670,19 @@
           "leg_no": 4,
           "chaos_rank": "standard",
           "chaos_label_jp": "標準",
-          "normalized_entropy": 0.8121,
-          "pick_count": 2,
+          "normalized_entropy": 0.8244,
+          "pick_count": 1,
           "horse_nos": [
-            5,
-            1
+            5
           ],
           "picks": [
             {
               "horse_no": 5,
               "horse_name": "ダイヤモンドノット",
-              "win_prob": 0.3165,
-              "market_prob": 0.3043,
-              "win_odds": 2.6,
-              "overlay": 1.04,
-              "locked": false
-            },
-            {
-              "horse_no": 1,
-              "horse_name": "カヴァレリッツォ",
-              "win_prob": 0.1655,
-              "market_prob": 0.1364,
-              "win_odds": 5.8,
-              "overlay": 1.213,
+              "win_prob": 0.3071,
+              "market_prob": 0.2943,
+              "win_odds": 2.7,
+              "overlay": 1.043,
               "locked": false
             }
           ]
@@ -5681,7 +5691,7 @@
           "leg_no": 5,
           "chaos_rank": "standard",
           "chaos_label_jp": "標準",
-          "normalized_entropy": 0.7039,
+          "normalized_entropy": 0.7629,
           "pick_count": 2,
           "horse_nos": [
             4,
@@ -5691,19 +5701,19 @@
             {
               "horse_no": 4,
               "horse_name": "ショウナンガレオン",
-              "win_prob": 0.3205,
-              "market_prob": 0.3622,
-              "win_odds": 2.2,
-              "overlay": 0.885,
+              "win_prob": 0.2443,
+              "market_prob": 0.2716,
+              "win_odds": 2.9,
+              "overlay": 0.9,
               "locked": false
             },
             {
               "horse_no": 2,
               "horse_name": "オンユアマークス",
-              "win_prob": 0.2739,
-              "market_prob": 0.2951,
-              "win_odds": 2.7,
-              "overlay": 0.928,
+              "win_prob": 0.2414,
+              "market_prob": 0.2625,
+              "win_odds": 3.0,
+              "overlay": 0.92,
               "locked": false
             }
           ]
@@ -5725,41 +5735,41 @@
       "shape_str": "2×4×1×2×2",
       "num_tickets": 32,
       "cost_yen": 3200,
-      "hit_prob": 0.044073,
-      "expected_return_yen": 2241.0,
-      "ev_ratio": 0.7003,
-      "min_est_payout_yen": 16400.0,
-      "median_est_payout_yen": 55315.0,
-      "max_est_payout_yen": 262460.0,
-      "avg_overlay_prod": 1.0005,
+      "hit_prob": 0.026406,
+      "expected_return_yen": 2303.9,
+      "ev_ratio": 0.72,
+      "min_est_payout_yen": 50950.0,
+      "median_est_payout_yen": 100785.0,
+      "max_est_payout_yen": 199200.0,
+      "avg_overlay_prod": 1.0286,
       "legs": [
         {
           "leg_no": 1,
           "chaos_rank": "chaotic",
           "chaos_label_jp": "波乱",
-          "normalized_entropy": 0.8402,
+          "normalized_entropy": 0.8731,
           "pick_count": 2,
           "horse_nos": [
-            8,
-            9
+            9,
+            8
           ],
           "picks": [
             {
-              "horse_no": 8,
-              "horse_name": "ガラベイヤ",
-              "win_prob": 0.2892,
-              "market_prob": 0.33,
-              "win_odds": 2.4,
-              "overlay": 0.877,
+              "horse_no": 9,
+              "horse_name": "マキシマムドライブ",
+              "win_prob": 0.1868,
+              "market_prob": 0.1938,
+              "win_odds": 4.1,
+              "overlay": 0.964,
               "locked": false
             },
             {
-              "horse_no": 9,
-              "horse_name": "マキシマムドライブ",
-              "win_prob": 0.1287,
-              "market_prob": 0.1218,
-              "win_odds": 6.5,
-              "overlay": 1.056,
+              "horse_no": 8,
+              "horse_name": "ガラベイヤ",
+              "win_prob": 0.1764,
+              "market_prob": 0.1892,
+              "win_odds": 4.2,
+              "overlay": 0.932,
               "locked": false
             }
           ]
@@ -5768,49 +5778,49 @@
           "leg_no": 2,
           "chaos_rank": "chaotic",
           "chaos_label_jp": "波乱",
-          "normalized_entropy": 0.8571,
+          "normalized_entropy": 0.8884,
           "pick_count": 4,
           "horse_nos": [
-            11,
             9,
+            11,
             5,
-            6
+            4
           ],
           "picks": [
             {
-              "horse_no": 11,
-              "horse_name": "レッドイステル",
-              "win_prob": 0.228,
-              "market_prob": 0.2094,
-              "win_odds": 3.8,
-              "overlay": 1.089,
+              "horse_no": 9,
+              "horse_name": "ジャイアンバローズ",
+              "win_prob": 0.1522,
+              "market_prob": 0.1243,
+              "win_odds": 6.4,
+              "overlay": 1.225,
               "locked": false
             },
             {
-              "horse_no": 9,
-              "horse_name": "ジャイアンバローズ",
-              "win_prob": 0.1925,
-              "market_prob": 0.1658,
-              "win_odds": 4.8,
-              "overlay": 1.161,
+              "horse_no": 11,
+              "horse_name": "レッドイステル",
+              "win_prob": 0.1736,
+              "market_prob": 0.1501,
+              "win_odds": 5.3,
+              "overlay": 1.156,
               "locked": false
             },
             {
               "horse_no": 5,
               "horse_name": "ルクスフレンジー",
-              "win_prob": 0.1022,
-              "market_prob": 0.0971,
-              "win_odds": 8.2,
-              "overlay": 1.053,
+              "win_prob": 0.1326,
+              "market_prob": 0.1304,
+              "win_odds": 6.1,
+              "overlay": 1.017,
               "locked": false
             },
             {
-              "horse_no": 6,
-              "horse_name": "タガノアバンドーネ",
-              "win_prob": 0.1558,
-              "market_prob": 0.1809,
-              "win_odds": 4.4,
-              "overlay": 0.861,
+              "horse_no": 4,
+              "horse_name": "タガノアニマシオン",
+              "win_prob": 0.0907,
+              "market_prob": 0.0829,
+              "win_odds": 9.6,
+              "overlay": 1.094,
               "locked": false
             }
           ]
@@ -5819,7 +5829,7 @@
           "leg_no": 3,
           "chaos_rank": "solid",
           "chaos_label_jp": "鉄板",
-          "normalized_entropy": 0.6535,
+          "normalized_entropy": 0.6467,
           "pick_count": 1,
           "horse_nos": [
             2
@@ -5828,10 +5838,10 @@
             {
               "horse_no": 2,
               "horse_name": "エコロデュエル",
-              "win_prob": 0.5424,
-              "market_prob": 0.5602,
-              "win_odds": 1.4,
-              "overlay": 0.968,
+              "win_prob": 0.5673,
+              "market_prob": 0.5908,
+              "win_odds": 1.3,
+              "overlay": 0.96,
               "locked": false
             }
           ]
@@ -5840,29 +5850,29 @@
           "leg_no": 4,
           "chaos_rank": "standard",
           "chaos_label_jp": "標準",
-          "normalized_entropy": 0.8121,
+          "normalized_entropy": 0.8244,
           "pick_count": 2,
           "horse_nos": [
-            5,
-            1
+            1,
+            5
           ],
           "picks": [
             {
-              "horse_no": 5,
-              "horse_name": "ダイヤモンドノット",
-              "win_prob": 0.3165,
-              "market_prob": 0.3043,
-              "win_odds": 2.6,
-              "overlay": 1.04,
+              "horse_no": 1,
+              "horse_name": "カヴァレリッツォ",
+              "win_prob": 0.1734,
+              "market_prob": 0.1445,
+              "win_odds": 5.5,
+              "overlay": 1.2,
               "locked": false
             },
             {
-              "horse_no": 1,
-              "horse_name": "カヴァレリッツォ",
-              "win_prob": 0.1655,
-              "market_prob": 0.1364,
-              "win_odds": 5.8,
-              "overlay": 1.213,
+              "horse_no": 5,
+              "horse_name": "ダイヤモンドノット",
+              "win_prob": 0.3071,
+              "market_prob": 0.2943,
+              "win_odds": 2.7,
+              "overlay": 1.043,
               "locked": false
             }
           ]
@@ -5871,29 +5881,29 @@
           "leg_no": 5,
           "chaos_rank": "standard",
           "chaos_label_jp": "標準",
-          "normalized_entropy": 0.7039,
+          "normalized_entropy": 0.7629,
           "pick_count": 2,
           "horse_nos": [
-            4,
-            2
+            2,
+            4
           ],
           "picks": [
             {
-              "horse_no": 4,
-              "horse_name": "ショウナンガレオン",
-              "win_prob": 0.3205,
-              "market_prob": 0.3622,
-              "win_odds": 2.2,
-              "overlay": 0.885,
+              "horse_no": 2,
+              "horse_name": "オンユアマークス",
+              "win_prob": 0.2414,
+              "market_prob": 0.2625,
+              "win_odds": 3.0,
+              "overlay": 0.92,
               "locked": false
             },
             {
-              "horse_no": 2,
-              "horse_name": "オンユアマークス",
-              "win_prob": 0.2739,
-              "market_prob": 0.2951,
-              "win_odds": 2.7,
-              "overlay": 0.928,
+              "horse_no": 4,
+              "horse_name": "ショウナンガレオン",
+              "win_prob": 0.2443,
+              "market_prob": 0.2716,
+              "win_odds": 2.9,
+              "overlay": 0.9,
               "locked": false
             }
           ]
