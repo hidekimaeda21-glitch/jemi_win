@@ -1,6 +1,6 @@
 {
-  "run_id": "wf_20261225T185629Z",
-  "generated_at_utc": "2026-12-25T18:56:29.725098+00:00",
+  "run_id": "wf_20261226T174640Z",
+  "generated_at_utc": "2026-12-26T17:46:40.989543+00:00",
   "config": {
     "budget_yen": 3200,
     "min_train_events": 46,
@@ -14,90 +14,90 @@
     "model_version": "jemi-win-lgbm-ver21-v2"
   },
   "dataset": {
-    "total_events_in_db": 158,
-    "evaluated_oos_events": 112,
+    "total_events_in_db": 159,
+    "evaluated_oos_events": 113,
     "oos_start_date": "2025-10-18",
-    "oos_end_date": "2026-12-20",
-    "evaluated_oos_races": 560,
-    "evaluated_oos_runners": 7924
+    "oos_end_date": "2026-12-26",
+    "evaluated_oos_races": 565,
+    "evaluated_oos_runners": 7992
   },
   "model_metrics": {
     "ai_calibrated": {
-      "num_races": 560,
-      "num_runners": 7924,
-      "win_logloss": 0.2095,
-      "race_winner_nll": 2.06472,
-      "brier_score": 0.05798,
-      "win_auc": 0.81262,
-      "win_ece": 0.00582,
-      "top1_hit_rate": 0.2982,
-      "top2_hit_rate": 0.4929,
+      "num_races": 565,
+      "num_runners": 7992,
+      "win_logloss": 0.20968,
+      "race_winner_nll": 2.06589,
+      "brier_score": 0.05804,
+      "win_auc": 0.81226,
+      "win_ece": 0.00553,
+      "top1_hit_rate": 0.2991,
+      "top2_hit_rate": 0.492,
       "top3_hit_rate": 0.6071,
       "prob_sum_max_err": 0.0,
       "calibration_bins": [
         {
           "bin_low": 0.0,
           "bin_high": 0.02,
-          "count": 2471,
+          "count": 2500,
           "mean_pred": 0.01032,
-          "mean_actual": 0.0085,
-          "gap": 0.00182
+          "mean_actual": 0.0088,
+          "gap": 0.00152
         },
         {
           "bin_low": 0.02,
           "bin_high": 0.04,
-          "count": 1513,
+          "count": 1522,
           "mean_pred": 0.02913,
-          "mean_actual": 0.02776,
-          "gap": 0.00137
+          "mean_actual": 0.0276,
+          "gap": 0.00153
         },
         {
           "bin_low": 0.04,
           "bin_high": 0.07,
-          "count": 1334,
-          "mean_pred": 0.05357,
-          "mean_actual": 0.05772,
-          "gap": -0.00415
+          "count": 1341,
+          "mean_pred": 0.05356,
+          "mean_actual": 0.05742,
+          "gap": -0.00386
         },
         {
           "bin_low": 0.07,
           "bin_high": 0.1,
-          "count": 758,
+          "count": 761,
           "mean_pred": 0.08398,
-          "mean_actual": 0.06332,
-          "gap": 0.02066
+          "mean_actual": 0.06439,
+          "gap": 0.01959
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.15,
-          "count": 780,
-          "mean_pred": 0.12284,
-          "mean_actual": 0.12179,
-          "gap": 0.00105
+          "count": 790,
+          "mean_pred": 0.12283,
+          "mean_actual": 0.12152,
+          "gap": 0.00131
         },
         {
           "bin_low": 0.15,
           "bin_high": 0.2,
-          "count": 454,
-          "mean_pred": 0.17286,
-          "mean_actual": 0.18943,
-          "gap": -0.01657
+          "count": 460,
+          "mean_pred": 0.17287,
+          "mean_actual": 0.18696,
+          "gap": -0.01409
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.28,
-          "count": 342,
-          "mean_pred": 0.23239,
-          "mean_actual": 0.24561,
-          "gap": -0.01323
+          "count": 343,
+          "mean_pred": 0.23251,
+          "mean_actual": 0.24781,
+          "gap": -0.01531
         },
         {
           "bin_low": 0.28,
           "bin_high": 0.38,
-          "count": 176,
-          "mean_pred": 0.32239,
-          "mean_actual": 0.34659,
-          "gap": -0.0242
+          "count": 178,
+          "mean_pred": 0.32259,
+          "mean_actual": 0.34831,
+          "gap": -0.02572
         },
         {
           "bin_low": 0.38,
@@ -110,89 +110,89 @@
         {
           "bin_low": 0.55,
           "bin_high": 1.0,
-          "count": 15,
-          "mean_pred": 0.61083,
-          "mean_actual": 0.66667,
-          "gap": -0.05583
+          "count": 16,
+          "mean_pred": 0.61048,
+          "mean_actual": 0.625,
+          "gap": -0.01452
         }
       ]
     },
     "market_baseline": {
-      "num_races": 560,
-      "num_runners": 7924,
-      "win_logloss": 0.20812,
-      "race_winner_nll": 2.04833,
-      "brier_score": 0.05765,
-      "win_auc": 0.8157,
-      "win_ece": 0.00536,
-      "top1_hit_rate": 0.3089,
-      "top2_hit_rate": 0.4946,
-      "top3_hit_rate": 0.625,
+      "num_races": 565,
+      "num_runners": 7992,
+      "win_logloss": 0.20836,
+      "race_winner_nll": 2.05013,
+      "brier_score": 0.05772,
+      "win_auc": 0.81525,
+      "win_ece": 0.00532,
+      "top1_hit_rate": 0.3097,
+      "top2_hit_rate": 0.4938,
+      "top3_hit_rate": 0.6248,
       "prob_sum_max_err": 0.0,
       "calibration_bins": [
         {
           "bin_low": 0.0,
           "bin_high": 0.02,
-          "count": 2705,
+          "count": 2735,
           "mean_pred": 0.00963,
-          "mean_actual": 0.00813,
-          "gap": 0.0015
+          "mean_actual": 0.00841,
+          "gap": 0.00122
         },
         {
           "bin_low": 0.02,
           "bin_high": 0.04,
-          "count": 1396,
-          "mean_pred": 0.0294,
-          "mean_actual": 0.03152,
-          "gap": -0.00211
+          "count": 1405,
+          "mean_pred": 0.02941,
+          "mean_actual": 0.03132,
+          "gap": -0.00191
         },
         {
           "bin_low": 0.04,
           "bin_high": 0.07,
-          "count": 1227,
+          "count": 1234,
           "mean_pred": 0.05315,
-          "mean_actual": 0.05379,
-          "gap": -0.00064
+          "mean_actual": 0.05429,
+          "gap": -0.00115
         },
         {
           "bin_low": 0.07,
           "bin_high": 0.1,
-          "count": 735,
-          "mean_pred": 0.08442,
-          "mean_actual": 0.07755,
-          "gap": 0.00686
+          "count": 736,
+          "mean_pred": 0.0844,
+          "mean_actual": 0.07745,
+          "gap": 0.00696
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.15,
-          "count": 746,
-          "mean_pred": 0.12256,
-          "mean_actual": 0.10724,
-          "gap": 0.01532
+          "count": 759,
+          "mean_pred": 0.12267,
+          "mean_actual": 0.10672,
+          "gap": 0.01595
         },
         {
           "bin_low": 0.15,
           "bin_high": 0.2,
-          "count": 463,
-          "mean_pred": 0.17275,
-          "mean_actual": 0.19006,
-          "gap": -0.01732
+          "count": 466,
+          "mean_pred": 0.17276,
+          "mean_actual": 0.18884,
+          "gap": -0.01608
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.28,
-          "count": 350,
-          "mean_pred": 0.23301,
-          "mean_actual": 0.24857,
-          "gap": -0.01556
+          "count": 352,
+          "mean_pred": 0.23304,
+          "mean_actual": 0.25,
+          "gap": -0.01696
         },
         {
           "bin_low": 0.28,
           "bin_high": 0.38,
-          "count": 196,
-          "mean_pred": 0.32401,
-          "mean_actual": 0.33673,
-          "gap": -0.01272
+          "count": 198,
+          "mean_pred": 0.32424,
+          "mean_actual": 0.33838,
+          "gap": -0.01414
         },
         {
           "bin_low": 0.38,
@@ -205,90 +205,90 @@
         {
           "bin_low": 0.55,
           "bin_high": 1.0,
-          "count": 16,
-          "mean_pred": 0.5906,
-          "mean_actual": 0.6875,
-          "gap": -0.0969
+          "count": 17,
+          "mean_pred": 0.5935,
+          "mean_actual": 0.64706,
+          "gap": -0.05356
         }
       ]
     },
     "ver21_comparison": {
       "lgbm_only": {
-        "num_races": 560,
-        "num_runners": 7924,
-        "win_logloss": 0.20879,
-        "race_winner_nll": 2.05639,
-        "brier_score": 0.05781,
-        "win_auc": 0.81403,
-        "win_ece": 0.00466,
-        "top1_hit_rate": 0.3071,
-        "top2_hit_rate": 0.4946,
-        "top3_hit_rate": 0.6196,
+        "num_races": 565,
+        "num_runners": 7992,
+        "win_logloss": 0.20902,
+        "race_winner_nll": 2.05812,
+        "brier_score": 0.05787,
+        "win_auc": 0.81358,
+        "win_ece": 0.00464,
+        "top1_hit_rate": 0.308,
+        "top2_hit_rate": 0.4938,
+        "top3_hit_rate": 0.6195,
         "prob_sum_max_err": 0.0,
         "calibration_bins": [
           {
             "bin_low": 0.0,
             "bin_high": 0.02,
-            "count": 2662,
+            "count": 2692,
             "mean_pred": 0.00973,
-            "mean_actual": 0.00902,
-            "gap": 0.00071
+            "mean_actual": 0.00929,
+            "gap": 0.00044
           },
           {
             "bin_low": 0.02,
             "bin_high": 0.04,
-            "count": 1429,
-            "mean_pred": 0.02904,
-            "mean_actual": 0.02939,
-            "gap": -0.00035
+            "count": 1437,
+            "mean_pred": 0.02903,
+            "mean_actual": 0.02923,
+            "gap": -0.00019
           },
           {
             "bin_low": 0.04,
             "bin_high": 0.07,
-            "count": 1257,
-            "mean_pred": 0.05316,
-            "mean_actual": 0.05728,
-            "gap": -0.00412
+            "count": 1265,
+            "mean_pred": 0.05315,
+            "mean_actual": 0.05771,
+            "gap": -0.00455
           },
           {
             "bin_low": 0.07,
             "bin_high": 0.1,
-            "count": 729,
-            "mean_pred": 0.08407,
-            "mean_actual": 0.06996,
-            "gap": 0.01411
+            "count": 730,
+            "mean_pred": 0.08406,
+            "mean_actual": 0.06986,
+            "gap": 0.0142
           },
           {
             "bin_low": 0.1,
             "bin_high": 0.15,
-            "count": 742,
+            "count": 753,
             "mean_pred": 0.12261,
-            "mean_actual": 0.1159,
-            "gap": 0.0067
+            "mean_actual": 0.11554,
+            "gap": 0.00707
           },
           {
             "bin_low": 0.15,
             "bin_high": 0.2,
-            "count": 447,
-            "mean_pred": 0.17225,
-            "mean_actual": 0.18792,
-            "gap": -0.01566
+            "count": 453,
+            "mean_pred": 0.17228,
+            "mean_actual": 0.18543,
+            "gap": -0.01315
           },
           {
             "bin_low": 0.2,
             "bin_high": 0.28,
-            "count": 363,
-            "mean_pred": 0.23339,
-            "mean_actual": 0.24518,
-            "gap": -0.01179
+            "count": 364,
+            "mean_pred": 0.23348,
+            "mean_actual": 0.24725,
+            "gap": -0.01378
           },
           {
             "bin_low": 0.28,
             "bin_high": 0.38,
-            "count": 186,
-            "mean_pred": 0.32359,
-            "mean_actual": 0.3172,
-            "gap": 0.00639
+            "count": 188,
+            "mean_pred": 0.32392,
+            "mean_actual": 0.31915,
+            "gap": 0.00478
           },
           {
             "bin_low": 0.38,
@@ -301,89 +301,89 @@
           {
             "bin_low": 0.55,
             "bin_high": 1.0,
-            "count": 16,
-            "mean_pred": 0.63281,
-            "mean_actual": 0.625,
-            "gap": 0.00781
+            "count": 17,
+            "mean_pred": 0.63275,
+            "mean_actual": 0.58824,
+            "gap": 0.04451
           }
         ]
       },
       "ver21_blended": {
-        "num_races": 560,
-        "num_runners": 7924,
-        "win_logloss": 0.2095,
-        "race_winner_nll": 2.06472,
-        "brier_score": 0.05798,
-        "win_auc": 0.81262,
-        "win_ece": 0.00582,
-        "top1_hit_rate": 0.2982,
-        "top2_hit_rate": 0.4929,
+        "num_races": 565,
+        "num_runners": 7992,
+        "win_logloss": 0.20968,
+        "race_winner_nll": 2.06589,
+        "brier_score": 0.05804,
+        "win_auc": 0.81226,
+        "win_ece": 0.00553,
+        "top1_hit_rate": 0.2991,
+        "top2_hit_rate": 0.492,
         "top3_hit_rate": 0.6071,
         "prob_sum_max_err": 0.0,
         "calibration_bins": [
           {
             "bin_low": 0.0,
             "bin_high": 0.02,
-            "count": 2471,
+            "count": 2500,
             "mean_pred": 0.01032,
-            "mean_actual": 0.0085,
-            "gap": 0.00182
+            "mean_actual": 0.0088,
+            "gap": 0.00152
           },
           {
             "bin_low": 0.02,
             "bin_high": 0.04,
-            "count": 1513,
+            "count": 1522,
             "mean_pred": 0.02913,
-            "mean_actual": 0.02776,
-            "gap": 0.00137
+            "mean_actual": 0.0276,
+            "gap": 0.00153
           },
           {
             "bin_low": 0.04,
             "bin_high": 0.07,
-            "count": 1334,
-            "mean_pred": 0.05357,
-            "mean_actual": 0.05772,
-            "gap": -0.00415
+            "count": 1341,
+            "mean_pred": 0.05356,
+            "mean_actual": 0.05742,
+            "gap": -0.00386
           },
           {
             "bin_low": 0.07,
             "bin_high": 0.1,
-            "count": 758,
+            "count": 761,
             "mean_pred": 0.08398,
-            "mean_actual": 0.06332,
-            "gap": 0.02066
+            "mean_actual": 0.06439,
+            "gap": 0.01959
           },
           {
             "bin_low": 0.1,
             "bin_high": 0.15,
-            "count": 780,
-            "mean_pred": 0.12284,
-            "mean_actual": 0.12179,
-            "gap": 0.00105
+            "count": 790,
+            "mean_pred": 0.12283,
+            "mean_actual": 0.12152,
+            "gap": 0.00131
           },
           {
             "bin_low": 0.15,
             "bin_high": 0.2,
-            "count": 454,
-            "mean_pred": 0.17286,
-            "mean_actual": 0.18943,
-            "gap": -0.01657
+            "count": 460,
+            "mean_pred": 0.17287,
+            "mean_actual": 0.18696,
+            "gap": -0.01409
           },
           {
             "bin_low": 0.2,
             "bin_high": 0.28,
-            "count": 342,
-            "mean_pred": 0.23239,
-            "mean_actual": 0.24561,
-            "gap": -0.01323
+            "count": 343,
+            "mean_pred": 0.23251,
+            "mean_actual": 0.24781,
+            "gap": -0.01531
           },
           {
             "bin_low": 0.28,
             "bin_high": 0.38,
-            "count": 176,
-            "mean_pred": 0.32239,
-            "mean_actual": 0.34659,
-            "gap": -0.0242
+            "count": 178,
+            "mean_pred": 0.32259,
+            "mean_actual": 0.34831,
+            "gap": -0.02572
           },
           {
             "bin_low": 0.38,
@@ -396,10 +396,10 @@
           {
             "bin_low": 0.55,
             "bin_high": 1.0,
-            "count": 15,
-            "mean_pred": 0.61083,
-            "mean_actual": 0.66667,
-            "gap": -0.05583
+            "count": 16,
+            "mean_pred": 0.61048,
+            "mean_actual": 0.625,
+            "gap": -0.01452
           }
         ]
       },
@@ -407,10 +407,10 @@
       "softmax_temperature": 10.5
     },
     "payout_simulator_audit": {
-      "n_events": 110.0,
-      "log10_corr": 0.9776,
-      "log10_mae": 0.1914,
-      "median_est_to_actual_ratio": 0.8578
+      "n_events": 111.0,
+      "log10_corr": 0.9774,
+      "log10_mae": 0.1934,
+      "median_est_to_actual_ratio": 0.8559
     },
     "calibrator_params": {
       "ability_weight": 0.08,
@@ -512,84 +512,84 @@
   },
   "strategy_summary": {
     "uniform": {
-      "num_events": 112,
+      "num_events": 113,
       "win5_hits": 3,
-      "win5_hit_rate": 0.0268,
+      "win5_hit_rate": 0.0265,
       "near_miss_4of5": 19,
-      "near_miss_4of5_rate": 0.1696,
+      "near_miss_4of5_rate": 0.1681,
       "pass_3of5_plus": 52,
-      "pass_3of5_plus_rate": 0.4643,
-      "avg_legs_hit": 2.464,
+      "pass_3of5_plus_rate": 0.4602,
+      "avg_legs_hit": 2.46,
       "avg_tickets": 32.0,
-      "total_cost_yen": 358400,
+      "total_cost_yen": 361600,
       "total_payout_yen": 110070,
-      "net_profit_yen": -248330,
-      "roi": 0.3071,
-      "roi_pct": 30.71,
+      "net_profit_yen": -251530,
+      "roi": 0.3044,
+      "roi_pct": 30.44,
       "max_losing_streak": 48,
-      "avg_predicted_hit_prob": 0.02251,
-      "expected_hits_sum": 2.521,
-      "avg_simulated_ev": 0.6834
+      "avg_predicted_hit_prob": 0.02258,
+      "expected_hits_sum": 2.552,
+      "avg_simulated_ev": 0.6836
     },
     "balance": {
-      "num_events": 112,
+      "num_events": 113,
       "win5_hits": 3,
-      "win5_hit_rate": 0.0268,
+      "win5_hit_rate": 0.0265,
       "near_miss_4of5": 18,
-      "near_miss_4of5_rate": 0.1607,
+      "near_miss_4of5_rate": 0.1593,
       "pass_3of5_plus": 57,
-      "pass_3of5_plus_rate": 0.5089,
-      "avg_legs_hit": 2.482,
+      "pass_3of5_plus_rate": 0.5044,
+      "avg_legs_hit": 2.478,
       "avg_tickets": 31.93,
-      "total_cost_yen": 357600,
+      "total_cost_yen": 360800,
       "total_payout_yen": 110070,
-      "net_profit_yen": -247530,
-      "roi": 0.3078,
-      "roi_pct": 30.78,
+      "net_profit_yen": -250730,
+      "roi": 0.3051,
+      "roi_pct": 30.51,
       "max_losing_streak": 48,
-      "avg_predicted_hit_prob": 0.02716,
-      "expected_hits_sum": 3.042,
+      "avg_predicted_hit_prob": 0.02733,
+      "expected_hits_sum": 3.088,
       "avg_simulated_ev": 0.7079
     },
     "solid": {
-      "num_events": 112,
+      "num_events": 113,
       "win5_hits": 3,
-      "win5_hit_rate": 0.0268,
+      "win5_hit_rate": 0.0265,
       "near_miss_4of5": 21,
-      "near_miss_4of5_rate": 0.1875,
+      "near_miss_4of5_rate": 0.1858,
       "pass_3of5_plus": 56,
-      "pass_3of5_plus_rate": 0.5,
-      "avg_legs_hit": 2.545,
+      "pass_3of5_plus_rate": 0.4956,
+      "avg_legs_hit": 2.54,
       "avg_tickets": 31.93,
-      "total_cost_yen": 357600,
+      "total_cost_yen": 360800,
       "total_payout_yen": 110070,
-      "net_profit_yen": -247530,
-      "roi": 0.3078,
-      "roi_pct": 30.78,
+      "net_profit_yen": -250730,
+      "roi": 0.3051,
+      "roi_pct": 30.51,
       "max_losing_streak": 48,
-      "avg_predicted_hit_prob": 0.02725,
-      "expected_hits_sum": 3.053,
-      "avg_simulated_ev": 0.6933
+      "avg_predicted_hit_prob": 0.02743,
+      "expected_hits_sum": 3.1,
+      "avg_simulated_ev": 0.6931
     },
     "high_payout": {
-      "num_events": 112,
+      "num_events": 113,
       "win5_hits": 1,
-      "win5_hit_rate": 0.0089,
+      "win5_hit_rate": 0.0088,
       "near_miss_4of5": 16,
-      "near_miss_4of5_rate": 0.1429,
+      "near_miss_4of5_rate": 0.1416,
       "pass_3of5_plus": 47,
-      "pass_3of5_plus_rate": 0.4196,
-      "avg_legs_hit": 2.33,
-      "avg_tickets": 30.32,
-      "total_cost_yen": 339600,
+      "pass_3of5_plus_rate": 0.4159,
+      "avg_legs_hit": 2.327,
+      "avg_tickets": 30.3,
+      "total_cost_yen": 342400,
       "total_payout_yen": 215180,
-      "net_profit_yen": -124420,
-      "roi": 0.6336,
-      "roi_pct": 63.36,
-      "max_losing_streak": 81,
-      "avg_predicted_hit_prob": 0.02617,
-      "expected_hits_sum": 2.931,
-      "avg_simulated_ev": 0.8245
+      "net_profit_yen": -127220,
+      "roi": 0.6284,
+      "roi_pct": 62.84,
+      "max_losing_streak": 82,
+      "avg_predicted_hit_prob": 0.02629,
+      "expected_hits_sum": 2.971,
+      "avg_simulated_ev": 0.8237
     }
   },
   "tilted_vs_uniform": {
@@ -598,7 +598,7 @@
       "delta_near_miss_4of5": -1,
       "delta_pass_3of5_plus": 5,
       "delta_roi_pct": 0.07,
-      "predicted_hit_prob_lift_pct": 20.66,
+      "predicted_hit_prob_lift_pct": 21.04,
       "cost_diff_yen": -800
     },
     "solid": {
@@ -606,16 +606,16 @@
       "delta_near_miss_4of5": 2,
       "delta_pass_3of5_plus": 4,
       "delta_roi_pct": 0.07,
-      "predicted_hit_prob_lift_pct": 21.06,
+      "predicted_hit_prob_lift_pct": 21.48,
       "cost_diff_yen": -800
     },
     "high_payout": {
       "delta_win5_hits": -2,
       "delta_near_miss_4of5": -3,
       "delta_pass_3of5_plus": -5,
-      "delta_roi_pct": 32.65,
-      "predicted_hit_prob_lift_pct": 16.26,
-      "cost_diff_yen": -18800
+      "delta_roi_pct": 32.4,
+      "predicted_hit_prob_lift_pct": 16.43,
+      "cost_diff_yen": -19200
     }
   },
   "events": [
@@ -10470,6 +10470,94 @@
           "cost_yen": 3000,
           "predicted_hit_prob": 0.014232,
           "legs_hit": 1,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
+        }
+      }
+    },
+    {
+      "event_id": "20261226",
+      "event_date": "2026-12-26",
+      "carry_over_in_yen": 0,
+      "actual_payout_yen": 14053430,
+      "hit_tickets": 29,
+      "hit_combination": "14-9-8-5-11",
+      "legs": [
+        {
+          "leg_no": 1,
+          "race_name": "ベストウィッシュカップ",
+          "venue_name": "中山",
+          "winner_horse_nos": [
+            14
+          ]
+        },
+        {
+          "leg_no": 2,
+          "race_name": "摩耶ステークス",
+          "venue_name": "阪神",
+          "winner_horse_nos": [
+            9
+          ]
+        },
+        {
+          "leg_no": 3,
+          "race_name": "農林水産省賞典 中山大障害",
+          "venue_name": "中山",
+          "winner_horse_nos": [
+            8
+          ]
+        },
+        {
+          "leg_no": 4,
+          "race_name": "阪神カップ",
+          "venue_name": "阪神",
+          "winner_horse_nos": [
+            5
+          ]
+        },
+        {
+          "leg_no": 5,
+          "race_name": "ホープフルステークス",
+          "venue_name": "中山",
+          "winner_horse_nos": [
+            11
+          ]
+        }
+      ],
+      "strategies": {
+        "uniform": {
+          "shape": "2×2×2×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.030633,
+          "legs_hit": 2,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
+        },
+        "balance": {
+          "shape": "4×2×1×2×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.046407,
+          "legs_hit": 2,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
+        },
+        "solid": {
+          "shape": "4×4×1×1×2",
+          "num_tickets": 32,
+          "cost_yen": 3200,
+          "predicted_hit_prob": 0.047388,
+          "legs_hit": 2,
+          "is_win5_hit": 0,
+          "realized_payout_yen": 0
+        },
+        "high_payout": {
+          "shape": "7×1×1×2×2",
+          "num_tickets": 28,
+          "cost_yen": 2800,
+          "predicted_hit_prob": 0.040522,
+          "legs_hit": 2,
           "is_win5_hit": 0,
           "realized_payout_yen": 0
         }
