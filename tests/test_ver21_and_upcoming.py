@@ -651,11 +651,24 @@ def test_web_cache_busting_and_workflow_pages_sync() -> None:
     assert "no-cache, no-store, must-revalidate" in web_html
 
     workflow_yml = (repo_root / ".github" / "workflows" / "win5_pipeline.yml").read_text(encoding="utf-8")
-    assert "30 1 * * *" in workflow_yml
-    assert "0 3 * * *" in workflow_yml
+    # Pre-day post-draw / afternoon / evening / night schedules
+    assert "35 2 * * *" in workflow_yml
+    assert "10 6 * * *" in workflow_yml
+    assert "40 8 * * *" in workflow_yml
+    assert "45 11 * * *" in workflow_yml
+    # Race-day morning schedules
+    assert "45 22 * * *" in workflow_yml
+    assert "15 0 * * *" in workflow_yml
+    # Race-day pre-post & midday schedules
+    assert "40 1 * * *" in workflow_yml
+    assert "5 3 * * *" in workflow_yml
     assert "15 4 * * *" in workflow_yml
     assert "35 4 * * *" in workflow_yml
+    # Post-race result schedule & strict shutuba/result gate
+    assert "20 12 * * *" in workflow_yml
     assert "win5_gate" in workflow_yml
+    assert r"result\.html" in workflow_yml
+    assert r"shutuba\.html" in workflow_yml
     assert "pages/builds" in workflow_yml
     assert "buy_sokupat_jemi_win.py" in workflow_yml
 
@@ -905,4 +918,158 @@ def test_upcoming_event_transitions_to_finished_and_syncs_live_records(
     assert recs["20261213:balance"]["dry_run"] == 0
     assert recs["20261213:balance"]["payout_yen"] == 500000
     assert recs["20261213:balance"]["notes"] == "手動実戦記録"
+
+
+def test_evaluate_win5_schedule_gate_boundaries() -> None:
+    from datetime import date, datetime
+    from jemi_win.data.netkeiba_upcoming import JST, evaluate_win5_schedule_gate
+
+    def make_prober(upcoming: set[date], finished: set[date]):
+        def _probe(d: date) -> dict:
+            return {
+                "has_upcoming": d in upcoming,
+                "has_finished": d in finished,
+                "shutuba_count": 5 if d in upcoming else 0,
+                "result_count": 5 if d in finished else 0,
+            }
+
+        return _probe
+
+    sat = date(2026, 12, 26)
+    sun = date(2026, 12, 27)
+    mon_holiday = date(2027, 1, 11)
+
+    # 1) Pre-day (friday_initial / saturday_preview) passes when tomorrow is WIN5 (Sat/Sun/Mon-holiday)
+    g1 = evaluate_win5_schedule_gate(
+        "friday_initial",
+        now_jst=datetime(2026, 12, 25, 11, 35, tzinfo=JST),
+        probe_fn=make_prober({sat, sun}, set()),
+    )
+    assert g1["should_run"] is True and g1["target_date"] == "2026-12-26" and g1["reason"] == "tomorrow_win5_upcoming"
+
+    g2 = evaluate_win5_schedule_gate(
+        "friday_initial",
+        now_jst=datetime(2026, 12, 25, 15, 10, tzinfo=JST),
+        probe_fn=make_prober({sat}, set()),
+    )
+    assert g2["should_run"] is True and g2["target_date"] == "2026-12-26"
+
+    g3 = evaluate_win5_schedule_gate(
+        "saturday_preview",
+        now_jst=datetime(2027, 1, 10, 20, 45, tzinfo=JST),
+        probe_fn=make_prober({mon_holiday}, set()),
+    )
+    assert g3["should_run"] is True and g3["target_date"] == "2027-01-11" and g3["reason"] == "tomorrow_win5_upcoming"
+
+    # 2) Non-WIN5 day skips cleanly for pre-day and morning phases
+    g_skip_pre = evaluate_win5_schedule_gate(
+        "friday_initial",
+        now_jst=datetime(2026, 12, 23, 11, 35, tzinfo=JST),
+        probe_fn=make_prober(set(), set()),
+    )
+    assert g_skip_pre["should_run"] is False and g_skip_pre["reason"] == "no_win5_card"
+
+    g_skip_am = evaluate_win5_schedule_gate(
+        "sunday_final",
+        now_jst=datetime(2026, 12, 23, 7, 45, tzinfo=JST),
+        probe_fn=make_prober(set(), set()),
+    )
+    assert g_skip_am["should_run"] is False and g_skip_am["reason"] == "no_win5_card"
+
+    # 3) Pre-day cron delayed past midnight JST into race day morning (< 15:00) still runs via today_win5_upcoming
+    g_delayed_pre = evaluate_win5_schedule_gate(
+        "saturday_preview",
+        now_jst=datetime(2026, 12, 27, 3, 20, tzinfo=JST),
+        probe_fn=make_prober({sun}, set()),
+    )
+    assert g_delayed_pre["should_run"] is True and g_delayed_pre["target_date"] == "2026-12-27" and g_delayed_pre["reason"] == "today_win5_upcoming"
+
+    # 4) Race-day morning (07:45 / 09:15 JST) runs ONLY when today is an upcoming WIN5 day
+    g_am_ok = evaluate_win5_schedule_gate(
+        "sunday_final",
+        now_jst=datetime(2026, 12, 26, 7, 45, tzinfo=JST),
+        probe_fn=make_prober({sat}, set()),
+    )
+    assert g_am_ok["should_run"] is True and g_am_ok["target_date"] == "2026-12-26"
+
+    g_am_tmr_only = evaluate_win5_schedule_gate(
+        "sunday_final",
+        now_jst=datetime(2026, 12, 25, 9, 15, tzinfo=JST),
+        probe_fn=make_prober({sat}, set()),
+    )
+    assert g_am_tmr_only["should_run"] is False and g_am_tmr_only["reason"] == "no_win5_card"
+
+    # 5) Reproduce 063cae6 incident: sunday_result delayed to 03:55 JST on 12/26 (12/25 had NO WIN5) -> SKIP
+    g_res_delayed_skip = evaluate_win5_schedule_gate(
+        "sunday_result",
+        now_jst=datetime(2026, 12, 26, 3, 55, tzinfo=JST),
+        probe_fn=make_prober({sat, sun}, set()),
+    )
+    assert g_res_delayed_skip["should_run"] is False and g_res_delayed_skip["reason"] == "no_finished_win5_card"
+
+    # 6) sunday_result delayed past midnight after a REAL WIN5 day (12/26 finished) -> RUN for 12/26
+    g_res_delayed_ok = evaluate_win5_schedule_gate(
+        "sunday_result",
+        now_jst=datetime(2026, 12, 27, 1, 10, tzinfo=JST),
+        probe_fn=make_prober({sun}, {sat}),
+    )
+    assert g_res_delayed_ok["should_run"] is True and g_res_delayed_ok["target_date"] == "2026-12-26" and g_res_delayed_ok["reason"] == "yesterday_win5_finished"
+
+    # 7) sunday_result during daytime (06:00..15:59 JST) always skips
+    g_res_day = evaluate_win5_schedule_gate(
+        "sunday_result",
+        now_jst=datetime(2026, 12, 26, 10, 0, tzinfo=JST),
+        probe_fn=make_prober({sat}, {sat}),
+    )
+    assert g_res_day["should_run"] is False and g_res_day["reason"] == "before_result_window"
+
+    # 8) sunday_result at 21:20 JST skips if still upcoming, passes once finished
+    g_res_not_done = evaluate_win5_schedule_gate(
+        "sunday_result",
+        now_jst=datetime(2026, 12, 26, 21, 20, tzinfo=JST),
+        probe_fn=make_prober({sat}, set()),
+    )
+    assert g_res_not_done["should_run"] is False and g_res_not_done["reason"] == "no_finished_win5_card"
+
+    g_res_done = evaluate_win5_schedule_gate(
+        "sunday_result",
+        now_jst=datetime(2026, 12, 26, 21, 20, tzinfo=JST),
+        probe_fn=make_prober(set(), {sat}),
+    )
+    assert g_res_done["should_run"] is True and g_res_done["target_date"] == "2026-12-26" and g_res_done["reason"] == "today_win5_finished"
+
+
+def test_sunday_result_blocks_backward_rollback() -> None:
+    from datetime import datetime
+    from jemi_win.data.netkeiba_upcoming import JST
+    from jemi_win.pipeline import is_existing_prediction_locked
+
+    existing_upcoming = {
+        "event_id": "20261226",
+        "event_date": "2026-12-26",
+        "event_status": "upcoming",
+        "official_result": None,
+        "prediction_locked": False,
+        "first_leg_post_time": "14:20",
+    }
+    # Older finished event (2026-12-20) MUST NOT overwrite published upcoming 2026-12-26 even in sunday_result
+    locked_old, reason_old = is_existing_prediction_locked(
+        existing_upcoming,
+        target_event_id="20261220",
+        phase="sunday_result",
+        now_jst=datetime(2026, 12, 26, 3, 56, tzinfo=JST),
+        target_event_date="2026-12-20",
+    )
+    assert locked_old is True and reason_old == "older_target_rejected"
+
+    # Same-date finalization in sunday_result MUST still be allowed
+    locked_same, _ = is_existing_prediction_locked(
+        existing_upcoming,
+        target_event_id="20261226",
+        phase="sunday_result",
+        now_jst=datetime(2026, 12, 26, 21, 20, tzinfo=JST),
+        target_event_date="2026-12-26",
+    )
+    assert locked_same is False
+
 

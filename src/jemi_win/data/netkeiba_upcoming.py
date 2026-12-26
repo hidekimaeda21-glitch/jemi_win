@@ -13,7 +13,7 @@ import logging
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Callable
 
 import requests
 from bs4 import BeautifulSoup
@@ -140,6 +140,179 @@ def parse_netkeiba_win5_page(
         "event_date": expected_date.isoformat(),
         "race_ids": race_ids,
         "carry_over_in_yen": carry_over,
+    }
+
+
+def probe_netkeiba_win5_status(
+    target_date: date,
+    session: requests.Session | None = None,
+) -> dict[str, Any]:
+    """Probe netkeiba WIN5 page for `target_date` and distinguish upcoming vs finished cards."""
+    sess = session or _build_session()
+    ymd = target_date.strftime("%Y%m%d")
+    url = f"{NETKEIBA_RACE_BASE}/top/win5.html?date={ymd}"
+    resp = sess.get(url, timeout=15)
+    if resp.status_code != 200:
+        return {
+            "has_upcoming": False,
+            "has_finished": False,
+            "shutuba_count": 0,
+            "result_count": 0,
+        }
+    html = _decode_netkeiba(resp.content)
+    shutuba_ids = list(dict.fromkeys(re.findall(r"shutuba\.html\?race_id=(\d{12})", html)))
+    result_ids = list(dict.fromkeys(re.findall(r"result\.html\?race_id=(\d{12})", html)))
+    return {
+        "has_upcoming": len(shutuba_ids) >= 5 and len(result_ids) == 0,
+        "has_finished": len(result_ids) >= 5,
+        "shutuba_count": len(shutuba_ids),
+        "result_count": len(result_ids),
+    }
+
+
+def evaluate_win5_schedule_gate(
+    phase: str,
+    now_jst: datetime | None = None,
+    target_date: str | None = None,
+    probe_fn: Callable[[date], dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Decide whether a scheduled/CLI WIN5 run should proceed for `phase`.
+
+    Distinguishes pre-race (`shutuba.html` x5, `result.html` x0) from finished
+    (`result.html` x5) cards so:
+    - `friday_initial` / `saturday_preview` pass when tomorrow is an upcoming WIN5 day
+      (or today before 15:00 JST for midnight-delayed crons / consecutive WIN5 days).
+    - `sunday_final` passes when today is an upcoming WIN5 day.
+    - `sunday_result` skips before 16:00 JST, checks yesterday if delayed past midnight
+      (`now.hour < 6`), checks today when `now.hour >= 16`, and passes ONLY when the
+      card is actually finished (`has_finished=True`).
+    """
+    if now_jst is None:
+        now = datetime.now(JST)
+    elif now_jst.tzinfo is None:
+        now = now_jst.replace(tzinfo=JST)
+    else:
+        now = now_jst.astimezone(JST)
+    today = now.date()
+    prober = probe_fn or probe_netkeiba_win5_status
+
+    if target_date and target_date.strip():
+        explicit_d = date.fromisoformat(target_date.strip())
+        st = prober(explicit_d)
+        if phase == "sunday_result":
+            if st.get("has_finished"):
+                return {
+                    "should_run": True,
+                    "target_date": explicit_d.isoformat(),
+                    "phase": phase,
+                    "reason": "explicit_win5_finished",
+                }
+            return {
+                "should_run": False,
+                "target_date": explicit_d.isoformat(),
+                "phase": phase,
+                "reason": "not_finished_yet",
+            }
+        if st.get("has_upcoming"):
+            return {
+                "should_run": True,
+                "target_date": explicit_d.isoformat(),
+                "phase": phase,
+                "reason": "explicit_win5_upcoming",
+            }
+        return {
+            "should_run": False,
+            "target_date": explicit_d.isoformat(),
+            "phase": phase,
+            "reason": "no_win5_card",
+        }
+
+    if phase in ("friday_initial", "saturday_preview"):
+        tomorrow = today + timedelta(days=1)
+        st_tmr = prober(tomorrow)
+        if st_tmr.get("has_upcoming"):
+            return {
+                "should_run": True,
+                "target_date": tomorrow.isoformat(),
+                "phase": phase,
+                "reason": "tomorrow_win5_upcoming",
+            }
+        if now.hour < 15:
+            st_today = prober(today)
+            if st_today.get("has_upcoming"):
+                return {
+                    "should_run": True,
+                    "target_date": today.isoformat(),
+                    "phase": phase,
+                    "reason": "today_win5_upcoming",
+                }
+        return {
+            "should_run": False,
+            "target_date": tomorrow.isoformat(),
+            "phase": phase,
+            "reason": "no_win5_card",
+        }
+
+    if phase == "sunday_final":
+        st_today = prober(today)
+        if st_today.get("has_upcoming"):
+            return {
+                "should_run": True,
+                "target_date": today.isoformat(),
+                "phase": phase,
+                "reason": "today_win5_upcoming",
+            }
+        return {
+            "should_run": False,
+            "target_date": today.isoformat(),
+            "phase": phase,
+            "reason": "no_win5_card",
+        }
+
+    if phase == "sunday_result":
+        if 6 <= now.hour < 16:
+            return {
+                "should_run": False,
+                "target_date": today.isoformat(),
+                "phase": phase,
+                "reason": "before_result_window",
+            }
+        if now.hour < 6:
+            yesterday = today - timedelta(days=1)
+            st_yst = prober(yesterday)
+            if st_yst.get("has_finished"):
+                return {
+                    "should_run": True,
+                    "target_date": yesterday.isoformat(),
+                    "phase": phase,
+                    "reason": "yesterday_win5_finished",
+                }
+            return {
+                "should_run": False,
+                "target_date": yesterday.isoformat(),
+                "phase": phase,
+                "reason": "no_finished_win5_card",
+            }
+        st_today = prober(today)
+        if st_today.get("has_finished"):
+            return {
+                "should_run": True,
+                "target_date": today.isoformat(),
+                "phase": phase,
+                "reason": "today_win5_finished",
+            }
+        return {
+            "should_run": False,
+            "target_date": today.isoformat(),
+            "phase": phase,
+            "reason": "no_finished_win5_card",
+        }
+
+    return {
+        "should_run": False,
+        "target_date": today.isoformat(),
+        "phase": phase,
+        "reason": "unknown_phase",
     }
 
 

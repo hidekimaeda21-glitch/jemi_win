@@ -3,20 +3,29 @@ name: ジェミWIN 自動運用パイプライン (WIN5)
 on:
   schedule:
     # 毎日実行し、軽量ゲートステップでWIN5対象日（土・日・祝・振替休日すべて網羅）のみ本処理を実行
-    # 17:30 JST (08:30 UTC): 開催前日夕・枠順確定初期予想（翌日WIN5開催時）
-    - cron: '30 8 * * *'
-    # 21:00 JST (12:00 UTC): 開催前日夜・前日予想＆前売り実オッズ更新（翌日WIN5開催時）
-    - cron: '0 12 * * *'
-    # 10:30 JST (01:30 UTC): 開催当日朝・オッズ反映（cron遅延対策・第1弾）
-    - cron: '30 1 * * *'
-    # 12:00 JST (03:00 UTC): 開催当日昼・オッズ更新（cron遅延対策・第2弾）
-    - cron: '0 3 * * *'
-    # 13:15 JST (04:15 UTC): WIN1発走前・直前オッズ反映（本命）
+    # GitHub Actionsの正時・半時混雑による大幅遅延を避けるため、オフピーク時刻で多段配置
+    # 07:45 JST (22:45 UTC): 開催当日・早朝更新 第1弾
+    - cron: '45 22 * * *'
+    # 09:15 JST (00:15 UTC): 開催当日・朝更新 第2弾
+    - cron: '15 0 * * *'
+    # 10:40 JST (01:40 UTC): 開催当日・午前オッズ更新
+    - cron: '40 1 * * *'
+    # 11:35 JST (02:35 UTC): 開催前日・枠順確定直後 第1弾（翌日WIN5開催時）
+    - cron: '35 2 * * *'
+    # 12:05 JST (03:05 UTC): 開催当日・昼オッズ更新
+    - cron: '5 3 * * *'
+    # 13:15 JST (04:15 UTC): 開催当日・WIN1発走前 直前更新（本命）
     - cron: '15 4 * * *'
-    # 13:35 JST (04:35 UTC): WIN1発走前・最終フォーメーション確定（バックアップ）
+    # 13:35 JST (04:35 UTC): 開催当日・WIN1発走前 最終確定（バックアップ）
     - cron: '35 4 * * *'
-    # 21:30 JST (12:30 UTC): WIN5公式結果取得・実績＆シードDB更新（当日WIN5開催時）
-    - cron: '30 12 * * *'
+    # 15:10 JST (06:10 UTC): 開催前日・午後更新 第2弾（翌日WIN5開催時）
+    - cron: '10 6 * * *'
+    # 17:40 JST (08:40 UTC): 開催前日・夕更新（翌日WIN5開催時）
+    - cron: '40 8 * * *'
+    # 20:45 JST (11:45 UTC): 開催前日・夜 前売り実オッズ更新（翌日WIN5開催時）
+    - cron: '45 11 * * *'
+    # 21:20 JST (12:20 UTC): 開催当日・夜 WIN5公式結果取得＆シードDB更新（確定済カードのみ）
+    - cron: '20 12 * * *'
   workflow_dispatch:
     inputs:
       phase:
@@ -71,13 +80,17 @@ jobs:
             TARGET_DATE="${{ github.event.inputs.target_date }}"
           else
             case "${{ github.event.schedule }}" in
-              "30 8 * * *")  PHASE="friday_initial" ;;
-              "0 12 * * *")  PHASE="saturday_preview" ;;
-              "30 1 * * *")  PHASE="sunday_final" ;;
-              "0 3 * * *")   PHASE="sunday_final" ;;
+              "45 22 * * *") PHASE="sunday_final" ;;
+              "15 0 * * *")  PHASE="sunday_final" ;;
+              "40 1 * * *")  PHASE="sunday_final" ;;
+              "35 2 * * *")  PHASE="friday_initial" ;;
+              "5 3 * * *")   PHASE="sunday_final" ;;
               "15 4 * * *")  PHASE="sunday_final" ;;
               "35 4 * * *")  PHASE="sunday_final" ;;
-              "30 12 * * *") PHASE="sunday_result" ;;
+              "10 6 * * *")  PHASE="friday_initial" ;;
+              "40 8 * * *")  PHASE="saturday_preview" ;;
+              "45 11 * * *") PHASE="saturday_preview" ;;
+              "20 12 * * *") PHASE="sunday_result" ;;
               *)             PHASE="sunday_final" ;;
             esac
             BUDGET="3200"
@@ -106,32 +119,83 @@ jobs:
 
           phase = sys.argv[1]
           JST = timezone(timedelta(hours=9))
-          today = datetime.now(JST).date()
-          # friday_initial / saturday_preview check tomorrow's WIN5 card;
-          # sunday_final / sunday_result check today's WIN5 card.
-          target = today + timedelta(days=1) if phase in ("friday_initial", "saturday_preview") else today
-          ymd = target.strftime("%Y%m%d")
-          url = f"https://race.netkeiba.com/top/win5.html?date={ymd}"
-          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; jemi-win-gate/1.0)"})
-          should_run = False
-          reason = "no_win5_card"
-          try:
+          now = datetime.now(JST)
+          today = now.date()
+
+          def probe_status(d):
+              ymd = d.strftime("%Y%m%d")
+              url = f"https://race.netkeiba.com/top/win5.html?date={ymd}"
+              req = urllib.request.Request(
+                  url,
+                  headers={"User-Agent": "Mozilla/5.0 (compatible; jemi-win-gate/1.0)"},
+              )
               with urllib.request.urlopen(req, timeout=15) as resp:
                   raw = resp.read()
-              html = raw.decode("euc-jp", errors="ignore")
-              race_ids = sorted(set(re.findall(r"race_id=(\d{12})", html)))
-              if len(race_ids) >= 5:
-                  should_run = True
-                  reason = f"win5_found({len(race_ids)}_refs)"
+              head = raw[:2048].upper()
+              html = raw.decode("euc-jp" if b"EUC-JP" in head else "utf-8", errors="replace")
+              shutuba_ids = list(dict.fromkeys(re.findall(r"shutuba\.html\?race_id=(\d{12})", html)))
+              result_ids = list(dict.fromkeys(re.findall(r"result\.html\?race_id=(\d{12})", html)))
+              return {
+                  "has_upcoming": len(shutuba_ids) >= 5 and len(result_ids) == 0,
+                  "has_finished": len(result_ids) >= 5,
+                  "shutuba_count": len(shutuba_ids),
+                  "result_count": len(result_ids),
+              }
+
+          should_run = False
+          target = today
+          reason = "no_win5_card"
+          try:
+              if phase in ("friday_initial", "saturday_preview"):
+                  tomorrow = today + timedelta(days=1)
+                  target = tomorrow
+                  st_tmr = probe_status(tomorrow)
+                  if st_tmr["has_upcoming"]:
+                      should_run = True
+                      reason = f"tomorrow_win5_upcoming(shutuba={st_tmr['shutuba_count']})"
+                  elif now.hour < 15:
+                      st_today = probe_status(today)
+                      if st_today["has_upcoming"]:
+                          should_run = True
+                          target = today
+                          reason = f"today_win5_upcoming(shutuba={st_today['shutuba_count']})"
+              elif phase == "sunday_final":
+                  target = today
+                  st_today = probe_status(today)
+                  if st_today["has_upcoming"]:
+                      should_run = True
+                      reason = f"today_win5_upcoming(shutuba={st_today['shutuba_count']})"
+              elif phase == "sunday_result":
+                  if 6 <= now.hour < 16:
+                      should_run = False
+                      target = today
+                      reason = "before_result_window"
+                  elif now.hour < 6:
+                      yesterday = today - timedelta(days=1)
+                      target = yesterday
+                      st_yst = probe_status(yesterday)
+                      if st_yst["has_finished"]:
+                          should_run = True
+                          reason = f"yesterday_win5_finished(result={st_yst['result_count']})"
+                      else:
+                          reason = "no_finished_win5_card"
+                  else:
+                      target = today
+                      st_today = probe_status(today)
+                      if st_today["has_finished"]:
+                          should_run = True
+                          reason = f"today_win5_finished(result={st_today['result_count']})"
+                      else:
+                          reason = "no_finished_win5_card"
           except Exception as exc:
-              # On transient network failure, fail open for sunday_final/sunday_result only if weekend
-              if phase in ("sunday_final", "sunday_result") and today.weekday() in (5, 6, 0):
+              if phase == "sunday_final" and today.weekday() in (5, 6, 0):
                   should_run = True
                   reason = f"gate_error_fail_open({type(exc).__name__})"
               else:
                   should_run = False
                   reason = f"gate_error_skip({type(exc).__name__})"
-          print(f"WIN5 gate: phase={phase} target={target.isoformat()} should_run={should_run} reason={reason}")
+
+          print(f"WIN5 gate: now_jst={now.strftime('%Y-%m-%d %H:%M')} phase={phase} target={target.isoformat()} should_run={should_run} reason={reason}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
               f.write(f"should_run={'true' if should_run else 'false'}\n")
               f.write(f"target_date={target.isoformat()}\n")

@@ -51,23 +51,20 @@ def is_existing_prediction_locked(
     """Return `(True, reason)` if an existing `win5_prediction.json` must NOT be overwritten.
 
     Protects pre-post predictions from being overwritten by post-start, finalized, or stale events:
-    - Never blocks `sunday_result` phase updates.
-    - Blocks non-result phase overwrites when `target_event_date < existing_event_date`
+    - Blocks ALL phases (including `sunday_result`) when `target_event_date < existing_event_date`
       (or 8-digit YYYYMMDD `target_event_id < existing_event_id`), preventing stale rollback.
+    - Allows `sunday_result` finalization for the same or newer event date.
     - Never blocks transitioning to a brand-new newer upcoming `event_id` (e.g. 20261219 -> 20261220).
     - Blocks prediction-phase overwrites on the same event when `official_result` exists,
       `event_status == 'finished'`, `prediction_locked` is True, or JST current time has
       reached/passed WIN1 post time.
     """
-    if phase == "sunday_result":
-        return False, ""
-
     existing_id = str(existing_payload.get("event_id") or "").strip()
     existing_date = str(existing_payload.get("event_date") or "").strip()
     tgt_id = str(target_event_id or "").strip()
     tgt_date = str(target_event_date or "").strip()
 
-    # Guard against rolling back to an older event (e.g. cron delay fallback to previous week's DB event)
+    # Guard against rolling back to an older event (even during sunday_result when a newer upcoming event is already published)
     if tgt_date and existing_date and tgt_date < existing_date:
         return True, "older_target_rejected"
     if (
@@ -79,6 +76,9 @@ def is_existing_prediction_locked(
         and tgt_id < existing_id
     ):
         return True, "older_target_rejected"
+
+    if phase == "sunday_result":
+        return False, ""
 
     if existing_id != tgt_id:
         return False, ""

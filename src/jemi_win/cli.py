@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timedelta
 from pathlib import Path
 
 from jemi_win.backtest.walk_forward import (
@@ -18,13 +17,12 @@ from jemi_win.config import (
     DEFAULT_CALIBRATION_METHOD,
     DEFAULT_DB_GZ_PATH,
     DEFAULT_DB_PATH,
-    JST,
     REPO_ROOT,
     REPORTS_DIR,
     get_default_target_years,
 )
 from jemi_win.data.ingest import ingest_win5_years
-from jemi_win.data.netkeiba_upcoming import discover_upcoming_win5_netkeiba
+from jemi_win.data.netkeiba_upcoming import evaluate_win5_schedule_gate
 from jemi_win.db.repository import DatabaseRepository, pack_db_gzip, unpack_db_gzip
 from jemi_win.pipeline import export_dashboard_bundle, run_scheduled_cycle
 
@@ -96,25 +94,10 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if args.command == "check-win5-day":
-        today_jst = datetime.now(JST).date()
-        if args.target_date:
-            probe_date = args.target_date.strip()
-        elif args.phase in ("friday_initial", "saturday_preview"):
-            probe_date = (today_jst + timedelta(days=1)).isoformat()
-        else:
-            probe_date = today_jst.isoformat()
-        found = discover_upcoming_win5_netkeiba(
+        result = evaluate_win5_schedule_gate(
             phase=args.phase,
-            target_date=probe_date,
-            ref_date=today_jst,
+            target_date=args.target_date,
         )
-        should_run = bool(found and len(found.get("race_ids") or []) == 5)
-        result = {
-            "should_run": should_run,
-            "target_date": probe_date,
-            "phase": args.phase,
-            "reason": "win5_found" if should_run else "no_win5_card",
-        }
         print(json.dumps(result, ensure_ascii=False))
         return 0
 
