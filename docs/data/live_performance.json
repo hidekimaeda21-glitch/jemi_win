@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T01:57:32.591569+00:00",
+  "generated_at_utc": "2026-12-27T18:09:27.431035+00:00",
   "active_since_date": null,
   "available_dates": [
     "2026-11-14",
@@ -16,39 +16,40 @@
     "2026-12-13",
     "2026-12-19",
     "2026-12-20",
-    "2026-12-26"
+    "2026-12-26",
+    "2026-12-27"
   ],
   "summary_all": {
     "since_date": null,
-    "total_records": 15,
-    "settled_events": 15,
-    "total_cost_yen": 47200,
+    "total_records": 16,
+    "settled_events": 16,
+    "total_cost_yen": 50400,
     "total_payout_yen": 0,
-    "net_profit_yen": -47200,
+    "net_profit_yen": -50400,
     "roi_pct": 0.0,
     "win5_hits": 0,
     "win5_hit_rate": 0.0,
     "near_miss_4of5": 2,
-    "near_miss_4of5_rate": 0.1333,
+    "near_miss_4of5_rate": 0.125,
     "pass_3of5_plus": 8,
-    "pass_3of5_plus_rate": 0.5333,
-    "max_losing_streak": 15
+    "pass_3of5_plus_rate": 0.5,
+    "max_losing_streak": 16
   },
   "summary_active": {
     "since_date": null,
-    "total_records": 15,
-    "settled_events": 15,
-    "total_cost_yen": 47200,
+    "total_records": 16,
+    "settled_events": 16,
+    "total_cost_yen": 50400,
     "total_payout_yen": 0,
-    "net_profit_yen": -47200,
+    "net_profit_yen": -50400,
     "roi_pct": 0.0,
     "win5_hits": 0,
     "win5_hit_rate": 0.0,
     "near_miss_4of5": 2,
-    "near_miss_4of5_rate": 0.1333,
+    "near_miss_4of5_rate": 0.125,
     "pass_3of5_plus": 8,
-    "pass_3of5_plus_rate": 0.5333,
-    "max_losing_streak": 15
+    "pass_3of5_plus_rate": 0.5,
+    "max_losing_streak": 16
   },
   "records": [
     {
@@ -364,6 +365,27 @@
       "cum_cost_yen": 47200,
       "cum_payout_yen": 0,
       "cum_net_yen": -47200,
+      "cum_roi_pct": 0.0
+    },
+    {
+      "record_id": "20261227:balance",
+      "event_id": "20261227",
+      "event_date": "2026-12-27",
+      "strategy": "balance",
+      "formation_shape": "1×4×1×2×4",
+      "num_tickets": 32,
+      "cost_yen": 3200,
+      "legs_hit": 1,
+      "is_win5_hit": 0,
+      "payout_yen": 0,
+      "dry_run": 1,
+      "notes": "OOS自動検証 (8-7-6-7-1)",
+      "created_at": "2026-12-27 18:09:27",
+      "updated_at": "2026-12-27 18:09:27",
+      "net_yen": -3200,
+      "cum_cost_yen": 50400,
+      "cum_payout_yen": 0,
+      "cum_net_yen": -50400,
       "cum_roi_pct": 0.0
     }
   ]
